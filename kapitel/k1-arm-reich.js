@@ -1,0 +1,55 @@
+// 1. Klasse – Kapitel: Arm und reich, Lebensqualität (Lehrplan GW 2023: 1.5, 1.7). Texte selbst formuliert, Daten: Weltbank über das Thema „Arm und reich“.
+Geoatlas.kapitel({
+  id: 'k1-arm-reich',
+  klasse: 1,
+  nr: 5,
+  titel: 'Arm und reich auf der Welt',
+  untertitel: 'Woran man Armut und Reichtum erkennt – und was ein gutes Leben ausmacht',
+  lehrplan: ['1.5', '1.7'],
+  farbe: '#8e24aa',
+  buch: { schulbuch: '', arbeitsbuch: '', lehrerband: '' },
+  ziele: [
+    'Ich kann Merkmale von Armut und Reichtum nennen.',
+    'Ich kann auf der Karte arme und reiche Länder zeigen.',
+    'Ich weiß, dass ein Durchschnittswert nicht für alle Menschen eines Landes gilt.',
+    'Ich kann sagen, was für mich Lebensqualität bedeutet.',
+  ],
+
+  ausThemen: { 'arm-reich': ['einkommen', 'lebenserwartung', 'wasser', 'strom'] },
+
+  stationen: [
+    { titel: 'Was ist ein gutes Leben?',
+      text: 'Zu einem guten Leben gehört mehr als Geld: **Gesundheit**, sauberes **Wasser**, genug **Essen**, eine **Schule**, **Sicherheit**, Freundinnen und Freunde. Das nennt man **Lebensqualität**.',
+      aufgabe: 'Schreibt auf: Was brauche ich, damit es mir gut geht? Vergleicht mit eurer Sitznachbarin oder eurem Sitznachbarn.',
+      ebenen: [], ansicht: 'welt' },
+    { titel: 'Arme und reiche Länder',
+      text: 'Die **Weltbank** teilt die Länder nach dem durchschnittlichen Einkommen in **vier Gruppen** ein – von niedrig bis hoch.\n\nTippt auf ein Land, um seine Gruppe zu sehen.',
+      frage: 'Auf welchem Kontinent liegen besonders viele Länder mit niedrigem Einkommen?',
+      loesung: 'In Afrika, vor allem südlich der Sahara.',
+      ebenen: ['einkommen'], ansicht: 'welt' },
+    { titel: 'Wie lange leben Menschen?',
+      text: 'Die **Lebenserwartung** gibt an, wie viele Jahre ein neugeborenes Kind durchschnittlich leben wird. Sie hängt von Ernährung, sauberem Wasser und Ärztinnen und Ärzten ab.',
+      frage: 'Vergleicht Österreich mit einem Land in Afrika. Was fällt euch auf?',
+      ebenen: ['lebenserwartung'], ansicht: 'welt', markiere: ['AUT'] },
+    { titel: 'Wasser und Strom',
+      text: 'Für uns ist es selbstverständlich: Wasser kommt aus der Leitung, Licht geht mit dem Schalter an. Nicht überall auf der Welt ist das so.\n\nDie Karte zeigt, wie viele Menschen eines Landes **Zugang zu Strom** haben.',
+      frage: 'Was würde sich in eurem Alltag ändern, wenn es keinen Strom gäbe?',
+      ebenen: ['strom'], ansicht: 'afrika' },
+    { titel: 'Vorsicht, Durchschnitt!',
+      text: 'Die Karte zeigt **Durchschnittswerte für ein ganzes Land**. Auch in reichen Ländern gibt es arme Menschen – und in armen Ländern reiche.\n\nArmut gibt es auch in **Österreich**: zum Beispiel, wenn eine Familie sich keinen Urlaub, keine warme Wohnung oder keinen Schulausflug leisten kann.',
+      frage: 'Warum sagt eine Landesfarbe nicht, wie es einem bestimmten Kind dort geht?',
+      loesung: 'Weil sie nur den Durchschnitt zeigt. Einkommen sind innerhalb eines Landes sehr unterschiedlich verteilt.',
+      ebenen: ['einkommen'], ansicht: 'europa' },
+  ],
+
+  heft: {
+    ueberschrift: 'Arm und reich',
+    merktext: '**Lebensqualität** bedeutet mehr als Geld: Gesundheit, Wasser, Essen, Bildung, Sicherheit und Gemeinschaft.\n\nMerkmale von Armut sind zum Beispiel: wenig Einkommen, kein sauberes Wasser, kein Strom, schlechte Gesundheitsversorgung, kurze Lebenserwartung.\n\nKarten zeigen oft **Durchschnittswerte**. Auch in reichen Ländern wie Österreich gibt es Armut.',
+    begriffe: [
+      ['Lebensqualität', 'wie gut Menschen leben können'],
+      ['Lebenserwartung', 'wie viele Jahre Menschen im Durchschnitt leben'],
+      ['Durchschnitt', 'ein mittlerer Wert – er gilt nicht für jede einzelne Person'],
+    ],
+    aufgabe: 'Schreibe drei Dinge auf, die für dich zu einem guten Leben gehören.',
+  },
+});

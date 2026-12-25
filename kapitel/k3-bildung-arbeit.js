@@ -1,0 +1,56 @@
+// 3. Klasse – Kapitel: Bildungswege, Arbeit und Einkommen (Lehrplan GW 2023: 3.3, 3.4). Texte selbst formuliert, Daten: Eurostat und Weltbank über das Thema „Leben und Wirtschaften in Österreich“.
+Geoatlas.kapitel({
+  id: 'k3-bildung-arbeit',
+  klasse: 3,
+  nr: 4,
+  titel: 'Bildungswege, Arbeit und Einkommen',
+  untertitel: 'Wie geht es nach der Schule weiter?',
+  lehrplan: ['3.3', '3.4'],
+  farbe: '#3949ab',
+  buch: { schulbuch: '', arbeitsbuch: '', lehrerband: '' },
+  ziele: [
+    'Ich kann Bildungswege nach der 8. Schulstufe nennen.',
+    'Ich kann erklären, wovon ein Einkommen abhängt.',
+    'Ich kann erklären, was Arbeitslosigkeit bedeutet.',
+    'Ich weiß, wo ich mich als Konsumentin oder Konsument beraten lassen kann.',
+  ],
+
+  ausThemen: { oesterreich: ['bl-arbeitslos', 'eu-arbeitslos'] },
+
+  stationen: [
+    { titel: 'Nach der 8. Schulstufe',
+      text: 'Nach der Mittelschule oder AHS-Unterstufe gibt es viele Wege:\n- **AHS-Oberstufe** (Matura)\n- **berufsbildende höhere Schule** wie HAK, HTL, HLW (Matura und Beruf)\n- **berufsbildende mittlere Schule** wie Fachschule, Handelsschule\n- **Polytechnische Schule** und danach eine **Lehre** (Betrieb und Berufsschule)',
+      aufgabe: 'Sucht Schulen in eurer Nähe und setzt Marker. Wie weit sind sie entfernt?',
+      ebenen: [], ansicht: 'oesterreich' },
+    { titel: 'Arbeit und Einkommen',
+      text: 'Wer arbeitet, bekommt ein **Einkommen** (Lohn oder Gehalt). Es hängt z. B. von der **Ausbildung**, der **Branche**, der **Erfahrung** und der **Arbeitszeit** ab. Vom **Brutto**-Einkommen werden Steuern und Sozialversicherung abgezogen – übrig bleibt das **Netto**-Einkommen.',
+      frage: 'Wofür zahlt man Sozialversicherung?',
+      loesung: 'Für Krankenversicherung, Pensionsversicherung, Unfallversicherung und Arbeitslosenversicherung.',
+      ebenen: [], ansicht: 'oesterreich' },
+    { titel: 'Arbeitslosigkeit in den Bundesländern',
+      text: 'Wer Arbeit sucht und keine findet, ist **arbeitslos**. Die Karte zeigt die **Arbeitslosenquote** in den Bundesländern.',
+      frage: 'In welchem Bundesland ist die Quote am höchsten? Warum könnte das so sein?',
+      loesung: 'In Wien. Mögliche Gründe: In Großstädten suchen viele Menschen Arbeit, auch aus anderen Gegenden. Die Karte allein erklärt die Ursachen aber nicht.',
+      ebenen: ['bl-arbeitslos'], ansicht: 'oesterreich' },
+    { titel: 'Österreich in Europa',
+      text: 'Die Karte vergleicht die **Arbeitslosenquote** in Europa.',
+      frage: 'Liegt Österreich eher hoch oder eher niedrig?',
+      ebenen: ['eu-arbeitslos'], ansicht: 'europa', markiere: ['AUT'] },
+    { titel: 'Sich als Konsumentin oder Konsument schützen',
+      text: 'Bei Problemen mit einem Kauf, einem Handyvertrag oder einem Abo helfen in Österreich z. B. die **Arbeiterkammer** und der **Verein für Konsumenteninformation (VKI)**.',
+      frage: 'Was solltet ihr vor dem Abschluss eines Handyvertrags genau lesen?',
+      loesung: 'Kosten pro Monat, Vertragsdauer, Kündigungsfrist, Zusatzkosten (z. B. im Ausland, für Zusatzdienste).',
+      ebenen: [], ansicht: 'oesterreich' },
+  ],
+
+  heft: {
+    ueberschrift: 'Bildung, Arbeit und Einkommen',
+    merktext: 'Nach der 8. Schulstufe kann man eine **AHS-Oberstufe**, eine **berufsbildende Schule** oder die **Polytechnische Schule** mit anschließender **Lehre** besuchen.\n\nDas **Einkommen** hängt von Ausbildung, Branche, Erfahrung und Arbeitszeit ab. Vom **Bruttoeinkommen** werden Steuern und Sozialversicherung abgezogen, es bleibt das **Nettoeinkommen**.\n\n**Arbeitslos** ist, wer Arbeit sucht und keine findet.',
+    begriffe: [
+      ['Lehre', 'Ausbildung im Betrieb und in der Berufsschule'],
+      ['brutto / netto', 'Einkommen vor / nach den Abzügen'],
+      ['Arbeitslosenquote', 'Anteil der Arbeitslosen an allen Erwerbspersonen'],
+    ],
+    aufgabe: 'Welcher Bildungsweg interessiert dich? Schreibe zwei Gründe dazu.',
+  },
+});

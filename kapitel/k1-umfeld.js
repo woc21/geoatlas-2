@@ -1,0 +1,52 @@
+// 1. Klasse – Kapitel: Mein Wohnort, mein Schulweg (Lehrplan GW 2023: 1.4). Texte selbst formuliert.
+// Keine Daten-Ebenen: Die Klasse arbeitet mit Suche, Satellitenbild, Landkarte, Markern und Messen.
+Geoatlas.kapitel({
+  id: 'k1-umfeld',
+  klasse: 1,
+  nr: 3,
+  titel: 'Mein Wohnort, mein Schulweg',
+  untertitel: 'Die eigene Umgebung erkunden und beschreiben',
+  lehrplan: ['1.4'],
+  farbe: '#43a047',
+  buch: { schulbuch: '', arbeitsbuch: '', lehrerband: '' },
+  ziele: [
+    'Ich kann meinen Schulort auf dem Globus und auf der Karte finden.',
+    'Ich kann meinen Schulweg beschreiben.',
+    'Ich kann sagen, wofür Flächen in meiner Umgebung genutzt werden.',
+  ],
+
+  ebenen: [],
+
+  stationen: [
+    { titel: 'Wo liegt unsere Schule?',
+      text: 'Gebt oben im **Suchfeld** euren Schulort ein. Der Globus fliegt hin.\n\nZoomt dann Schritt für Schritt näher heran, bis ihr das Schulgebäude erkennt.',
+      aufgabe: 'Setzt mit „Werkzeuge → Marker setzen“ einen Marker auf die Schule.',
+      ebenen: [], ansicht: 'oesterreich', grundkarte: 'satellit' },
+    { titel: 'Satellitenbild und Landkarte',
+      text: 'Das **Satellitenbild** ist ein Foto von oben. Die **Landkarte** ist gezeichnet: Sie zeigt Straßen, Namen und Grenzen mit **Farben und Zeichen**.\n\nWechselt in der Ebenen-Leiste (Taste E) zwischen „Satellit“ und „Landkarte“.',
+      frage: 'Woran erkennt ihr auf dem Satellitenbild einen Wald, ein Feld, einen Fluss, ein Wohngebiet?',
+      loesung: 'Wald: dunkelgrün und „flauschig“. Feld: gleichmäßige Rechtecke. Fluss: schmales, oft dunkles Band. Wohngebiet: viele kleine Dächer und Straßen.',
+      ebenen: [], ansicht: 'oesterreich' },
+    { titel: 'Unser Schulweg',
+      text: 'Jedes Kind hat einen anderen **Schulweg**: zu Fuß, mit dem Rad, mit dem Bus oder mit dem Auto.\n\nMit „Werkzeuge → Linie zeichnen“ könnt ihr einen Weg einzeichnen. „Entfernung messen“ zeigt die **Luftlinie**.',
+      aufgabe: 'Zeichnet den Schulweg eines Kindes ein. Vergleicht: Wie lang ist die Luftlinie, wie lang der echte Weg?',
+      frage: 'Warum ist der echte Weg fast immer länger als die Luftlinie?',
+      loesung: 'Weil Straßen und Wege nicht gerade verlaufen – man muss um Häuser, Felder, Flüsse oder Hügel herum.',
+      ebenen: [], ansicht: 'oesterreich' },
+    { titel: 'Was gibt es in unserer Umgebung?',
+      text: 'In der Umgebung der Schule gibt es Flächen zum **Wohnen**, zum **Arbeiten**, zum **Einkaufen**, für **Freizeit** und für **Verkehr**.',
+      aufgabe: 'Setzt Marker auf einen Spielplatz, ein Geschäft, eine Haltestelle und euren Lieblingsort. Speichert sie mit „Werkzeuge → Sicherung speichern“.',
+      ebenen: [], ansicht: 'oesterreich' },
+  ],
+
+  heft: {
+    ueberschrift: 'Meine Umgebung',
+    merktext: 'Meine Schule liegt in ______________________ (Gemeinde) im Bundesland ______________________.\n\nEin **Satellitenbild** ist ein Foto von oben. Eine **Landkarte** ist gezeichnet und zeigt Straßen, Namen und Grenzen mit Farben und Zeichen.\n\nMein Schulweg ist etwa ______ km lang. Ich komme ______________________ zur Schule.',
+    begriffe: [
+      ['Satellitenbild', 'ein Foto der Erde von oben, aus dem Weltall aufgenommen'],
+      ['Luftlinie', 'die kürzeste, gerade Verbindung zwischen zwei Orten'],
+      ['Legende', 'erklärt die Farben und Zeichen einer Karte'],
+    ],
+    skizze: 'Zeichne eine einfache Karte deines Schulwegs: Zuhause, Schule, wichtige Straßen und zwei Orte, an denen du vorbeikommst. Mach eine kleine Legende dazu.',
+  },
+});

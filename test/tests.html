@@ -1,0 +1,233 @@
+<!doctype html>
+<!-- Tests der Kernlogik (atlas/kern.js) und der Themendateien. Öffnen per Doppelklick; braucht kein Internet. -->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Geoatlas – Tests</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; margin: 24px; background: #0f1b29; color: #eef3f8; }
+    .ok { color: #69f0ae; } .fehler { color: #ff6e6e; font-weight: 700; }
+    h1 { margin: 0 0 4px; } #summe { font-size: 1.3rem; margin: 10px 0 18px; }
+    li { margin: 2px 0; } code { color: #ffd54f; }
+  </style>
+</head>
+<body>
+  <h1>Geoatlas – Tests</h1>
+  <div id="summe">läuft …</div>
+  <ul id="liste"></ul>
+
+  <script src="../atlas/kern.js"></script>
+  <script src="../daten/laender.js"></script>
+  <script src="../daten/weltbank.js"></script>
+  <script src="../daten/haefen.js"></script>
+  <script src="../daten/eu.js"></script>
+  <script src="../daten/orte.js"></script>
+  <script src="../daten/platten.js"></script>
+  <script src="../daten/oesterreich.js"></script>
+  <script src="../themen/lehrplan.js"></script>
+  <script>
+    // Themendateien werden hier nur gesammelt und geprüft (kein Globus).
+    const themen = [], kapitel = [];
+    Geoatlas.thema = (t) => themen.push(t);
+    Geoatlas.kapitel = (k) => kapitel.push(k);
+  </script>
+  <script src="../themen/liste.js"></script>
+  <script src="../themen/heftseiten.js"></script>
+  <script src="../kapitel/liste.js"></script>
+  <script>
+    const dateien = Geoatlas.themenDateien.concat(['_vorlage.js']).map((f) => '../themen/' + f)
+      .concat(Geoatlas.kapitelDateien.concat(['_vorlage.js']).map((f) => '../kapitel/' + f));
+    let offen = dateien.length;
+    for (const f of dateien) {
+      const s = document.createElement('script'); s.src = f;
+      s.onload = s.onerror = () => { if (--offen === 0) start(); };
+      document.body.appendChild(s);
+    }
+
+    function start() {
+      const K = Geoatlas.kern, L = Geoatlas.daten.laender.laender;
+      const erg = [];
+      const test = (name, f) => { try { const r = f(); erg.push([name, r === true ? null : 'ergab ' + JSON.stringify(r)]); } catch (e) { erg.push([name, e.message]); } };
+      const gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b) || `${JSON.stringify(a)} ≠ ${JSON.stringify(b)}`;
+      const land = (iso) => L.find((l) => l.iso === iso);
+
+      // Klassen und Werte
+      test('klasse: unter erster Stufe → 0', () => gleich(K.klasse(5, [10, 20]), 0));
+      test('klasse: genau auf Stufe → nächste Klasse', () => gleich(K.klasse(10, [10, 20]), 1));
+      test('klasse: über letzter Stufe → letzte Klasse', () => gleich(K.klasse(99, [10, 20]), 2));
+      test('klasse: fehlender Wert → -1 (keine Farbe, nichts geschätzt)', () => gleich(K.klasse(null, [10]), -1));
+      test('wertVon: [Wert, Jahr]', () => gleich(K.wertVon([72.6, 2025]), { wert: 72.6, jahr: 2025 }));
+      test('Legende Werte', () => gleich(K.legendeWerte({ stufen: [10, 20], farben: ['a', 'b', 'c'] }).map((x) => x.text), ['unter 10', '10 bis unter 20', '20 und mehr']));
+
+      // Zeit
+      test('giltImJahr: Beitrittsjahr zählt', () => gleich(K.giltImJahr({ von: 1995 }, 1995), true));
+      test('giltImJahr: vor Beitritt nicht', () => gleich(K.giltImJahr({ von: 1995 }, 1994), false));
+      test('giltImJahr: Austrittsjahr zählt nicht mehr (Brexit 2020)', () => gleich([K.giltImJahr({ von: 1973, bis: 2020 }, 2019), K.giltImJahr({ von: 1973, bis: 2020 }, 2020)], [true, false]));
+      test('zeitMeldung außerhalb der Abdeckung', () => gleich(K.zeitMeldung([1958, 2026], 1950), 'Keine Daten für diesen Zeitraum'));
+      test('zeitMeldung innerhalb → null', () => gleich(K.zeitMeldung([1958, 2026], 2000), null));
+      test('EU-Mitglieder zählen: 1958=6, 1995=15, 2004=25, 2013=28, 2020=27', () => {
+        const m = Geoatlas.daten.eu.mitglieder.laender;
+        const n = (j) => Object.values(m).filter((e) => !e.teil && K.giltImJahr(e, j)).length;
+        return gleich([1958, 1995, 2004, 2013, 2020].map(n), [6, 15, 25, 28, 27]);
+      });
+      test('Euro-Länder 2026: 21 (ohne Åland)', () => gleich(Object.keys(Geoatlas.daten.eu.euro.laender).filter((i) => i !== 'ALA').length, 21));
+      test('Schengen: 25 EU-Staaten + 4 Nicht-EU = 29 (ohne Åland)', () => gleich(Geoatlas.daten.eu.schengen.eu.filter((i) => i !== 'ALA').length + Geoatlas.daten.eu.schengen.nichtEU.length, 29));
+
+      // Geometrie
+      // Teilen: Links für Schülergeräte
+      test('Adresse lesen: Thema, Station, Schülermodus, Lösungen aus', () => gleich(K.leseAdresse('#thema=eu&station=3&schueler&loesung=aus'), { thema: 'eu', station: 3, frei: false, schueler: true, loesungAus: true }));
+      test('Adresse lesen: leer → Startseite, Lehreransicht', () => gleich(K.leseAdresse(''), { thema: null, station: null, frei: false, schueler: false, loesungAus: false }));
+      test('Adresse lesen: ungültige Station wird ignoriert', () => gleich(K.leseAdresse('#thema=eu&station=abc').station, null));
+      test('Adressteil: Reihenfolge fest, Station nur mit Thema', () => gleich([K.adressTeil({ thema: 'eu', station: 2, schueler: true, loesungAus: true }), K.adressTeil({ station: 2 }), K.adressTeil({ frei: true, schueler: true })], ['#thema=eu&station=2&schueler&loesung=aus', '', '#frei&schueler']));
+      test('Adressteil und Lesen passen zusammen', () => { const o = { thema: 'zentren-peripherien', station: 5, frei: false, schueler: true, loesungAus: false }; return gleich(K.leseAdresse(K.adressTeil(o)), o); });
+      test('Grundadresse: Geoatlas.html und index.html werden zum Ordner', () => gleich([K.grundAdresse('https://lehrer.github.io/geoatlas/Geoatlas.html#thema=eu'), K.grundAdresse('https://x.at/a/index.html'), K.grundAdresse('https://x.at/a/')], ['https://lehrer.github.io/geoatlas/', 'https://x.at/a/', 'https://x.at/a/']));
+      test('Grundadresse: Datei auf dem Computer ist nicht teilbar', () => gleich([K.grundAdresse('file:///Users/x/Geoatlas.html'), K.grundAdresse('kein link')], [null, null]));
+      test('Teil-Link: Basis mit altem # wird ersetzt', () => gleich(K.teilLink(' https://lehrer.github.io/geoatlas/Geoatlas.html#frei ', { thema: 'eu', station: 1, schueler: true }), 'https://lehrer.github.io/geoatlas/#thema=eu&station=1&schueler'));
+      test('Teil-Link: ohne Online-Adresse → null', () => gleich([K.teilLink('', { thema: 'eu' }), K.teilLink(null, {})], [null, null]));
+      test('Wien liegt in Österreich', () => gleich(K.landAn(16.37, 48.21, L).iso, 'AUT'));
+      test('Vatikan wird vor Italien erkannt (Enklave)', () => gleich(K.landAn(12.433, 41.902, L).iso, 'VAT'));
+      test('Lesotho wird vor Südafrika erkannt (Enklave)', () => gleich(K.landAn(28.2, -29.5, L).iso, 'LSO'));
+      test('Paris liegt in Frankreich (ISO -99 korrigiert)', () => gleich(K.landAn(2.35, 48.85, L).iso, 'FRA'));
+      test('Mittelmeer: kein Land', () => gleich(K.landAn(18, 35, L), null));
+      test('hauptBox Frankreich ohne Französisch-Guayana', () => K.hauptBox(land('FRA'))[0] > -10 || 'Box reicht nach Südamerika');
+      test('Luftlinie Wien–Brüssel ≈ 915 km', () => { const d = K.distanzKm([16.37, 48.21], [4.35, 50.85]); return (d > 880 && d < 950) || d; });
+      test('Alle ISO-Codes eindeutig', () => gleich(new Set(L.map((l) => l.iso)).size, L.length));
+      test('Alle EU-Codes gibt es in den Länderdaten', () => {
+        const eu = Geoatlas.daten.eu, alle = [...Object.keys(eu.mitglieder.laender), ...Object.keys(eu.euro.laender), ...Object.keys(eu.euro.ohneEU), ...eu.schengen.eu, ...eu.schengen.nichtEU, ...eu.kandidaten.kandidaten, ...eu.kandidaten.potenziell];
+        const fehlt = alle.filter((i) => !land(i)); return fehlt.length === 0 || 'fehlen: ' + fehlt.join(', ');
+      });
+
+      // Text
+      test('textZuHtml escaped HTML', () => gleich(K.textZuHtml('<b>x</b>'), '<p>&lt;b&gt;x&lt;/b&gt;</p>'));
+      test('textZuHtml: fett, Liste, Absatz', () => gleich(K.textZuHtml('**A**\n\n- x\n- y'), '<p><strong>A</strong></p><ul><li>x</li><li>y</li></ul>'));
+      test('textZuHtml: Einleitungszeile mit Liste darunter', () => gleich(K.textZuHtml('Drei Sektoren:\n- primär\n- sekundär'), '<p>Drei Sektoren:</p><ul><li>primär</li><li>sekundär</li></ul>'));
+      test('textZuHtml: nur http(s)-Links', () => gleich(K.textZuHtml('[a](javascript:alert(1))').includes('<a'), false));
+      test('formatZahl de-AT (Tausendertrennung, Dezimalkomma)', () => gleich(K.formatZahl(1234567.25, 1).replace(/[\s\u202f\u00a0.]/g, '_'), '1_234_567,3'));
+
+      // CSV
+      test('CSV mit Semikolon und Dezimalkomma', () => { const c = K.leseCSV('land;wert\nÖsterreich;12,5\nDeutschland;3'); return gleich([c.trenn, K.zahl(c.zeilen[0].wert)], [';', 12.5]); });
+      test('CSV mit Anführungszeichen und Komma im Feld', () => gleich(K.leseCSV('name,text\n"Wien","a, b"').zeilen[0].text, 'a, b'));
+      test('zahl: Tausenderpunkte', () => gleich(K.zahl('1.234,5'), 1234.5));
+      test('CSV → Punkte, Fehlerzeile wird gemeldet, nicht ergänzt', () => {
+        const r = K.csvZuEbene(K.leseCSV('name,lat,lon\nA,46.62,14.31\nB,,\n'), L, { id: 't' });
+        return gleich([r.ebene.art, r.ebene.punkte.length, r.fehler.length], ['punkte', 1, 1]);
+      });
+      test('CSV → Länderwerte über deutsche Namen und ISO', () => {
+        const r = K.csvZuEbene(K.leseCSV('land;anteil\nÖsterreich;10\nDEU;20\nAtlantis;5'), L, { id: 't' });
+        return gleich([r.ebene.art, r.ebene.werte.AUT, r.ebene.werte.DEU, r.fehler.length], ['werte', 10, 20, 1]);
+      });
+      test('CSV → Gruppen bei Text', () => gleich(K.csvZuEbene(K.leseCSV('land,gruppe\nAUT,A\nITA,B'), L, { id: 't' }).ebene.art, 'gruppen'));
+      test('CSV ohne passende Spalten → Fehlermeldung', () => gleich(K.csvZuEbene(K.leseCSV('a,b\n1,2'), L, { id: 't' }).ebene, null));
+
+      // Österreich, Bausteine, Lehrplan
+      const BL = Geoatlas.daten.oesterreich.bundeslaender;
+      test('Neun Bundesländer mit NUTS-2-Code und Landeshauptstadt', () => gleich([BL.length, BL.every((b) => /^AT\d\d$/.test(b.iso) && b.hauptstadt)], [9, true]));
+      test('Graz liegt in der Steiermark (AT22), Bregenz in Vorarlberg (AT34)', () => gleich([K.landAn(15.44, 47.07, BL).iso, K.landAn(9.748, 47.503, BL).iso], ['AT22', 'AT34']));
+      test('Einwohner Österreich (Eurostat) zwischen 9,0 und 9,4 Mio.', () => { const n = Object.values(Geoatlas.daten.oesterreich.werte.bevoelkerung.werte).reduce((a, b) => a + b[0], 0); return (n > 9e6 && n < 9.4e6) || n; });
+      const BZ = Geoatlas.daten.oesterreich.bezirke;
+      test('94 politische Bezirke, davon 15 Städte mit eigenem Statut', () => gleich([BZ.length, BZ.filter((b) => b.statutarstadt).length], [94, 15]));
+      test('Bezirkscodes eindeutig und ohne Überschneidung mit Staaten/Bundesländern', () => { const c = BZ.map((b) => b.iso); return gleich([new Set(c).size, c.every((x) => /^\d{3}$/.test(x))], [94, true]); });
+      test('Graz liegt im Bezirk Graz (Stadt) 601, Murau im Bezirk Murau', () => gleich([K.landAn(15.44, 47.07, BZ).name, K.landAn(14.17, 47.11, BZ).name], ['Graz (Stadt)', 'Murau']));
+      test('Bezirks-Einwohner summieren sich auf 9,0 bis 9,4 Mio.', () => { const n = Object.values(Geoatlas.daten.oesterreich.bezirkWerte.einwohner.werte).reduce((a, b) => a + b[0], 0); return (n > 9e6 && n < 9.4e6) || n; });
+      test('Jeder Bezirk hat Einwohner, Dichte und Veränderung', () => { const w = Geoatlas.daten.oesterreich.bezirkWerte; const fehlt = BZ.filter((b) => !w.einwohner.werte[b.iso] || !w.dichte.werte[b.iso] || w.veraenderung.werte[b.iso] == null).map((b) => b.name); return fehlt.length === 0 || fehlt.join(', '); });
+      test('Jeder Bezirk gehört zu einem der 9 Bundesländer', () => gleich(new Set(BZ.map((b) => b.bundesland)).size, 9));
+      test('bezirkEbene setzt gebiete und Zeitraum', () => { const e = K.bezirkEbene('veraenderung', { id: 'x', stufen: [0], farben: ['a', 'b'] }); return gleich([e.gebiete, /bis/.test(e.zeit)], ['bezirke', true]); });
+      test('bundeslandEbene setzt gebiete und Quelle', () => { const e = K.bundeslandEbene('dichte', { id: 'x', stufen: [1], farben: ['a', 'b'] }); return gleich([e.gebiete, !!e.quelle.name, e.werte.AT13[0] > 4000], ['bundeslaender', true, true]); });
+      test('weltbankEbene übernimmt Einheit und Quelle', () => { const e = K.weltbankEbene('SP.DYN.LE00.IN', { id: 'x', stufen: [1], farben: ['a', 'b'] }); return gleich([e.einheit, e.quelle.lizenz], ['Jahre', 'CC BY 4.0']); });
+      test('weltbankEbene: unbekannter Code → klare Fehlermeldung', () => { try { K.weltbankEbene('GIBTS.NICHT', {}); return 'kein Fehler'; } catch (e) { return /fehlt/.test(e.message) || e.message; } });
+      test('Breitenkreis läuft um die ganze Erde', () => { const b = K.breitenkreis(23.44); return gleich([b[0][0], b[b.length - 1][0], b.every((p) => p[1] === 23.44)], [-180, 180, true]); });
+      test('Weltbank-Werte: keine Werte älter als 10 Jahre vor dem neuesten', () => {
+        const alt = Object.entries(Geoatlas.daten.weltbank.indikatoren).filter(([, v]) => v.jahre && v.jahre[1] - v.jahre[0] > 10).map(([k]) => k);
+        return alt.length === 0 || alt.join(', ');
+      });
+      const LP = Geoatlas.lehrplan;
+      const alleCodes = LP.klassen.flatMap((k) => k.bereiche.flatMap((b) => b.kompetenzen));
+      test('Lehrplan: 4 Klassen, 14 Kompetenzbereiche, 48 Kompetenzen (12 + 8 + 17 + 11)', () => gleich([LP.klassen.length, LP.klassen.reduce((a, k) => a + k.bereiche.length, 0), LP.klassen.map((k) => k.bereiche.reduce((a, b) => a + b.kompetenzen.length, 0))], [4, 14, [12, 8, 17, 11]]));
+      test('Jede Kompetenz hat ein Thema, eine Idee oder ist als nicht kartografisch markiert', () => {
+        const abgedeckt = new Set(themen.flatMap((t) => (t.lehrplan || []).map(String)));
+        const offen = alleCodes.filter((k) => !abgedeckt.has(k.code) && !k.idee && k.raeumlich !== false).map((k) => k.code);
+        return offen.length === 0 || 'offen: ' + offen.join(', ');
+      });
+      test('Jede Klasse hat mindestens zwei Themen', () => {
+        const proKlasse = [1, 2, 3, 4].map((n) => themen.filter((t) => (t.lehrplan || []).some((c) => String(c).startsWith(n + '.'))).length);
+        return proKlasse.every((x) => x >= 2) || 'Themen je Klasse: ' + proKlasse.join(', ');
+      });
+
+      // Themen
+      test('Themenprüfung erkennt fehlende id', () => gleich(K.pruefeThema({ titel: 'x' }).fehler.length > 0, true));
+      test('Themenprüfung warnt bei fehlender Quelle', () => gleich(K.pruefeThema({ id: 'x', titel: 'x', ebenen: [{ id: 'a', art: 'punkte', punkte: [], titel: 'a' }] }).warnungen.some((w) => /Quelle/.test(w)), true));
+      test('Themaexport ist gültiges Thema', () => {
+        let t; const alt = Geoatlas.thema; Geoatlas.thema = (x) => (t = x);
+        eval(K.themaAusEigenen([{ art: 'punkt', titel: 'P', punkte: [[16, 48]] }, { art: 'linie', titel: 'L', punkte: [[16, 48], [14, 46]] }], { titel: 'Mein Test', stand: 'heute' }));
+        Geoatlas.thema = alt;
+        return gleich([K.pruefeThema(t).fehler, t.stationen.length], [[], 2]);
+      });
+      const anzahlThemen = Geoatlas.themenDateien.length + 1;
+      test(`Themendateien geladen (${themen.length})`, () => gleich(themen.length, anzahlThemen));
+      for (const t of themen) {
+        const p = K.pruefeThema(t);
+        test(`Thema „${t.titel}“: keine Fehler`, () => gleich(p.fehler, []));
+        test(`Thema „${t.titel}“: keine Warnungen (Quelle, Stand, Genauigkeit vollständig)`, () => gleich(p.warnungen, []));
+      }
+
+      // Kapitel (Menü „Unterricht“)
+      const kap = (x) => Object.assign({ id: 'k1-t', klasse: 1, nr: 1, titel: 'T', lehrplan: ['1.3'], ziele: ['Ich kann …'],
+        stationen: [{ titel: 'S', ebenen: ['kontinente'] }], ausThemen: { orientierung: ['kontinente'] }, heft: { merktext: 'M' } }, x);
+      test('Kapitelprüfung: gültiges Kapitel ohne Fehler und Warnungen', () => gleich(K.pruefeKapitel(kap(), themen), { fehler: [], warnungen: [] }));
+      test('Kapitelprüfung: Heftseite ist Pflicht', () => gleich(K.pruefeKapitel(kap({ heft: null })).fehler.some((f) => /merktext/.test(f)), true));
+      test('Kapitelprüfung: Klasse nur 1–4', () => gleich(K.pruefeKapitel(kap({ klasse: 5 })).fehler.some((f) => /klasse/.test(f)), true));
+      test('Kapitelprüfung: fehlende geliehene Ebene wird gemeldet', () => gleich(K.pruefeKapitel(kap({ ausThemen: { orientierung: ['gibtsnicht'] } }), themen).warnungen.some((w) => /gibtsnicht/.test(w)), true));
+      test('Kapitelprüfung: Tabelle braucht gleich viele Spalten', () => gleich(K.pruefeKapitel(kap({ heft: { merktext: 'M', tabelle: { kopf: ['a', 'b'], zeilen: [['1']] } } })).fehler.length, 1));
+      test('Kapitel als Thema: geliehene Ebene mit Quelle, Abschluss-Station „Ins Heft“', () => {
+        const t = K.kapitelAlsThema(kap(), themen);
+        return gleich([t.ebenen.map((e) => e.id), !!t.ebenen[0].quelle, t.stationen.length, t.stationen[1].heft, K.pruefeThema(t).fehler], [['kontinente'], true, 2, true, []]);
+      });
+      test('Kapitel als Thema: fehlende geliehene Ebene wird weggelassen, nicht ergänzt', () => gleich(K.kapitelAlsThema(kap({ ausThemen: { x: ['y'] }, stationen: [{ titel: 'S', ebenen: ['y'] }] }), themen).stationen[0].ebenen, []));
+      test('Heftseite: Texte werden maskiert (kein eingeschleustes HTML)', () => gleich(/<script/.test(K.heftHtml(kap({ titel: '<scr' + 'ipt>x</scr' + 'ipt>', heft: { merktext: '<scr' + 'ipt>' } }))), false));
+      // Version 2.0: Heftseiten überall, Lückentext, Einstiege
+      const alleThemen = themen.filter((t) => t.id !== 'mein-thema' && Geoatlas.themenDateien.some((f) => f === t.id + '.js'));
+      test(`Jedes Thema hat eine Heftseite (${alleThemen.length})`, () => gleich(alleThemen.filter((t) => !(Geoatlas.themenHefte[t.id] || {}).merktext).map((t) => t.id), []));
+      test('Keine Heftseite ohne Thema', () => gleich(Object.keys(Geoatlas.themenHefte).filter((id) => !themen.some((t) => t.id === id)), []));
+      for (const t of alleThemen) test(`Thema „${t.titel}“: Heftseite als letzte Station, Tabelle gleichmäßig`, () => { const m = K.themaMitHeft(t, Geoatlas.themenHefte[t.id]), tab = m.heft.tabelle; return gleich([m.stationen.length - t.stationen.length, m.stationen[m.stationen.length - 1].heft, !tab || tab.zeilen.every((z) => z.length === tab.kopf.length), t.heft === undefined], [1, true, true, true]); });
+      test('Lückentext: Lösungswörter fehlen im Text, stehen aber im Wortkasten', () => { const h = K.heftHtml(kap({ heft: { merktext: 'Die **Erde** ist rund.', begriffe: [['Ozean', 'großes Meer']] } }), 'luecken'); return gleich([/<strong>/.test(h), (h.match(/class="luecke"/g) || []).length, /Erde · Ozean/.test(h)], [false, 2, true]); });
+      test('Lösungsblatt: Wörter sind eingesetzt', () => (K.heftHtml(kap({ heft: { merktext: 'Die **Erde**.' } }), 'loesung').match(/luecke voll">Erde</) ? true : 'fehlt'));
+      for (const k of kapitel) test(`Kapitel „${k.titel}“: Lückentext hat mindestens eine Lücke`, () => k.id === 'k1-beispiel' || K.lueckenWoerter(k.heft).length > 0 || 'keine');
+      test('Einstieg: Zahl ohne Quelle ist ein Fehler', () => gleich(K.pruefeEinstieg({ art: 'Schätzfrage', schritte: [{ titel: 'S', schaetzen: { wert: 5 } }] }).fehler.length, 1));
+      test('Einstieg: Foto ohne Urheber und Lizenz ist ein Fehler', () => gleich(K.pruefeEinstieg({ art: 'Rätselbild', schritte: [{ titel: 'S', bild: { datei: 'x.jpg', alt: 'x' } }] }).fehler.length, 1));
+      test('Schätzen: nächster Tipp, auch bei Gleichstand', () => gleich(K.besteTipps([{ zahl: 30 }, { zahl: 42 }, { zahl: 90 }], 36).map((t) => t.zahl), [30, 42]));
+      test('Schätzen: ohne Tipps kein Sieger', () => gleich(K.besteTipps([], 36), []));
+      test('Energie-Einstieg: Zahl stimmt mit den Weltbank-Daten überein', () => { const k = kapitel.find((x) => x.id === 'k2-energie'), w = Geoatlas.daten.weltbank.indikatoren['EG.FEC.RNEW.ZS'].werte.AUT; return gleich([k.einstieg.schritte[2].schaetzen.wert, 2021], w); });
+      test('Erdbeben-Einstieg: Live-Ebene ist im Kapitel vorhanden', () => K.kapitelAlsThema(kapitel.find((x) => x.id === 'k1-erdbeben'), themen).ebenen.some((e) => e.id === 'erdbeben' && e.art === 'live'));
+      test('Heftseite: Begriffe und Tabelle erscheinen', () => { const h = K.heftHtml(kap({ heft: { merktext: 'M', begriffe: [['Ozean', 'großes Meer']], tabelle: { kopf: ['A'], zeilen: [['x']] } } })); return gleich([/Ozean<\/b>/.test(h), /<table/.test(h)], [true, true]); });
+      test('Buchverweis: Text aus Seitenangaben, leer bleibt leer', () => gleich([K.buchText({ schulbuch: '12–17', arbeitsbuch: '', lehrerband: '3' }), K.buchText({})], ['Schulbuch S. 12–17 · Lehrerband S. 3', '']));
+      test(`Kapiteldateien geladen (${kapitel.length})`, () => gleich(kapitel.length, Geoatlas.kapitelDateien.length + 1));
+      test('Kapitel-ids eindeutig und nicht gleich wie Themen-ids', () => { const ids = kapitel.map((k) => k.id).concat(themen.map((t) => t.id)); return ids.length === new Set(ids).size || 'doppelt'; });
+      const echteKapitel = kapitel.filter((k) => k.id !== 'k1-beispiel');
+      test('Jede Lehrplan-Kompetenz hat mindestens ein Kapitel', () => {
+        const da = new Set(echteKapitel.flatMap((k) => (k.lehrplan || []).map(String)));
+        const offen = alleCodes.filter((k) => !da.has(k.code)).map((k) => k.code);
+        return offen.length === 0 || 'ohne Kapitel: ' + offen.join(', ');
+      });
+      test('Kapitel passen zur Klasse (Lehrplan-Codes der eigenen Klasse)', () => {
+        const falsch = echteKapitel.filter((k) => !(k.lehrplan || []).every((c) => String(c).startsWith(k.klasse + '.'))).map((k) => k.id);
+        return falsch.length === 0 || falsch.join(', ');
+      });
+      test('Kapitelnummern je Klasse eindeutig', () => {
+        const doppelt = echteKapitel.filter((k, i) => echteKapitel.findIndex((x) => x.klasse === k.klasse && x.nr === k.nr) !== i).map((k) => k.id);
+        return doppelt.length === 0 || doppelt.join(', ');
+      });
+      for (const k of kapitel) {
+        const p = K.pruefeKapitel(k, themen);
+        test(`Kapitel „${k.titel}“: keine Fehler`, () => gleich(p.fehler, []));
+        test(`Kapitel „${k.titel}“: keine Warnungen (Ebenen, Lehrplan, Ziele vollständig)`, () => gleich(p.warnungen, []));
+        test(`Kapitel „${k.titel}“: als Thema gültig, Quelle jeder Ebene vollständig`, () => { const t = K.kapitelAlsThema(k, themen); const q = K.pruefeThema(t); return gleich([q.fehler, q.warnungen], [[], []]); });
+      }
+
+      const fehler = erg.filter((e) => e[1]);
+      document.getElementById('summe').innerHTML = fehler.length ? `<span class="fehler">${fehler.length} von ${erg.length} Tests fehlgeschlagen</span>` : `<span class="ok">Alle ${erg.length} Tests bestanden</span>`;
+      document.getElementById('liste').innerHTML = erg.map(([n, f]) => `<li class="${f ? 'fehler' : 'ok'}">${f ? '✗' : '✓'} ${K.esc(n)}${f ? ` – <code>${K.esc(f)}</code>` : ''}</li>`).join('');
+      document.title = (fehler.length ? 'FEHLER ' : 'OK ') + document.title;
+    }
+  </script>
+</body>
+</html>

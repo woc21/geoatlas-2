@@ -1,0 +1,55 @@
+// 1. Klasse – Kapitel: Landwirtschaft und Ernährung (Lehrplan GW 2023: 1.8). Texte selbst formuliert, Daten: Weltbank über das Thema „Ernährung und Landwirtschaft“.
+Geoatlas.kapitel({
+  id: 'k1-landwirtschaft',
+  klasse: 1,
+  nr: 7,
+  titel: 'Woher kommt unser Essen?',
+  untertitel: 'Landwirtschaft in Österreich und auf der Welt',
+  lehrplan: ['1.8'],
+  farbe: '#7cb342',
+  buch: { schulbuch: '', arbeitsbuch: '', lehrerband: '' },
+  ziele: [
+    'Ich kann Ackerbau und Viehhaltung unterscheiden.',
+    'Ich kann erklären, warum im Osten Österreichs mehr Ackerbau betrieben wird als in den Alpen.',
+    'Ich kann zeigen, wo auf der Welt viele Menschen in der Landwirtschaft arbeiten.',
+  ],
+
+  ausThemen: { ernaehrung: ['agrarflaeche', 'getreideertrag', 'agrarbeschaeftigte'] },
+
+  stationen: [
+    { titel: 'Vom Feld auf den Teller',
+      text: 'Fast alles, was wir essen, kommt aus der **Landwirtschaft**:\n- **Ackerbau:** Getreide, Kartoffeln, Gemüse, Zuckerrüben\n- **Viehhaltung:** Milch, Fleisch, Eier\n- **Sonderkulturen:** Obst, Wein',
+      aufgabe: 'Ordnet euer Frühstück: Was kommt vom Acker, was vom Tier?',
+      ebenen: [], ansicht: 'oesterreich' },
+    { titel: 'Landwirtschaft in Österreich',
+      text: 'Im **flachen Osten** Österreichs (z. B. im Marchfeld und im Weinviertel) gibt es große Felder für Ackerbau. In den **Alpen** ist es steiler und kühler – dort gibt es vor allem **Wiesen und Almen** für Kühe.',
+      aufgabe: 'Fliegt im Satellitenbild vom Marchfeld östlich von Wien nach Westen in die Alpen. Wie verändern sich die Flächen?',
+      loesung: 'Im Osten große, bunte Rechtecke (Felder). In den Alpen Wald, grüne Wiesen und Almen, Felsen und Schnee.',
+      ebenen: [], ansicht: { lon: 16.6, lat: 48.25, hoehe: 60000 }, grundkarte: 'satellit' },
+    { titel: 'Wo wird auf der Welt Landwirtschaft betrieben?',
+      text: 'Die Karte zeigt, wie viel Prozent der Fläche eines Landes für Landwirtschaft genutzt werden (Felder und Weiden).',
+      frage: 'Wo gibt es kaum Landwirtschaft? Warum?',
+      loesung: 'Zum Beispiel in Wüsten, im hohen Norden und in dichten Regenwäldern: zu trocken, zu kalt oder zu viel Wald.',
+      ebenen: ['agrarflaeche'], ansicht: 'welt' },
+    { titel: 'Wer arbeitet in der Landwirtschaft?',
+      text: 'In manchen Ländern arbeiten **sehr viele** Menschen in der Landwirtschaft, oft mit wenigen Maschinen. In Österreich sind es **nur wenige** – Traktoren und Maschinen erledigen viel Arbeit.',
+      frage: 'Vergleicht Österreich mit einem Land in Afrika. Was fällt auf?',
+      ebenen: ['agrarbeschaeftigte'], ansicht: 'welt', markiere: ['AUT'] },
+    { titel: 'Wie viel wächst auf einem Feld?',
+      text: 'Der **Ertrag** sagt, wie viel Getreide auf einer bestimmten Fläche wächst. Er hängt vom **Klima**, vom **Boden**, vom **Wasser** und von **Dünger und Maschinen** ab.',
+      frage: 'Warum kann der gleiche Acker in einem Jahr viel und im nächsten wenig Ertrag bringen?',
+      loesung: 'Zum Beispiel wegen Trockenheit, Hagel, Überschwemmung oder Schädlingen.',
+      ebenen: ['getreideertrag'], ansicht: 'welt' },
+  ],
+
+  heft: {
+    ueberschrift: 'Landwirtschaft',
+    merktext: 'Die **Landwirtschaft** erzeugt unsere Nahrungsmittel. Man unterscheidet **Ackerbau** (z. B. Getreide, Gemüse) und **Viehhaltung** (z. B. Milch, Fleisch, Eier).\n\nIn Österreich gibt es im flachen **Osten** viel Ackerbau, in den **Alpen** vor allem Wiesen, Almen und Viehhaltung.\n\nWo Landwirtschaft möglich ist, hängt von **Klima**, **Boden** und **Wasser** ab.',
+    begriffe: [
+      ['Ackerbau', 'Anbau von Pflanzen auf Feldern'],
+      ['Viehhaltung', 'Halten von Tieren, z. B. Kühe, Schweine, Hühner'],
+      ['Alm', 'Weide in den Bergen, auf der die Tiere im Sommer sind'],
+    ],
+    skizze: 'Zeichne einen einfachen Umriss von Österreich. Male den Osten gelb (Ackerbau) und die Alpen grün (Wiesen und Almen).',
+  },
+});

@@ -1,0 +1,17 @@
+{
+  "id": "geoatlas-2",
+  "name": "Geoatlas 2 – Globus für den GW-Unterricht",
+  "short_name": "Geoatlas 2",
+  "description": "Interaktiver Globus für den GW-Unterricht: Kapitel für die 1.–4. Klasse mit Heftseiten, Themen nach Lehrplan, Karten, Quiz.",
+  "lang": "de-AT",
+  "start_url": "Geoatlas.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050b12",
+  "theme_color": "#0f1b29",
+  "icons": [
+    { "src": "atlas/symbol-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "atlas/symbol-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "atlas/symbol.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

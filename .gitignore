@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+.env.local
+daten-eingang
+*.log
+.DS_Store
+zum-hochladen
+.claude/

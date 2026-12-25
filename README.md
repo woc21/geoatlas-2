@@ -1,1 +1,251 @@
-# geoatlas-2
+# Geoatlas 2
+
+Interaktiver 3D-Globus für den Geographie- und Wirtschaftsbildungsunterricht (GW) – zum Zeigen, Erkunden und Besprechen.
+Stand: 25.12.2026 · Version 2.0.0 (Testfassung)
+
+**Verhältnis zu Version 1:** Die Unterrichtsversion [woc21/geoatlas](https://github.com/woc21/geoatlas) (0.5.0) bleibt unverändert bestehen. Dieses Repository ist eine eigene Kopie.
+Beide liegen unter derselben Domain, deshalb hat Version 2 eigene Speichernamen (`atlas2-…`). Marker und Einstellungen aus Version 1 erscheinen hier nicht von selbst; Übernahme: in Version 1 „Sicherung speichern“, hier „Datei öffnen …“.
+
+## Versionen
+
+| Version | Datum | Was ist neu |
+|---|---|---|
+| 2.0.0 | 25.12.2026 | Einstiege vor Station 1 (drei Probekapitel: Erdbeben, Energie, Europa); Heftseite auch für alle 12 Themen; Heftseite als Text, Lückentext und Lösungsblatt, Druck auf A4; Kapitelsuche, „Weiter, wo du warst“, Schriftgröße der Karte, größere Tippflächen |
+| 0.5.0 | 06.12.2026 | Ausgangsstand aus Version 1: Menü „Unterricht“ mit 36 Kapiteln und Heftseiten |
+
+## Neu in 2.0
+
+- **Einstieg:** Kapitel mit Einstieg zeigen auf der Karte Art und Dauer. „Starten“ beginnt mit dem Einstieg, „Ohne Einstieg“ direkt bei Station 1. Ganz abschalten: Werkzeuge → Einstellungen.
+  Der Einstieg zählt nicht als Station: Links mit `station=…` führen weiterhin genau dorthin.
+- **Behauptungen:** Die Abstimmung vom Anfang erscheint bei „Ins Heft“ wieder und wird dort aufgelöst. Sie gilt bis zum Neuladen der Seite.
+- **Heftseite:** Oben zwischen **Text**, **Lückentext** und **Lösung** wählen, dann „Drucken“. Lücken entstehen aus dem Fettgedruckten und den Begriffen. In der Schüleransicht gibt es keine Lösung und keinen Druckknopf.
+
+## Menü „Unterricht“: Klasse → Kapitel → Heftseite
+
+Der Startbildschirm öffnet mit dem Reiter **„Unterricht: Kapitel“**:
+
+1. **Klasse wählen** (1.–4.).
+2. **Kapitel wählen.** Jede Kapitelkarte zeigt Lernziele („Ich kann …“), Lehrplan-Kompetenzen und – für die Lehrperson – die Buchseiten.
+3. **Starten:** Die Stationen führen durch das Kapitel – mit Karten am Globus, Fragen, Aufgaben, Lösungen und Quiz (wie bei den Themen).
+4. **Ins Heft:** Die letzte Station ist immer die **Heftseite**: Merktext, Tabelle, wichtige Begriffe, Skizzen-Auftrag – groß, hell,
+   zum Abschreiben. Taste **H** zeigt sie jederzeit, **A−/A+** ändern die Schriftgröße, **Drucken** macht ein Blatt oder PDF. Der Knopf
+   „Heftseite“ auf der Kapitelkarte springt direkt dorthin.
+
+Links und QR-Codes funktionieren wie bei Themen: `#thema=k1-erdbeben&station=3&schueler`.
+
+**Kapitel anlegen:** `kapitel/_vorlage.js` kopieren, ausfüllen, Dateinamen in `kapitel/liste.js` eintragen. Kapitel können Ebenen aus den
+Themen mitbenutzen (`ausThemen: { naturgefahren: ['erdbeben'] }`) – Quelle und Stand kommen mit. Buchseiten: Feld
+`buch: { schulbuch: '12–17', arbeitsbuch: '4', lehrerband: '' }`.
+
+**Schulbücher:** Die Kapiteltexte sind **selbst formuliert** nach dem Lehrplan GW 2023. Buchinhalte (Texte, Bilder, Aufgaben) gehören
+nicht in diese Dateien: Die Fassung ist online öffentlich, und die öbv-Nutzungsbedingungen (Stand abgerufen 06.12.2026, Punkte 4.2 und 13)
+untersagen das Anbieten im Internet sowie KI-Zugriffe und KI-Zusammenfassungen ohne schriftliche Lizenz. Erlaubt und vorgesehen ist der
+**Verweis auf die Seiten** im Buch.
+
+Angelegt: **36 Kapitel** – 1. Klasse 9, 2. Klasse 8, 3. Klasse 10, 4. Klasse 9. Zusammen decken sie alle 48 Kompetenzen des Lehrplans ab (automatisch geprüft).
+Gliederung und Nummern folgen vorerst dem Lehrplan; sie werden an die Reihenfolge im Schulbuch angepasst, sobald die Kapitelliste mit Seiten vorliegt.
+
+| Klasse | Kapitel |
+|---|---|
+| 1. | Kontinente und Ozeane · Gradnetz und Karten · Wohnort und Schulweg · Bedürfnisse, Einkaufen, Geld · Arm und reich · Stadt und Land · Woher kommt unser Essen? · Das Klima verändert sich · Naturgefahr Erdbeben |
+| 2. | Energie · Ressourcen der Erde · Wasser, Boden, Luft schützen · Berufe und Wirtschaftssektoren · Arbeitsteilung · Verkehr, Handel, Internet · Märkte · Eigene Geschäftsidee |
+| 3. | Bundesländer · Bevölkerung Österreichs · Vielfalt · Bildungswege, Arbeit, Einkommen · Standortfaktoren · Wirtschaftsregionen · Preise und Marktwirtschaft · Steuern, Unternehmen, Innovation · Wirtschaft in Zahlen · Zentren und Peripherien |
+| 4. | Der Mensch verändert die Natur · Klimawandel und Artensterben · Nachhaltigkeit und Mitgestalten · Europa und EU · Werte, Binnenmarkt, Euro · Chancen und Herausforderungen der EU · Weltbevölkerung · Städte und Ballungsräume · Eine vernetzte Welt |
+
+## Starten
+
+**Doppelklick auf `Geoatlas.html`.** Kein Installieren, kein Server. Läuft in Chrome, Edge, Firefox und Safari.
+
+Internet ist nötig (Globus-Bibliothek und Satellitenbild werden beim Öffnen geladen). Ohne Internet erscheint eine Meldung.
+
+Direkt in ein Thema springen (z. B. als Lesezeichen): `Geoatlas.html#thema=eu&station=3` · freies Erkunden: `Geoatlas.html#frei`.
+
+### Für Schülerinnen und Schüler (iPad, Handy, Computer)
+
+Einmal online stellen (kostenlos, z. B. GitHub Pages) – Schritt für Schritt in **`docs/VEROEFFENTLICHEN.md`**.
+Danach im Atlas **„Teilen“**: Link kopieren oder **QR-Code** am Beamer zeigen. Mit „Schüleransicht“ fehlen die Lehrer-Werkzeuge,
+mit „Lösungen ausblenden“ die Lösungen. Am iPad lässt sich der Atlas „Zum Home-Bildschirm“ hinzufügen und startet dann wie eine App.
+
+## Im Unterricht
+
+| Was | Wie |
+|---|---|
+| Thema wählen | Startbildschirm (Klick auf „Geoatlas“ oben links bringt ihn zurück) |
+| Stationen durchgehen | „Weiter ›“ bzw. Pfeiltasten, Leertaste, Bild↓/Bild↑ (funktioniert mit Präsentations-Klicker) |
+| Station aus-/einblenden | Taste **S** oder „–“ an der Karte |
+| Präsentationsmodus | Taste **P**: weniger Knöpfe, größere Schrift · **F** = Vollbild |
+| Land anklicken | Steckbrief: Hauptstadt, Einwohner, BIP/Kopf, Beschäftigte nach Sektoren, Werte des Themas, Quellen |
+| Ebenen | Taste **E**: Themenebenen ein/aus, Deckkraft, Legende, „i“ = Quelle und Datenstand; Grundkarte (Satellit, Landkarte, Relief, Schlicht), Globus/flache Karte |
+| Zeitleiste | erscheint automatisch bei Zeit-Ebenen (z. B. EU-Erweiterung) – Regler oder ▶ |
+| Suchen | Feld oben (Taste **/**): Länder und Städte sofort, alles andere „online suchen“ |
+| Werkzeuge | Marker setzen, **Nachricht verorten**, Linie/Route zeichnen, **Entfernung messen**, **Quiz „Finde das Land“** |
+| Teilen | Link oder QR-Code zur aktuellen Station, wahlweise Schüleransicht und ohne Lösungen |
+| iPad / Smartboard | ein Finger dreht, zwei Finger zoomen und neigen, Antippen zeigt den Steckbrief; größere Tippflächen |
+
+### Nach Lehrplan geordnet
+
+Der Startbildschirm hat Reiter **„Alle Themen“** und **„1.–4. Klasse“**. Jede Klasse zeigt die Kompetenzbereiche des
+Lehrplans GW 2023 (Mittelschule und AHS-Unterstufe) mit allen 48 Kompetenzen (in Kurzform). Neben jeder Kompetenz steht,
+welches Atlas-Thema passt – oder eine Idee, wie man die Werkzeuge dafür nutzt, oder der Hinweis, dass sie kaum kartografisch ist.
+Ein Thema kann mehreren Klassen dienen (z. B. „Bevölkerung“ für 3. und 4. Klasse) und erscheint dann überall.
+
+**Ebenen kombinieren:** In jeder Stunde lassen sich über die Ebenen-Leiste („Ebenen kombinieren“) Ebenen aus anderen Themen dazunehmen –
+z. B. Erdbeben + Einkommensgruppen oder Bevölkerungsdichte + Megastädte. So kann man jederzeit auf frühere Themen zurückgreifen.
+
+| Klasse | Thema | Lehrplan | Inhalt |
+|---|---|---|---|
+| 1. | **Orientierung auf der Erde** | 1.3, 1.4 (4.4) | Kontinente, Ozeane, Gradnetz, Wende- und Polarkreise, Maßstabsebenen bis zur eigenen Schule |
+| 1. | **Arm und reich** | 1.5, 1.7, 4.10 | Einkommensgruppen, BIP pro Kopf, Lebenserwartung, Säuglingssterblichkeit, Strom, Trinkwasser |
+| 1. | **Ernährung und Landwirtschaft** | 1.8, 1.10, 2.3 | Agrarfläche, Getreideertrag, Unterernährung, Klimawandel und Ernte |
+| 1. | **Naturgefahren: Erdbeben** | 1.11, 1.12 | Plattengrenzen, **Erdbeben der letzten 30 Tage live**, Betroffenheit, Naturgefahren in Österreich |
+| 1./2./4. | **Klimawandel und Energie** | 1.9, 2.1, 4.1–4.3 | Treibhauseffekt, CO₂ pro Kopf, erneuerbare Energie, Wald, Maßnahmen |
+| 2./4. | **Wasser, Boden, Wald** | 2.2, 2.3, 4.1 | Trinkwasser, Waldanteil, Bodennutzung und Versiegelung |
+| 1./2. | **Die drei Wirtschaftssektoren** | 1.6, 2.4, 2.5 | Beschäftigte nach Sektoren weltweit, Sektorenwandel, BIP |
+| 2./3./4. | **Welthandel und Seewege** | 2.5, 2.6, 3.14, 4.10 | Engstellen, Seewege, Häfen, Internetnutzung |
+| 3. | **Zentren und Peripherien in Österreich** | 3.1, 3.5, 3.15–3.17 | 94 politische Bezirke: Dichte, Bevölkerungsveränderung 2017–2024, Statutarstädte, „Speckgürtel“ um Wien, Zentrum–Peripherie im Satellitenbild, Raumnutzung am Stadtrand |
+| 3. | **Leben und Wirtschaften in Österreich** | 3.1, 3.4, 3.5, 3.13–3.16 | 9 Bundesländer + Quiz, Einwohner, Dichte, BIP, Arbeitslosigkeit; Österreich im europäischen Vergleich (Inflation, Export, Alterung) |
+| 4. | **Die Europäische Union** | 4.4–4.6 | Mitglieder, Erweiterung mit Zeitleiste, Brexit, Grundfreiheiten, Schengen, Euro, Institutionen, Kandidaten, Quiz |
+| 1./3./4. | **Bevölkerung und Städte** | 1.6, 3.1, 4.7, 4.8 | Dichte, Wachstum, Geburtenrate, junge/alte Länder, Verstädterung, Megastädte |
+| – | **Freies Erkunden** | alle | alle Grundlagen, Steckbriefe, Werkzeuge, alle Ebenen kombinierbar |
+
+Quiz „Finde das Land“: Nachbarländer, EU-Staaten, Europa, große Länder der Welt, **Bundesländer Österreichs**, **Bezirke eines Bundeslands** (je Bundesland wählbar).
+Ein Klick auf einen Bezirk oder ein Bundesland zeigt immer seine Eckdaten (Einwohner, Fläche, Dichte, Veränderung bzw. BIP und Arbeitslosigkeit). Während des Quiz sind Namen und Legende ausgeblendet; beschriftete Grundkarten werden kurz auf Satellit umgestellt.
+
+## Erweitern
+
+- **Neues Thema:** `themen/_vorlage.js` kopieren, anpassen, Dateinamen in `themen/liste.js` eintragen, Seite neu laden. Fehler in der Datei zeigt der Atlas als Hinweis an.
+- **Ohne Programmieren:** Im Atlas Marker setzen → Werkzeuge → „Als Themendatei speichern“ → Datei in `themen/` legen und in `liste.js` eintragen. Aus jedem Marker wird eine Station.
+- **Eigene Tabellen:** Werkzeuge → „Datei öffnen …“ nimmt CSV (aus Excel: „CSV UTF-8“, Semikolon und Dezimalkomma gehen) und GeoJSON.
+  - Spalten `lat` + `lon` (oder `breite` + `länge`) → Punkte; dazu `name`, `text`, `link`, `datum`.
+  - Spalte `land` (deutscher Name, englischer Name oder ISO-Code wie `AUT`) + Zahlenspalte → eingefärbte Länder mit Stufen.
+  - Spalte `land` + Textspalte → Ländergruppen.
+  - Der Atlas fragt nach Quelle und Datenstand. Fehlerhafte Zeilen werden übersprungen und gemeldet, nie ergänzt.
+- **Kameraposition für Stationen:** hinfliegen, Werkzeuge → „Aktuelle Ansicht kopieren“, in die Themendatei einfügen.
+- Ausführlich: `docs/ERWEITERN.md`. Regeln für KI-Assistenten: `AGENTS.md`.
+
+## Sicherung
+
+Eigene Marker, Linien und importierte Ebenen werden **im Browser** gespeichert – also nur in diesem Browser auf diesem Gerät
+(auf iPads auch getrennt zwischen Safari und der Home-Bildschirm-App).
+Deshalb regelmäßig: Werkzeuge → „Sicherung speichern“ (JSON-Datei). Wiederherstellen: „Datei öffnen …“ und die Sicherung wählen.
+Was dauerhaft und für alle Klassen gelten soll, gehört als Themendatei in `themen/`.
+
+## Daten und Quellen
+
+| Daten | Quelle | Stand | Lizenz |
+|---|---|---|---|
+| Ländergrenzen, Ländernamen (deutsch), Hauptstädte, Städte, Häfen | [Natural Earth](https://www.naturalearthdata.com/) 1:50 Mio. (Häfen 1:10 Mio.) | Version 5.2.0-pre, abgerufen 28.11.2026 | Public Domain |
+| 27 Länderkennzahlen (Sektoren, BIP, Bevölkerung, Lebenserwartung, Strom, Wasser, Landwirtschaft, CO₂, Energie, Wald, Internet, Demografie, Inflation, Arbeitslosigkeit, Export) und Einkommensgruppen | [Weltbank, World Development Indicators](https://data.worldbank.org/) | abgerufen 28.11.2026, je Land jüngster Wert (meist 2024/2025); Werte, die über 10 Jahre älter als der neueste sind, weggelassen | CC BY 4.0 |
+| Bezirke: Einwohner 2017 und 2024, Fläche, Anzahl der Gemeinden | [Eurostat/GISCO, Local Administrative Units](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units) (Gemeindedaten, Ursprung Statistik Austria), zu 94 politischen Bezirken summiert; Wien als ein Bezirk | Gemeindestand 2024 bzw. 2017 | Wiederverwendung mit Quellenangabe |
+| Bundesländer- und Bezirksgrenzen | [Statistik Austria](https://data.statistik.gv.at) (Stand 01.01.2021), vereinfacht von [F. Perlot](https://github.com/ginseng666/GeoJSON-TopoJSON-Austria) | 2021 | CC BY 4.0 |
+| Bundesländer: Einwohner, Fläche, BIP pro Kopf (KKS), Arbeitslosenquote | [Eurostat](https://ec.europa.eu/eurostat) (NUTS 2 = Bundesländer) | Einwohner 1.1.2025, BIP 2024, Arbeitslosigkeit 2025 | Wiederverwendung mit Quellenangabe |
+| Plattengrenzen | [Bird (2003), PB2002](https://github.com/fraxen/tectonicplates), aufbereitet von H. Ahlenius | Modell 2003 | ODC-BY 1.0 |
+| Erdbeben (live) | [USGS Earthquake Hazards Program](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php), Stärke ≥ 4,5, letzte 30 Tage | beim Einschalten abgerufen | gemeinfrei |
+| Kapiteltexte und Heftseiten (`kapitel/`) | eigene Formulierung nach dem Lehrplan GW 2023; Karten aus den Themen (Quellen dort) | 06.12.2026 | Unterrichtsmaterial; keine Schulbuchinhalte |
+| Lehrplan-Gliederung | [BGBl. II Nr. 1/2023, Lehrplan GW](https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2023_II_1/Anlagen_0005_602132D5_6AB7_4D68_B4E4_6CF508085BA2.pdfsig) | 02.01.2023 | Rechtsvorschrift (frei) |
+| EU-Mitglieder, Euro, Schengen, EWR, Kandidaten, Institutionen | europa.eu, EZB, Rat der EU, EFTA, EU-Kommission; Zypern-Schengen: Cyprus Mail 11.10.2026 – Links in `daten/eu.js` | 28.11.2026 | Fakten; Koordinaten von Hand gesetzt |
+| Engstellen, schematische Seewege | [EIA: World Oil Transit Chokepoints](https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints/wotc.pdf) | Bericht vom 25.06.2024 | Lage von Hand gesetzt; Linien schematisch |
+| Grundkarte Satellit | [Sentinel-2 cloudless 2024 von EOX](https://s2maps.eu) (enthält veränderte Copernicus-Sentinel-Daten) | 2024 | CC BY-NC-SA 4.0 – nicht-kommerziell, Schulunterricht erlaubt |
+| Grundkarte Relief | [OpenTopoMap](https://opentopomap.org) | laufend | CC-BY-SA; für geringe Nutzung gedacht |
+| Grundkarte Landkarte | OpenStreetMap, tile.openstreetmap.org | laufend | ODbL; [Nutzungsregeln](https://operations.osmfoundation.org/policies/tiles/): kostenlos für geringe Nutzung, Namensnennung |
+| Grundkarte Schlicht | Natural Earth II (mit CesiumJS) | – | Public Domain |
+| Online-Suche | [Photon (komoot)](https://photon.komoot.io), Daten OpenStreetMap | laufend | kostenloser öffentlicher Dienst, faire Nutzung |
+| Globus-Bibliothek | [CesiumJS 1.147.0](https://cesium.com/platform/cesiumjs/) über cdn.jsdelivr.net | 02.11.2026 | Apache-2.0, kostenlos |
+| QR-Code (nur im Teilen-Dialog) | [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) von Kazuhiko Arase über cdn.jsdelivr.net, wird erst beim Teilen geladen | 07.08.2025 | MIT, kostenlos, kein Schlüssel |
+| 3D-Gelände (optional) | Cesium ion, eigener kostenloser Schlüssel | – | kostenloses Kontingent; Schlüssel bleibt nur im Browser |
+
+Daten neu laden: `python3 werkzeuge/daten_aufbereiten.py` (Natural Earth und Weltbank; schreibt `daten/*.js`). `daten/eu.js` wird von Hand gepflegt.
+
+## Geprüft und nicht geprüft
+
+**Version 2.0.0, 25.12.2026** (Chrome, automatisiert): 277 Tests grün; alle 36 Kapitel und 12 Themen durchgeschaltet (275 Stationen, 8 Einstiegsschritte, 48 Heftseiten); Einstiege, Abstimmung mit Auflösung, Lückentext, Lösungsblatt, PDF-Ausgabe, Kapitelsuche.
+Die Erdbeben wurden dabei mit technischen Testdaten geprüft; der echte USGS-Dienst war am selben Tag erreichbar (486 Beben).
+Satellitenausschnitte der Rätselbilder (Kaprun, Kourou) in Version 1 angesehen.
+**Nicht geprüft:** echtes iPad mit Safari, Smartboard, Ausdruck auf Papier.
+
+Die folgenden Einträge stammen aus Version 1:
+
+Geprüft am 28.11.2026:
+- 83 automatische Tests (`test/tests.html` per Doppelklick öffnen): Klassen, Zeitlogik, EU-Mitgliederzahlen je Jahr (1958: 6, 1995: 15, 2004: 25, 2013: 28, 2020: 27), Euro (21) und Schengen (29), Punkt-in-Land samt Enklaven und Bundesländern, CSV-Import, Textformat, Themenexport, Bausteine, Lehrplan (4 Klassen, 14 Bereiche, 48 Kompetenzen; jede Kompetenz hat Thema, Idee oder Vermerk), Bezirke (94, davon 15 Statutarstädte, Summe ≈ 9,16 Mio., alle mit Werten), Vollständigkeit aller Themendateien.
+- Bezirke: alle 12 Themen mit 75 Stationen fehlerfrei durchgeschaltet, Bezirks-Info, Bezirks-Quiz (Steiermark), Doppelklick-Start.
+- 28.11.2026 abends: alle 11 Themen mit 67 Stationen im Browser durchgeschaltet (keine Fehler), Lehrplan-Startbildschirm, Ebenen kombinieren, Bundesländer-Info und -Quiz, Erdbeben live geladen.
+- Im Browser (Chrome, über lokalen Testserver): Startbildschirm, alle drei Themen, Stationen mit Tastatur, Zeitleiste mit Abspielen, Länder-Steckbrief mit Sektorbalken, Quiz, Online-Suche und Flug nach Graz, Satellitenbild im Stadtzoom, Marker setzen und speichern, Präsentationsmodus.
+- **Doppelklick-Betrieb (file://) in Chrome:** Globus, Themen, Daten und Beschriftung laden; Satellit, Landkarte, Relief, Schlicht und Online-Suche sind von einer lokalen Datei aus abrufbar.
+  Dafür nötig: `atlas/dateimodus.js` (Chrome/Edge/Firefox blockieren sonst die Hintergrund-Worker der Globus-Bibliothek → schwarze Erde).
+
+- 28.11.2026 (Version 0.4.0): 92 Tests grün (neu: Links zum Teilen). Im Browser mit Touch-Nachbildung in iPad-Größe hoch (820×1180) und quer (1180×820)
+  sowie Handy-Größe (375×812): Startbildschirm, Station, Antippen eines Landes (ohne hängenbleibenden Tooltip), Schüleransicht ohne Lösung und ohne Lehrer-Knöpfe,
+  Teilen-Dialog mit Link und QR-Code, QR-Code groß, Esc-Reihenfolge, Link-Wechsel bei offener Seite. Offline-Zwischenspeicher in Chrome registriert
+  und befüllt (eigene Dateien und CesiumJS). Doppelklick-Start weiterhin ohne Konsolenfehler.
+
+- 06.12.2026 abends, **online** (https://woc21.github.io/geoatlas/, in drei Schritten hochgeladen, GitHub-Stand Byte für Byte gleich mit `zum-hochladen`):
+  Kapitel-Menü erscheint, alle 36 Kapitel mit 188 Stationen ohne Fehler, Schüler-Link ohne Lösungen und ohne Lehrer-Knöpfe, Offline-Speicher aktiv, Konsole ohne Fehler.
+- 06.12.2026, Zusammenführung in diesen Ordner: 218 Tests grün; alle 36 Kapitel und 12 Themen (263 Stationen) ohne Fehler durchgeschaltet.
+  **Update eines Geräts, das 0.4.0 schon kannte** (lokaler Testserver mit altem Offline-Speicher): Einstellungen bleiben erhalten (gleiche Speichernamen), das Menü „Unterricht“ erscheint einmal als Startreiter.
+  Offline-Speicher fragt bei eigenen Dateien jetzt beim Server nach (`no-cache`), damit Updates sofort statt erst nach bis zu 10 Minuten ankommen.
+- 06.12.2026 abends: **218 Tests grün** (neu: jede Lehrplan-Kompetenz hat ein Kapitel, Codes passen zur Klasse, Nummern eindeutig, alle 36 Kapitel fehlerfrei und mit vollständigen Quellen).
+  Im Browser alle **36 Kapitel mit 188 Stationen** automatisch durchgeschaltet: keine Fehler, jede Heftseite erscheint. Datenaussagen in Lösungen (z. B. schrumpfende Bezirke, Arbeitslosigkeit Wien) an den mitgelieferten Daten nachgeprüft.
+- 06.12.2026 (Version 0.5.0, Menü „Unterricht“): 113 Tests grün (neu: Kapitelprüfung, geliehene Ebenen, Heftseite, Buchverweis, beide Probekapitel).
+  Im Browser über lokalen Testserver: Kapitelmenü, beide Kapitel mit allen Stationen, geliehene Ebenen (Kontinente, Plattengrenzen, Erdbeben live, Einkommensgruppen),
+  Heftseite (Station, Knopf auf der Kapitelkarte, Taste H, Esc, ← schließt sie), Schüleransicht ohne Lösungen und ohne Druckknopf, Konsole ohne Fehler.
+
+Nicht geprüft – bitte beim ersten Einsatz testen:
+- **Diese Fassung per Doppelklick** (file://) – geprüft wurde nur über den lokalen Testserver. Drucken der Heftseite (Seitenumbruch, PDF). Heftseite am Beamer/Smartboard.
+- **Echtes iPad mit Safari** (getestet wurde nur die Nachbildung in Chrome), Firefox, Smartboard mit Touch.
+- Das Scannen des QR-Codes mit einer iPad-Kamera und die Online-Fassung in Safari auf einem echten iPad.
+  (Online-Fassung auf GitHub Pages am 29.11.2026 in Chrome geprüft: Schüler-Link, Teilen-Dialog mit QR-Code, Offline-Speicher aktiv, Konsole ohne Fehler.)
+- „Zum Home-Bildschirm“ am iPad.
+- Ob tile.openstreetmap.org Aufrufe direkt aus einer lokalen Datei (ohne „Referer“) dauerhaft annimmt. Falls die Landkarte leer bleibt: „Relief“ oder „Satellit“ verwenden.
+- 3D-Gelände mit eigenem Cesium-ion-Schlüssel.
+- Verhalten im Schulnetz (Proxy/Filter können cdn.jsdelivr.net oder Kartenserver sperren).
+
+## Bekannte Grenzen
+
+- Menü „Unterricht“: Buchseiten noch nicht eingetragen, Kapitelnummern und -grenzen vorläufig nach Lehrplan (nicht nach Schulbuch). Die Reihenfolge folgt `nr` in jeder Datei.
+- Einige Kapitel sind kaum kartografisch (z. B. Märkte, Steuern, Vielfalt): Dort dient der Globus nur für Marker und Beispiele.
+- Kameraansichten auf Beispielorte (z. B. Marchfeld, Stahlwerk Linz, Pasterze, Rondônia) sind von Hand gesetzt und gerundet.
+- Die Heftseite ist für das Abschreiben gedacht, nicht als Arbeitsblatt mit Lücken.
+
+- Ohne Internet startet der Globus per Doppelklick nicht. Die Online-Fassung startet nach einmaligem Laden auch offline, aber ohne Kartenbilder (nur „Schlicht“, wenn vorher geladen).
+- Viele gleichzeitige Geräte belasten die kostenlosen Kartendienste. Satellit (EOX) ist voreingestellt; „Landkarte“ (OpenStreetMap) und „Relief“ sind nur für geringe Nutzung gedacht.
+- Vollbild-Knopf fehlt auf dem iPhone (Apple erlaubt es dort nicht) – dort „Zum Home-Bildschirm“ verwenden.
+- Ländergrenzen 1:50 Mio.: für Welt- und Länderansicht gedacht, nicht für Bezirke oder Stadtviertel.
+- Historische Inhalte (EU-Erweiterung) werden auf **heutigen Grenzen** gezeigt; das steht als Hinweis an der Ebene (z. B. DDR/Deutschland, Grönland).
+- Länderwerte gelten für das ganze Land; der Atlas zeigt keine Regionen.
+- Eigene Einträge bleiben im jeweiligen Browser; Sicherung als Datei nötig.
+- Keine automatischen Nachrichten. Nachrichten werden von Hand verortet (mit Medium, Link, Datum, Art des Ortsbezugs).
+- Noch nicht aus der früheren Fassung übernommen: Klimazonen (GloH2O), UCDP-Konfliktereignisse, Chat-Befehle, gespeicherte Szenen, Rückgängig.
+- Österreich bis auf Bezirksebene; Gemeinden fehlen noch. Wien zählt als ein Bezirk (die 23 Gemeindebezirke sind nicht einzeln dargestellt). Wirtschaftsregionen (3.6) gibt es nicht als Datensatz – dafür Marker/Themendatei.
+- Bezirksdichte bezieht sich auf die Gesamtfläche (inkl. Gebirge und Wald), nicht auf den Dauersiedlungsraum. Statistik Austrias eigene Open-Data-Seite war beim Abruf überlastet; die Zahlen stammen daher aus den Eurostat-Gemeindedaten (Ursprung Statistik Austria).
+- Kompetenzen ohne räumlichen Bezug (z. B. 2.7 Märkte, 3.10 Steuern) sind im Lehrplan-Reiter angeführt, haben aber bewusst kein Kartenthema.
+- Erdbeben-Ebene braucht Internet zum USGS; fällt der Dienst aus, erscheint eine Meldung, der Rest läuft weiter.
+
+## Aufbau
+
+```
+Geoatlas.html          ← öffnen
+index.html             kurze Online-Adresse (leitet zu Geoatlas.html weiter)
+manifest.webmanifest   „Zum Home-Bildschirm“ (nur online)
+zwischenspeicher.js    Offline-Zwischenspeicher (Service Worker, nur online)
+atlas/online.js        bindet die beiden nur online ein (beim Doppelklick passiert nichts)
+atlas/symbol*.png/svg  App-Symbol
+atlas/atlas.js         Globus (CesiumJS), Ebenen, Stationen, Zeitleiste, Suche, Werkzeuge, Quiz, Oberfläche
+atlas/kern.js          reine Logik (getestet): Themenprüfung, Klassen, Zeit, Punkt-in-Land, CSV, Export
+atlas/atlas.css        Aussehen
+atlas/dateimodus.js    macht den Doppelklick-Start möglich (Worker-Umgehung für file://)
+daten/                 mitgelieferte Daten als .js (Doppelklick-tauglich), erzeugt von werkzeuge/ (eu.js von Hand)
+kapitel/               Menü „Unterricht“: ein Kapitel je Datei (Klasse, Nr., Stationen, Heftseite); liste.js; _vorlage.js
+themen/                Unterrichtsthemen; heftseiten.js = Heftseiten der Themen; liste.js = welche geladen werden; lehrplan.js = Lehrplan-Gliederung; _vorlage.js
+test/tests.html        Tests
+werkzeuge/             Datenaufbereitung (Python 3)
+docs/                  Erweiterungsanleitung, VEROEFFENTLICHEN.md (online stellen und teilen)
+```
+
+### Geprüfte Anbieterbedingungen (28.11.2026)
+
+- **EOX Sentinel-2 cloudless 2024:** CC BY-NC-SA 4.0 (Versionen 2018–2024), Namensnennung mit Link nötig, kommerzielle Nutzung kostenpflichtig – Schulunterricht ist nicht-kommerziell. [Quelle](https://eox.at/2025/03/sentinel-2-cloudless-2024/)
+- **CARTO-Basiskarten:** verlangen außerhalb der CARTO-Plattform inzwischen einen API-Schlüssel – deshalb **nicht** verwendet. [Quelle](https://docs.carto.com/faqs/carto-basemaps)
+- **OpenStreetMap-Kacheln, OpenTopoMap, Photon:** kostenlose Dienste für geringe Nutzung; keine Massenabrufe.
+- **qrcode-generator 2.0.4:** MIT-Lizenz, kostenlos, kein Schlüssel; feste Version über jsDelivr. [Quelle](https://github.com/kazuhikoarase/qrcode-generator)
+- **GitHub Pages (Hosting, Empfehlung):** kostenlos für öffentliche Repositories, nicht für kommerzielle Seiten gedacht, weiche Grenze 10 Builds pro Stunde. [Quelle](https://docs.github.com/pages/getting-started-with-github-pages/github-pages-limits)
+- **Netlify Drop (Hosting, Alternative):** Hochladen ohne Konto möglich, die Seite bleibt aber nur nach Anmeldung („claim“) bestehen. [Quelle](https://docs.netlify.com/start/get-started-with-drop/)
