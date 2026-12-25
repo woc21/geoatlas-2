@@ -39,7 +39,7 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Wasser, Boden und Luft',
-    merktext: '**Wasser**, **Boden** und **Luft** sind unsere Lebensgrundlagen.\n\n- Unser **Trinkwasser** kommt in Österreich aus Grundwasser und Quellen. Es muss vor Verschmutzung geschützt werden.\n- **Boden** entsteht sehr langsam. Wird er mit Straßen und Gebäuden zugedeckt, ist er **versiegelt**.\n- Abgase verschmutzen die **Luft**. Weniger Verkehr und mehr Grün helfen.',
+    merktext: '**Wasser**, **Boden** und **Luft** sind unsere Lebensgrundlagen.\n- Unser **Trinkwasser** kommt in Österreich fast ganz aus **Grundwasser** und **Quellen**. Es muss sauber bleiben.\n- Boden entsteht sehr langsam. Wird er mit Straßen und Gebäuden zugedeckt, kann Regen nicht mehr **versickern**.\n- **Abgase** verschmutzen die Luft. Weniger **Verkehr** und mehr Grün helfen.',
     begriffe: [
       ['Grundwasser', 'Wasser, das sich unter der Erde sammelt'],
       ['Bodenversiegelung', 'Boden wird mit Asphalt, Beton oder Gebäuden zugedeckt'],

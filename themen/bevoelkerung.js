@@ -14,7 +14,7 @@
         hinweis: 'Durchschnitt für das ganze Land. Auch dicht besiedelte Länder haben fast leere Gebiete – und umgekehrt.' }),
       K.weltbankEbene('SP.POP.GROW', { id: 'wachstum', kurz: 'Wachstum', stufen: [0, 1, 2, 3], farben: ['#2166ac', '#d1e5f0', '#fddbc7', '#ef8a62', '#b2182b'],
         hinweis: 'Unter 0 % (blau): Die Bevölkerung schrumpft. Enthält Geburten, Sterbefälle und Wanderung.' }),
-      K.weltbankEbene('SP.DYN.TFRT.IN', { id: 'geburten', kurz: 'Kinder je Frau', stufen: [1.5, 2.1, 3, 4.5], farben: ['#f7fcf0', '#ccebc5', '#7bccc4', '#2b8cbe', '#084081'],
+      K.weltbankEbene('SP.DYN.TFRT.IN', { id: 'geburten', titel: 'Kinderzahl je Frau', kurz: 'Kinder je Frau', stufen: [1.5, 2.1, 3, 4.5], farben: ['#f7fcf0', '#ccebc5', '#7bccc4', '#2b8cbe', '#084081'],
         hinweis: 'Etwa 2,1 Kinder je Frau braucht es, damit eine Bevölkerung ohne Zuwanderung langfristig gleich groß bleibt.' }),
       K.weltbankEbene('SP.POP.0014.TO.ZS', { id: 'jung', kurz: '0–14 Jahre', stufen: [15, 20, 30, 40], farben: ['#ffffe5', '#d9f0a3', '#78c679', '#238443', '#004529'] }),
       K.weltbankEbene('SP.URB.TOTL.IN.ZS', { id: 'stadt', kurz: 'Stadtbevölkerung', stufen: [30, 50, 70, 85], farben: ['#fff5eb', '#fdd0a2', '#fd8d3c', '#d94801', '#7f2704'],

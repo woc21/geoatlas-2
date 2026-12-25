@@ -49,6 +49,7 @@
       if (e.art === 'live' && (!/^https:\/\//.test(e.url || '') || typeof e.umwandeln !== 'function')) fehler.push(wo + ': live braucht url (https) und umwandeln(json)');
       if (e.gebiete && !['laender', 'bundeslaender', 'bezirke'].includes(e.gebiete)) fehler.push(wo + ': unbekannte gebiete „' + e.gebiete + '“ (erlaubt: laender, bundeslaender, bezirke)');
     });
+    if (t.einstieg) { const pe = pruefeEinstieg(t.einstieg, [...ids], ebenenArten(t.ebenen)); fehler.push(...pe.fehler); warnungen.push(...pe.warnungen); }
     const lp = G.lehrplan;
     if (lp && t.lehrplan) {
       const alle = new Set(lp.klassen.flatMap((k) => k.bereiche.flatMap((b) => b.kompetenzen.map((x) => x.code))));
@@ -79,7 +80,7 @@
    */
   function pruefeKapitel(k, themen) {
     if (!k || typeof k !== 'object') return { fehler: ['Kapitel ist kein Objekt'], warnungen: [] };
-    const p = pruefeThema(Object.assign({}, k, { stationen: [] }));
+    const p = pruefeThema(Object.assign({}, k, { stationen: [], einstieg: undefined })); // Einstieg folgt unten (mit geliehenen Ebenen)
     const fehler = p.fehler, warnungen = p.warnungen;
     if (![1, 2, 3, 4].includes(k.klasse)) fehler.push('klasse muss 1, 2, 3 oder 4 sein');
     if (!(k.nr > 0)) fehler.push('nr (Kapitelnummer) fehlt');
@@ -91,7 +92,6 @@
     if (h && h.begriffe && !h.begriffe.every((b) => Array.isArray(b) && b.length === 2 && b[0] && b[1])) fehler.push('heft.begriffe: jeder Eintrag braucht [Begriff, Erklärung]');
     if (h && h.tabelle && (!Array.isArray(h.tabelle.kopf) || !Array.isArray(h.tabelle.zeilen) || h.tabelle.zeilen.some((z) => z.length !== h.tabelle.kopf.length)))
       fehler.push('heft.tabelle: kopf und jede Zeile brauchen gleich viele Spalten');
-    if (k.einstieg) { const pe = pruefeEinstieg(k.einstieg); fehler.push(...pe.fehler); warnungen.push(...pe.warnungen); }
     const eigene = new Set((k.ebenen || []).map((e) => e && e.id));
     const ids = new Set(eigene);
     for (const [t, id] of geliehene(k)) {
@@ -102,6 +102,11 @@
         if (!th) warnungen.push(`Thema „${t}“ (für geliehene Ebenen) nicht gefunden`);
         else if (!(th.ebenen || []).some((e) => e.id === id)) warnungen.push(`Ebene „${id}“ gibt es im Thema „${t}“ nicht`);
       }
+    }
+    if (k.einstieg) {
+      const arten = ebenenArten(k.ebenen);
+      for (const [t, id] of geliehene(k)) { const e = ((themen || []).find((x) => x.id === t) || { ebenen: [] }).ebenen.find((x) => x.id === id); if (e) arten[id] = e.art; }
+      const pe = pruefeEinstieg(k.einstieg, [...ids], arten); fehler.push(...pe.fehler); warnungen.push(...pe.warnungen);
     }
     (k.stationen || []).forEach((s, i) => {
       if (!s.titel) warnungen.push(`Station ${i + 1}: titel fehlt`);
@@ -129,24 +134,86 @@
       text: 'Zum Abschluss: Die **Heftseite** fasst das Kapitel zusammen. Zeigt sie groß und schreibt sie ins Heft ab.' });
     return Object.assign({}, k, { ebenen, stationen, kapitel: true });
   }
-  // ---------- Einstieg (Unterrichtsbeginn, 3–5 Minuten, überspringbar) ----------
+  // ---------- Einstieg (Unterrichtsbeginn, einige Minuten, überspringbar) ----------
   const EINSTIEGSARTEN = ['Rätselbild', 'Schätzfrage', 'Schlagzeile', 'Behauptung', 'Geschichte'];
-  /** Prüft einen Einstieg. Zahlen brauchen eine Quelle, Bilder Urheber und Lizenz, Aussagen eine Erklärung. */
-  function pruefeEinstieg(e) {
+  /** { id: art } für eine Ebenenliste. */
+  function ebenenArten(ebenen) { return Object.fromEntries((ebenen || []).filter((e) => e && e.id).map((e) => [e.id, e.art])); }
+  /** Quellen eines Schritts als Liste (erlaubt sind ein Eintrag oder mehrere). */
+  function quellenListe(q) { return !q ? [] : Array.isArray(q) ? q : [q]; }
+  /**
+   * Prüft einen Einstieg (Qualitätsraster Punkte 6 bis 9, siehe AGENTS.md).
+   * ebenenIds: alle Ebenen des Kapitels bzw. Themas; arten: { id: art }. Ist die Art einer Ebene nicht bekannt
+   * (Themen noch nicht geladen), wird nur geprüft, ob es die Ebene gibt.
+   */
+  function pruefeEinstieg(e, ebenenIds, arten) {
     const fehler = [], warnungen = [];
     if (!e || !Array.isArray(e.schritte) || !e.schritte.length) return { fehler: ['einstieg.schritte fehlen'], warnungen };
+    const ids = new Set(ebenenIds || []), art = (id) => (arten || {})[id];
+    const https = (u) => /^https:\/\//.test(u || '');
+    const laender = G.daten && G.daten.laender, oe = G.daten && G.daten.oesterreich;
+    const gebiete = laender && new Set([].concat(laender.laender, (oe && oe.bundeslaender) || [], (oe && oe.bezirke) || []).map((l) => l.iso));
     if (!EINSTIEGSARTEN.includes(e.art)) fehler.push('einstieg.art unbekannt (erlaubt: ' + EINSTIEGSARTEN.join(', ') + ')');
-    if (!e.dauer) warnungen.push('einstieg.dauer fehlt');
-    if (!e.lehrer) warnungen.push('einstieg.lehrer fehlt (Hinweis für die Lehrperson)');
+    if (!/\d/.test(e.dauer || '')) fehler.push('einstieg.dauer fehlt (z. B. „ca. 5 Minuten“)');
+    if (String(e.lehrer || '').trim().length < 80) fehler.push('einstieg.lehrer fehlt oder ist zu kurz (Ablauf, erwartbare Antworten, ohne Internet, was danach kürzer geht)');
+    if (e.schritte.length > 4) fehler.push('einstieg.schritte: höchstens 4 Schritte');
+    if (e.art === 'Geschichte' && !e.schritte.some((s) => /Beispiel/.test([s.titel, s.text, s.frage].join(' ')))) warnungen.push('Einstieg: Eine erfundene Geschichte muss das Wort „Beispiel“ tragen');
     e.schritte.forEach((s, i) => {
       const wo = `Einstieg, Schritt ${i + 1}`;
+      const kennt = (id, feld) => { if (!ids.has(id)) { fehler.push(`${wo}: ${feld} „${id}“ gibt es nicht als Ebene`); return false; } return true; };
+      const live = (id, feld) => { if (kennt(id, feld) && art(id) && art(id) !== 'live') fehler.push(`${wo}: ${feld} „${id}“ ist keine Live-Ebene`); };
       if (!s.titel) fehler.push(wo + ': titel fehlt');
+      if (s.art && !EINSTIEGSARTEN.includes(s.art)) fehler.push(`${wo}: unbekannte art „${s.art}“`);
       if (typeof s.ansicht === 'string' && !ANSICHTEN[s.ansicht]) warnungen.push(`${wo}: unbekannte ansicht „${s.ansicht}“`);
-      if (s.schaetzen && !s.schaetzen.live && (typeof s.schaetzen.wert !== 'number' || !s.schaetzen.quelle)) fehler.push(wo + ': schaetzen braucht live (Ebenen-id) oder wert mit quelle');
-      if (s.aussagen && !s.aussagen.every((a) => a.text && typeof a.stimmt === 'boolean' && a.erklaerung)) fehler.push(wo + ': jede Aussage braucht text, stimmt (true/false) und erklaerung');
-      if (s.bild && !(s.bild.datei && s.bild.alt && s.bild.urheber && s.bild.lizenz && s.bild.quelle)) fehler.push(wo + ': bild braucht datei, alt, urheber, lizenz und quelle');
+      (s.ebenen || []).forEach((id) => {
+        if (kennt(id, 'ebenen') && art(id) === 'live' && s.nurMit !== id) fehler.push(`${wo}: Live-Ebene „${id}“ braucht nurMit: '${id}' (Schritt entfällt, wenn die Daten fehlen)`);
+      });
+      if (s.nurMit) live(s.nurMit, 'nurMit');
+      if (gebiete) (s.markiere || []).forEach((iso) => { if (!gebiete.has(iso)) fehler.push(`${wo}: markiere „${iso}“ gibt es nicht`); });
+      if (s.uhr != null && !(typeof s.uhr === 'number' && s.uhr >= 10 && s.uhr <= 180)) fehler.push(wo + ': uhr braucht eine Zahl von 10 bis 180 (Sekunden)');
+      quellenListe(s.quelle).forEach((q) => { if (!q.name || !https(q.url)) fehler.push(wo + ': quelle braucht name und url (https)'); });
+      const z = s.schaetzen;
+      if (z) {
+        if (z.live) live(z.live, 'schaetzen.live');
+        else if (z.ausEbene) {
+          if (kennt(z.ausEbene, 'schaetzen.ausEbene') && art(z.ausEbene) && art(z.ausEbene) !== 'werte') fehler.push(`${wo}: schaetzen.ausEbene „${z.ausEbene}“ ist keine Werte-Ebene`);
+          if (!z.land) fehler.push(wo + ': schaetzen.ausEbene braucht land (z. B. „AUT“)');
+        } else if (typeof z.wert !== 'number' || !z.quelle) fehler.push(wo + ': schaetzen braucht live oder ausEbene (Ebenen-id) oder wert mit quelle');
+        if (z.auswahl && !(Array.isArray(z.auswahl) && z.auswahl.length >= 2 && z.auswahl.length <= 4 && z.auswahl.every(Number.isFinite))) fehler.push(wo + ': schaetzen.auswahl braucht 2 bis 4 Zahlen');
+      }
+      if (s.aussagen) {
+        if (!Array.isArray(s.aussagen) || s.aussagen.length < 3 || s.aussagen.length > 5) fehler.push(wo + ': aussagen braucht 3 bis 5 Einträge');
+        if (Array.isArray(s.aussagen) && !s.aussagen.every((a) => a.text && typeof a.stimmt === 'boolean' && a.erklaerung)) fehler.push(wo + ': jede Aussage braucht text, stimmt (true/false) und erklaerung');
+      }
+      if (s.bild && !(s.bild.datei && s.bild.alt && s.bild.urheber && s.bild.lizenz && https(s.bild.quelle))) fehler.push(wo + ': bild braucht datei, alt, urheber, lizenz und quelle (https)');
     });
     return { fehler, warnungen };
+  }
+  /**
+   * Wert einer Schätzfrage. ausEbene liest Zahl, Jahr, Einheit und Quelle aus der Werte-Ebene (nichts von Hand getippt);
+   * {jahr} im Text wird durch das Bezugsjahr ersetzt. Fehlt der Wert, ist das Ergebnis null.
+   */
+  function schaetzWert(def, ebenen) {
+    if (!def.ausEbene) return typeof def.wert === 'number' ? { wert: def.wert, jahr: null, einheit: def.einheit || '', text: def.text || '', quelle: def.quelle || '' } : null;
+    const e = (ebenen || []).find((x) => x.id === def.ausEbene), v = e && e.werte && wertVon(e.werte[def.land]);
+    if (!v || v.wert == null) return null;
+    return { wert: v.wert, jahr: v.jahr || null, dezimalen: e.dezimalen, einheit: def.einheit != null ? def.einheit : e.einheit || '',
+      text: String(def.text || '').replace(/\{jahr\}/g, v.jahr || 'zuletzt'), quelle: e.quelle.name + (v.jahr ? `, Wert für ${v.jahr}` : '') };
+  }
+  /** Getippte Schätzung lesen: „ca. 500“, „500 Beben“ und „1.200“ sind erlaubt; ohne Ziffer → null. */
+  function schaetzZahl(text) {
+    const t = String(text || '').replace(/[^\d,.\s-]/g, '').replace(/^[.,\s]+|[.,\s-]+$/g, '');
+    return /\d/.test(t) ? zahl(t) : null;
+  }
+  /** Rückblick zählen: richtig von abgegebenen Vermutungen; unbeantwortete Aussagen zählen nicht als falsch. */
+  function rueckblickZaehlung(aussagen, vermutet) {
+    const da = aussagen.map((a, i) => [a, vermutet && vermutet[i]]).filter(([, v]) => v === true || v === false);
+    const abgegeben = da.length, ohne = aussagen.length - abgegeben;
+    return { richtig: da.filter(([a, v]) => v === a.stimmt).length, abgegeben, ohne };
+  }
+  /** Gemerkte Abstimmungen und Tipps (Speicher atlas2-einstieg-v1): Einträge ohne Datum oder älter als 14 Tage fallen weg. */
+  function einstiegAufraeumen(stand, jetzt) {
+    const grenze = jetzt - 14 * 86400000;
+    return Object.fromEntries(Object.entries(stand && typeof stand === 'object' ? stand : {}).filter(([, e]) => e && Date.parse(e.datum) >= grenze));
   }
   /** Bester Tipp: Einträge mit dem kleinsten Abstand zum Wert (bei Gleichstand mehrere). */
   function besteTipps(tipps, wert) {
@@ -165,24 +232,90 @@
   }
 
   // ---------- Heftseite: Text · Lückentext · Lösungsblatt ----------
-  /** Wörter, die im Lückentext fehlen: alles Fettgedruckte im Merktext und die Begriffe; alphabetisch, ohne Doppelte. */
-  function lueckenWoerter(h) {
-    const w = [...String((h && h.merktext) || '').matchAll(/\*\*(.+?)\*\*/g)].map((m) => m[1].trim()).concat(((h && h.begriffe) || []).map(([b]) => b));
-    return [...new Set(w)].sort((a, b) => a.localeCompare(b, 'de'));
+  const LINIE = /_{3,}/g; // Schreiblinie im Merktext: füllt jedes Kind selbst aus
+  /** Lückenwort ohne Klammerzusatz und Doppelpunkt: „Europäische Union (EU)“ → „Europäische Union“. */
+  function lueckenWort(w) { return String(w).replace(/\s*\([^)]*\)/g, '').replace(/\s*:\s*$/, '').trim(); }
+  /** Kleinschreibung ohne Umlautpunkte, damit „Städte“ und „Stadt“ als verwandt erkannt werden. */
+  function flach(s) { return String(s || '').toLowerCase().replace(/ß/g, 'ss').replace(/₂/g, '2').normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  /** Wortstamm für den Vergleich: bei mehr als 6 Zeichen ohne die letzten 2. */
+  function wortStamm(w) { const t = flach(lueckenWort(w)); return t.length > 6 ? t.slice(0, -2) : t; }
+  /** Steht der Wortstamm im Text? Kurze Wörter und Zahlen (bis 3 Zeichen, z. B. „EU“, „16“) zählen nur als ganzes Wort. */
+  function verraet(text, wort) {
+    const s = wortStamm(wort), t = flach(text);
+    return s.length > 3 ? t.includes(s) : t.split(/[^\p{L}\p{N}]+/u).includes(s);
   }
-  /** Macht aus fertigem Heft-HTML einen Lückentext bzw. das Lösungsblatt dazu. */
-  function mitLuecken(html, tag, loesung) {
-    return html.replace(new RegExp(`<${tag}>(.+?)</${tag}>`, 'g'), (_, w) => loesung ? `<span class="luecke voll">${w}</span>`
-      : `<span class="luecke" style="min-width:${Math.max(4, Math.round(w.replace(/&[^;]+;/g, 'x').length * 0.85))}em"></span>`);
+  /** Alles, was Lücke werden kann: Fettes im Merktext (m), Fettes in Tabellenzellen (t), Begriffe (b) – in der Reihenfolge des Blattes. */
+  function lueckenKandidaten(h) {
+    const fett = (text, ort) => [...String(text || '').matchAll(/\*\*(.+?)\*\*/g)].map((m, i) => ({ ort, nr: i, wort: lueckenWort(m[1]) }));
+    const zellen = ((h.tabelle && h.tabelle.zeilen) || []).flat().join('\n');
+    return fett(h.merktext, 'm').concat(fett(zellen, 't'), (h.begriffe || []).map(([b], i) => ({ ort: 'b', nr: i, wort: lueckenWort(b) })));
+  }
+  /** Text, der im Lückentext lesbar bleibt (ohne die Lücken) – Überschrift, Merktext, Tabelle, Erklärungen, Skizze, Aufgabe. */
+  function sichtbarerText(h, titel, luecken) {
+    const weg = new Set(luecken.map((l) => l.ort + l.nr));
+    const ohne = (text, ort) => { let i = 0; return String(text || '').replace(/\*\*(.+?)\*\*/g, (_, w) => (weg.has(ort + i++) ? ' … ' : w)); };
+    const tab = h.tabelle || {};
+    return [h.ueberschrift || titel, ohne(h.merktext, 'm'), (tab.kopf || []).join('\n'), ohne((tab.zeilen || []).flat().join('\n'), 't'),
+      ...(h.begriffe || []).map(([b, e], i) => (weg.has('b' + i) ? '' : b) + ' – ' + e), h.skizze, h.aufgabe].filter(Boolean).join('\n');
+  }
+  /**
+   * Welche Wörter werden zu Lücken? Mit heft.luecken genau diese Wörter (sie müssen fett oder ein Begriff sein).
+   * Sonst automatisch: höchstens 2 Wörter und 20 Zeichen, und das Wort darf nirgends sonst auf dem Blatt stehen.
+   */
+  function lueckenPlan(h, titel) {
+    h = h || {};
+    const alle = lueckenKandidaten(h);
+    if (Array.isArray(h.luecken)) { const w = new Set(h.luecken.map(lueckenWort)); return alle.filter((l) => w.has(l.wort)); }
+    let plan = alle.filter((l) => l.wort && l.wort.length <= 20 && l.wort.split(/\s+/).length <= 2);
+    for (let vorher = -1; vorher !== plan.length;) { // was sichtbar bleibt, kann weitere Wörter verraten → wiederholen
+      vorher = plan.length;
+      const text = sichtbarerText(h, titel, plan);
+      plan = plan.filter((l) => !verraet(text, l.wort));
+    }
+    return plan;
+  }
+  /** Wortkasten: [{ wort, anzahl }], alphabetisch; gleiche Wörter zusammengefasst. */
+  function wortKasten(plan) {
+    const n = new Map();
+    for (const l of plan) n.set(l.wort, (n.get(l.wort) || 0) + 1);
+    return [...n].map(([wort, anzahl]) => ({ wort, anzahl })).sort((a, b) => a.wort.localeCompare(b.wort, 'de'));
+  }
+  /** Wörter, die im Lückentext fehlen; alphabetisch, ohne Doppelte. */
+  function lueckenWoerter(h, titel) { return wortKasten(lueckenPlan(h, titel)).map((w) => w.wort); }
+  /** Prüft den Lückentext einer Heftseite nach dem Qualitätsraster (AGENTS.md). Ergebnis: Liste der Mängel, leer = in Ordnung. */
+  function pruefeLuecken(h, titel) {
+    const plan = lueckenPlan(h, titel), kasten = wortKasten(plan), text = sichtbarerText(h, titel, plan), m = [];
+    if (plan.length < 5 || plan.length > 12) m.push(`${plan.length} Lücken (erlaubt: 5 bis 12)`);
+    for (const { wort } of kasten) {
+      if (wort.length > 20 || wort.split(/\s+/).length > 2) m.push(`„${wort}“ ist zu lang (höchstens 2 Wörter und 20 Zeichen)`);
+      if (verraet(text, wort)) m.push(`„${wort}“ steht noch einmal auf dem Blatt`);
+      for (const b of kasten) if (b.wort > wort && (wortStamm(b.wort) === wortStamm(wort) || (wortStamm(wort).length > 3 && flach(b.wort).includes(wortStamm(wort))) || (wortStamm(b.wort).length > 3 && flach(wort).includes(wortStamm(b.wort))))) m.push(`„${wort}“ und „${b.wort}“ sind im Wortkasten kaum zu unterscheiden`);
+    }
+    for (const w of h.luecken || []) if (!plan.some((l) => l.wort === lueckenWort(w))) m.push(`heft.luecken: „${w}“ ist auf dem Blatt weder fett noch ein Begriff`);
+    return m;
+  }
+  /** Ersetzt in fertigem Heft-HTML die geplanten Stellen durch Lücken bzw. durch das Lösungswort (drei feste Breiten: verraten die Wortlänge nicht). */
+  function mitLuecken(html, tag, ort, plan, loesung) {
+    const nach = new Map(plan.filter((l) => l.ort === ort).map((l) => [l.nr, l.wort])); let i = 0;
+    return html.replace(new RegExp(`<${tag}>(.+?)</${tag}>`, 'g'), (ganz, inhalt) => {
+      const wort = nach.get(i++);
+      if (wort === undefined) return ganz;
+      const lang = wort.length <= 6 ? 1 : wort.length <= 12 ? 2 : 3;
+      const zusatz = inhalt.slice(inhalt.startsWith(esc(wort)) ? esc(wort).length : inhalt.length); // Klammerzusatz oder Doppelpunkt bleibt stehen
+      return (loesung ? `<span class="luecke voll">${esc(wort)}</span>` : `<span class="luecke" data-lang="${lang}"></span>`) + zusatz;
+    });
   }
   /** Heftseite als HTML. art: 'text' (Abschreib-Seite) | 'luecken' | 'loesung'. Alle Texte über textZuHtml/esc – kein eingeschleustes HTML. */
   function heftHtml(k, art) {
     const h = k.heft || {};
     if (art === 'luecken' || art === 'loesung') {
-      const l = art === 'loesung', woerter = lueckenWoerter(h);
+      const l = art === 'loesung', plan = lueckenPlan(h, k.titel), kasten = wortKasten(plan), linien = (String(h.merktext || '').match(LINIE) || []).length;
+      const kopf = (kasten.length ? `<div class="heft-woerter"><b>Setze ein:</b> ${kasten.map((w) => esc(w.wort) + (w.anzahl > 1 ? ` (${w.anzahl}×)` : '')).join(' · ')}</div>` : '')
+        + (linien && !l ? '<p class="heft-selbst">Linien mit * füllst du selbst aus.</p>' : '');
       return heftHtml(Object.assign({}, k, { heft: Object.assign({}, h, { ueberschrift: (h.ueberschrift || k.titel) + (l ? ' – Lösung' : '') }) }))
-        .replace(/<div class="heft-merk">[\s\S]*?<\/div>/, (m) => (woerter.length ? `<div class="heft-woerter"><b>Setze ein:</b> ${woerter.map(esc).join(' · ')}</div>` : '') + mitLuecken(m, 'strong', l))
-        .replace(/<ul class="heft-begriffe">[\s\S]*?<\/ul>/, (m) => mitLuecken(m, 'b', l))
+        .replace(/<div class="heft-merk">[\s\S]*?<\/div>/, (m) => kopf + mitLuecken(m, 'strong', 'm', plan, l).replace(LINIE, (z) => (l ? '<em class="heft-eigene">(eigene Antwort)</em>' : '*' + z)))
+        .replace(/<tbody>[\s\S]*?<\/tbody>/, (m) => mitLuecken(m, 'strong', 't', plan, l))
+        .replace(/<ul class="heft-begriffe">[\s\S]*?<\/ul>/, (m) => mitLuecken(m, 'b', 'b', plan, l))
         .replace('<span class="heft-datum">', (l ? '' : '<span>Name: ______________________</span>') + '<span class="heft-datum">');
     }
     const begriffe = (h.begriffe || []).map(([w, e]) => `<li><b>${esc(w)}</b> – ${inlineText(e)}</li>`).join('');
@@ -485,12 +618,14 @@
   }
 
   // ---------- Adressen zum Teilen (Link / QR-Code) ----------
-  /** Liest den Teil hinter # : thema, station (1-basiert), schueler, loesungAus, frei. */
+  /** Liest den Teil hinter # : thema, station (1-basiert), schueler, loesungAus, einstiegAus (nur wenn „einstieg=aus“ dasteht), frei. */
   function leseAdresse(hash) {
     const h = new URLSearchParams(String(hash || '').replace(/^#/, ''));
     const st = parseInt(h.get('station'), 10);
-    return { thema: h.get('thema') || null, station: st > 0 ? st : null, frei: h.has('frei'),
+    const a = { thema: h.get('thema') || null, station: st > 0 ? st : null, frei: h.has('frei'),
       schueler: h.has('schueler'), loesungAus: h.get('loesung') === 'aus' };
+    if (h.get('einstieg') === 'aus') a.einstiegAus = true;
+    return a;
   }
   /** Baut den Teil hinter # (ohne Thema: Startseite bzw. „frei“). Reihenfolge fest, damit Links gleich aussehen. */
   function adressTeil(o) {
@@ -499,6 +634,7 @@
     else if (o.frei) t.push('frei');
     if (o.schueler) t.push('schueler');
     if (o.loesungAus) t.push('loesung=aus');
+    if (o.einstiegAus) t.push('einstieg=aus');
     return t.length ? '#' + t.join('&') : '';
   }
   /** Öffentliche Grundadresse aus der aktuellen Seite: „…/Geoatlas.html“ und „…/index.html“ werden zum Ordner gekürzt. */
@@ -513,6 +649,6 @@
     return g ? g + adressTeil(o) : null;
   }
 
-  G.kern = { INHALTSTYPEN, EBENENARTEN, ANSICHTEN, FARBREIHE, KATEGORIEFARBEN, pruefeThema, pruefeKapitel, pruefeEinstieg, EINSTIEGSARTEN, besteTipps, kapitelAlsThema, themaMitHeft, heftHtml, lueckenWoerter, buchText, klasse, wertVon, legendeWerte, giltImJahr, zeitMeldung,
+  G.kern = { INHALTSTYPEN, EBENENARTEN, ANSICHTEN, FARBREIHE, KATEGORIEFARBEN, pruefeThema, pruefeKapitel, pruefeEinstieg, EINSTIEGSARTEN, ebenenArten, quellenListe, besteTipps, schaetzWert, schaetzZahl, rueckblickZaehlung, einstiegAufraeumen, kapitelAlsThema, themaMitHeft, heftHtml, lueckenPlan, lueckenWoerter, wortKasten, wortStamm, verraet, sichtbarerText, pruefeLuecken, buchText, klasse, wertVon, legendeWerte, giltImJahr, zeitMeldung,
     imRing, imLand, landAn, hauptBox, distanzKm, weltbankEbene, bundeslandEbene, bezirkEbene, breitenkreis, meridian, esc, textZuHtml, formatZahl, normName, leseCSV, zahl, findeSpalte, findeLand, csvZuEbene, quantile, themaAusEigenen, leseAdresse, adressTeil, grundAdresse, teilLink };
 })();

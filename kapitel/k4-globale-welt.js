@@ -39,11 +39,11 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Eine vernetzte Welt',
-    merktext: 'Staaten arbeiten in **internationalen Organisationen** zusammen, z. B. in der **UNO** (193 Mitgliedstaaten, ein Sitz in Wien) und der **EU**. Österreich ist **neutral**.\n\n**Globalisierung** bedeutet, dass die Welt durch Handel, Verkehr und Internet eng verbunden ist.\n\nNicht alle profitieren gleich. **Fairer Handel** und nachhaltige Lieferketten sollen das verbessern.',
+    merktext: 'Staaten arbeiten in internationalen Organisationen zusammen, z. B. in der **UNO** (**193** Mitgliedstaaten, ein Sitz in Wien) und der EU. Österreich gehört zu keinem Militärbündnis.\n\n**Globalisierung** bedeutet, dass die Welt durch Handel, Reisen und **Internet** eng verbunden ist.\n\nNicht alle profitieren gleich. **Fairer Handel** zahlt höhere, verlässliche Preise.',
     begriffe: [
-      ['Globalisierung', 'weltweite Verflechtung von Wirtschaft, Politik und Kultur'],
       ['Neutralität', 'ein Staat tritt keinem Militärbündnis bei und beteiligt sich nicht an Kriegen anderer'],
       ['Lieferkette', 'alle Schritte vom Rohstoff bis zum fertigen Produkt im Geschäft'],
     ],
+    aufgabe: 'Suche zu Hause drei Dinge aus anderen Kontinenten. Schreibe auf, woher sie kommen.',
   },
 });

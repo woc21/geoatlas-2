@@ -37,10 +37,11 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Unsere Geschäftsidee',
-    merktext: 'Unsere Idee: ______________________________________\n\nUnsere Kundinnen und Kunden: ______________________________\n\nUnser Standort: ______________________ – weil ______________________\n\nBei einer Geschäftsidee muss man an **Kundschaft**, **Preis**, **Kosten** und **Standort** denken.',
+    merktext: 'Gute Ideen lösen ein **Problem** oder erfüllen einen **Wunsch**.\n\nUnsere Idee: ______________________________________\nWer kauft bei uns? ______________________________\nDort soll unser Stand stehen: ______________________\nWarum gerade dort? ______________________\n\nBei einer Geschäftsidee muss man an die **Kundschaft**, den **Preis**, die **Kosten** und den **Standort** denken.',
     begriffe: [
       ['Standort', 'der Ort, an dem ein Geschäft oder Betrieb liegt'],
       ['Kosten', 'Geld, das man ausgeben muss, um etwas anzubieten'],
     ],
+    skizze: 'Zeichne ein Plakat, das für eure Idee wirbt.',
   },
 });

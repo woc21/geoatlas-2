@@ -38,12 +38,9 @@ Geoatlas.kapitel({
   ],
 
   heft: {
-    ueberschrift: 'Arbeitsteilung',
-    merktext: 'Im **Handwerk** macht eine Person viele Arbeitsschritte selbst. In der **Industrie** werden Waren in großer Menge mit Maschinen hergestellt, und jede Person macht nur einen Teil der Arbeit: **Arbeitsteilung**.\n\nHeute arbeiten oft **viele Länder** an einem Produkt mit (z. B. bei einer Jeans). Das nennt man **internationale Arbeitsteilung**.',
-    begriffe: [
-      ['Arbeitsteilung', 'eine Arbeit wird in viele kleine Schritte aufgeteilt'],
-      ['Fairtrade', 'Gütesiegel für faire Löhne und Arbeitsbedingungen'],
-    ],
+    ueberschrift: 'Wie Waren hergestellt werden',
+    merktext: 'Im **Handwerk** macht eine Person viele Arbeitsschritte selbst. In der **Industrie** entstehen Waren in großer Menge mit **Maschinen**. Jede Person macht dort nur einen Teil der Arbeit. Das nennt man **Arbeitsteilung**.\n\nHeute arbeiten oft viele Länder an einem Produkt mit, zum Beispiel an einer Jeans. Das ist **internationale** **Arbeitsteilung**.',
+    begriffe: [['Fairtrade', 'Gütesiegel für faire Löhne und Arbeitsbedingungen']],
     skizze: 'Zeichne den Weg einer Jeans als Pfeilkette: Baumwollfeld → Spinnerei → Weberei → Näherei → Schiff → Geschäft.',
   },
 });

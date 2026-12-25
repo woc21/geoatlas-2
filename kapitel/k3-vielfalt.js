@@ -37,10 +37,11 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Vielfalt',
-    merktext: 'Jeder Mensch ist **einzigartig und vielfältig**. Das **Selbstbild** (wie ich mich sehe) und das **Fremdbild** (wie andere mich sehen) können verschieden sein.\n\n**Vorurteile** sind Verallgemeinerungen über Gruppen von Menschen. Sie werden einzelnen Menschen nicht gerecht.\n\nIn Österreich leben Menschen mit vielen Sprachen, Religionen und Lebensweisen. Auch die Sprachen der **Volksgruppen** sind geschützt.',
+    merktext: 'Jeder Mensch ist **einzigartig**. Das **Selbstbild** (wie ich mich sehe) und das **Fremdbild** (wie andere mich sehen) können verschieden sein.\n\n**Vorurteile** sind Verallgemeinerungen über Gruppen von Menschen. Sie werden einzelnen Menschen nicht gerecht.\n\nIn Österreich leben Menschen mit vielen Sprachen, **Religionen** und Lebensweisen. Auch die Sprachen der **Volksgruppen** sind geschützt.',
     begriffe: [
-      ['Vorurteil', 'eine Meinung über Menschen, ohne sie zu kennen'],
-      ['Volksgruppe', 'eine seit langem in Österreich lebende Gruppe mit eigener Sprache, z. B. Kärntner Slowenen'],
+      ['Vorurteile', 'Meinungen über Menschen, ohne sie zu kennen'],
+      ['Volksgruppen', 'seit langem in Österreich lebende Gruppen mit eigener Sprache, z. B. Kärntner Slowenen'],
     ],
+    aufgabe: 'Schreibe drei Dinge auf, die dich ausmachen.',
   },
 });

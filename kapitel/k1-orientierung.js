@@ -17,6 +17,19 @@ Geoatlas.kapitel({
 
   ausThemen: { orientierung: ['gradnetz', 'gradnetz-besondere', 'hauptstaedte-at', 'kontinente'] },
 
+  // Qualitätsraster (docs/ERWEITERN.md): 1 Rätsel/Bezug ✓ · 2 alle tun etwas ✓ · 3 Globus nötig ✓ · 4 führt zu Station 1 ✓ · 5 Sprache ✓
+  // 6 höchstens 4 Schritte ✓, Dauer nur geschätzt – mit Stoppuhr noch nicht erprobt · 7 Belege ✓ · 8 Technik ✓ · 9 Lehrerhinweis ✓ · 10 ohne Tastatur ✓
+  einstieg: {
+    art: 'Geschichte', dauer: 'ca. 5 Minuten',
+    lehrer: '**Ablauf:** Schritt 1 in Partnerarbeit: Ein Kind ist das Schiff, das andere die Rettung. Nach der Uhr zwei oder drei Funksprüche vorlesen. In Schritt 2 zeigen einige Kinder am Globus, wo sie suchen würden.\n\n**Mögliche Antworten:** „Wir sind mitten im Meer“, „links von Afrika“, „Es gibt dort kein Schild“. In Schritt 2 liegt der Ort im Atlantik, wo sich die Linien 30° N und 30° W kreuzen.\n\n**Ohne Internet:** Schritt 2 geht trotzdem, die Linien sind im Atlas gespeichert.\n\n**Danach:** Station 1 erklärt die Linien. Die Station „Die Lage von Wien“ kann kürzer werden.',
+    schritte: [
+      { titel: 'Hilfe, wir sinken!', text: 'Ein erfundenes Beispiel: Ein Schiff ist mitten im Meer in Not. Die Mannschaft funkt um Hilfe.', raetsel: true, grundkarte: 'satellit', uhr: 60,
+        frage: 'Wie erklärt ihr der Rettung, wo ihr seid? Schreibt einen Funkspruch.', ansicht: { lon: -30, lat: 30, hoehe: 5000000 } },
+      { titel: 'Der Funkspruch', text: 'Die Mannschaft funkt nur: **„30 Grad Nord, 30 Grad West“**. Sucht das Schiff am Globus.', raetsel: true, ebenen: ['gradnetz'],
+        frage: 'Wo kreuzen sich die zwei Linien? Was könnten diese Linien bedeuten?', ansicht: { lon: 0, lat: 20, hoehe: 20000000 } },
+    ],
+  },
+
   stationen: [
     { titel: 'Ein Netz um die Erde',
       text: 'Damit man jeden Ort genau beschreiben kann, denkt man sich ein **Netz aus Linien** um die Erde: das **Gradnetz**.\n- **Breitenkreise** laufen rund um die Erde, parallel zum Äquator.\n- **Längenkreise (Meridiane)** laufen vom Nordpol zum Südpol.',
@@ -47,12 +60,12 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Das Gradnetz der Erde',
-    merktext: 'Das **Gradnetz** hilft, jeden Ort der Erde genau zu finden.\n\n- **Breitenkreise** laufen parallel zum Äquator (0° bis 90° Nord oder Süd).\n- **Längenkreise** laufen von Pol zu Pol (0° bis 180° Ost oder West).\n\nDer **Äquator** teilt die Erde in Nord- und Südhalbkugel. Der **Nullmeridian** durch Greenwich teilt sie in West- und Osthalbkugel.\n\nÖsterreich liegt auf der **Nord-** und auf der **Osthalbkugel**.',
+    merktext: 'Das **Gradnetz** hilft, jeden Ort der Erde genau zu finden.\n- **Breitenkreise** laufen rund um die Erde (0° bis 90° Nord oder Süd).\n- **Längenkreise** laufen von Pol zu Pol (0° bis 180° Ost oder West).\n\nDer **Äquator** teilt die Erde in Nord- und Südhalbkugel. Der **Nullmeridian** durch Greenwich teilt sie in West- und Osthalbkugel.\n\nÖsterreich liegt auf der Nordhalbkugel und auf der Osthalbkugel.',
     begriffe: [
       ['Maßstab', 'sagt, wie stark eine Karte verkleinert ist (1 : 100 000 → 1 cm = 1 km)'],
       ['Koordinaten', 'Breite und Länge eines Ortes, z. B. Wien: 48° N, 16° O'],
       ['Polartag', 'die Sonne geht 24 Stunden lang nicht unter'],
     ],
-    skizze: 'Zeichne einen Kreis als Erde. Zeichne Äquator, Nullmeridian, die Wendekreise und die Polarkreise ein und beschrifte sie.',
+    skizze: 'Zeichne einen Kreis als Erde. Zeichne die wichtigsten Linien des Gradnetzes ein und beschrifte sie.',
   },
 });

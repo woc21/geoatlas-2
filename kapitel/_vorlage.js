@@ -24,11 +24,11 @@ Geoatlas.kapitel({
   // Eigene Ebenen wie in themen/_vorlage.js (optional)
   ebenen: [],
 
-  // Einstieg (optional): 3–5 Minuten vor Station 1, überspringbar. Felder und Beispiele: docs/ERWEITERN.md
+  // Einstieg (optional): 3–8 Minuten vor Station 1, überspringbar. Felder, Qualitätsraster und Beispiele: docs/ERWEITERN.md
   einstieg: {
     art: 'Geschichte',            // Rätselbild | Schätzfrage | Schlagzeile | Behauptung | Geschichte
     dauer: 'ca. 3 Minuten',
-    lehrer: '**Ablauf:** …\n\n**Mögliche Antworten:** …',
+    lehrer: '**Ablauf:** Was die Kinder tun …\n\n**Mögliche Antworten:** zwei bis drei …\n\n**Ohne Internet:** …\n\n**Danach:** welche Station kürzer wird …',
     schritte: [{ titel: 'Stellt euch vor …', text: 'Erfundenes Beispiel: …', frage: 'Was würdet ihr tun?' }],
   },
 
@@ -37,7 +37,9 @@ Geoatlas.kapitel({
       ebenen: ['kontinente'], ansicht: 'welt' },
   ],
 
-  // Heftseite: letzte Station „Ins Heft“ wird automatisch angehängt
+  // Heftseite: letzte Station „Ins Heft“ wird automatisch angehängt.
+  // Lückentext: Fettgedrucktes (Merktext, Tabelle) und die Begriffe werden zu Lücken, wenn das Wort sonst nirgends auf dem Blatt steht.
+  // Ziel: 5 bis 12 Lücken. test/tests.html zeigt, was noch nicht passt.
   heft: {
     ueberschrift: 'Beispielkapitel',
     merktext: 'Zwei bis fünf kurze Sätze, die die Kinder abschreiben.\n\n- Aufzählung möglich',
@@ -45,5 +47,6 @@ Geoatlas.kapitel({
     begriffe: [['Begriff', 'kurze Erklärung']],                            // optional
     skizze: 'Was gezeichnet werden soll (optional).',
     aufgabe: 'Kurze Aufgabe zum Kapitel (optional).',
+    // luecken: ['Wort', 'Wort'],                                         // optional: genau diese Wörter werden zu Lücken
   },
 });

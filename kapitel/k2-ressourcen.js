@@ -39,10 +39,8 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Natürliche Ressourcen',
-    merktext: '**Natürliche Ressourcen** sind Dinge aus der Natur, die wir nutzen: Wasser, Boden, Wald, Luft und **Rohstoffe** (z. B. Erdöl, Erze, Sand).\n\nRessourcen sind auf der Erde **ungleich verteilt**. Manche Länder haben viel davon, andere wenig. Deshalb werden Rohstoffe über weite Strecken transportiert.\n\nViele Ressourcen sind **begrenzt** – wir müssen sparsam damit umgehen.',
-    begriffe: [
-      ['Rohstoff', 'Stoff aus der Natur, aus dem etwas hergestellt wird'],
-      ['Meerenge', 'schmale Wasserstraße zwischen zwei Landmassen'],
-    ],
+    merktext: '**Natürliche Ressourcen** sind Dinge aus der Natur, die wir nutzen: Wasser, Boden, Wald und Luft. Auch **Rohstoffe** wie Erdöl, Erze und Sand gehören dazu. Aus ihnen wird etwas hergestellt.\n\nRessourcen sind auf der Erde **ungleich** verteilt. Deshalb werden sie oft weit transportiert.\n\nViele Ressourcen sind **begrenzt**. Wir müssen **sparsam** damit umgehen.',
+    begriffe: [['Meerenge', 'schmale Wasserstraße zwischen zwei Landmassen']],
+    aufgabe: 'Nimm einen Gegenstand aus deiner Schultasche. Schreibe auf, woraus er gemacht ist.',
   },
 });

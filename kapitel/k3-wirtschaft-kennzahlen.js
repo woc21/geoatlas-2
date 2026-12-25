@@ -40,10 +40,11 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Wirtschaft in Zahlen',
-    merktext: 'Das **BIP** ist der Wert aller Waren und Dienstleistungen, die in einem Jahr in einem Land erzeugt werden.\n\nWichtige **Kennzahlen** der Wirtschaft sind: Wirtschaftswachstum, Inflation und Arbeitslosigkeit.\n\n**Export** = Verkauf ins Ausland, **Import** = Einkauf aus dem Ausland. Österreich exportiert viel; wichtigster Handelspartner ist **Deutschland**.',
+    merktext: 'Das **BIP** ist der Wert aller Waren und Dienstleistungen, die in einem Jahr in einem Land erzeugt werden.\n\nWichtige **Kennzahlen** der Wirtschaft sind: **Wirtschaftswachstum**, **Inflation** und **Arbeitslosigkeit**.\n\n**Export** heißt Verkauf ins Ausland, **Import** heißt Einkauf aus dem Ausland. Österreichs wichtigster Handelspartner ist **Deutschland**.',
     begriffe: [
-      ['BIP', 'Bruttoinlandsprodukt: Wert aller Waren und Dienstleistungen eines Jahres'],
-      ['Export / Import', 'Ausfuhr / Einfuhr von Waren und Dienstleistungen'],
+      ['BIP', 'Abkürzung für Bruttoinlandsprodukt'],
+      ['Inflation', 'wie stark die Preise allgemein steigen'],
     ],
+    aufgabe: 'Nenne zwei Waren, die Österreich verkauft, und zwei, die es im Ausland kauft.',
   },
 });

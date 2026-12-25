@@ -37,18 +37,19 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Chancen und Herausforderungen der EU',
-    merktext: 'Wichtige **EU-Einrichtungen** sind das Europäische Parlament, die Kommission, der Rat, der Gerichtshof und die Zentralbank.',
+    merktext: 'In der EU entscheiden mehrere Einrichtungen gemeinsam. Die Bürgerinnen und Bürger wählen das Europäische **Parlament**. Die **Kommission** schlägt Gesetze vor. Im **Rat** sitzen Ministerinnen und Minister der Staaten. Der **Gerichtshof** ist in Luxemburg, die **Zentralbank** in Frankfurt.',
     tabelle: {
       kopf: ['Chancen', 'Herausforderungen'],
       zeilen: [
-        ['Frieden in Europa', 'unterschiedliche Interessen der Staaten'],
+        ['**Frieden** in Europa', 'unterschiedliche Interessen der Staaten'],
         ['großer gemeinsamer Markt', 'lange Entscheidungen'],
-        ['Reisen, Arbeiten, Studieren ohne Grenzen', 'Unterschiede im Wohlstand'],
+        ['Reisen, Arbeiten, Studieren ohne Grenzen', 'Unterschiede im **Wohlstand**'],
       ],
     },
     begriffe: [
       ['Brexit', 'Austritt des Vereinigten Königreichs aus der EU (2020)'],
       ['Beitrittskandidat', 'Staat, der in die EU aufgenommen werden möchte'],
     ],
+    aufgabe: 'Was bringt die EU dir persönlich? Schreibe zwei Beispiele auf.',
   },
 });

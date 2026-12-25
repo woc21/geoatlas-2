@@ -39,16 +39,16 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Die drei Wirtschaftssektoren',
-    merktext: 'Berufe kann man drei **Wirtschaftssektoren** zuordnen. In Österreich arbeiten die meisten Menschen im **tertiären Sektor** (Dienstleistungen).',
+    merktext: 'Berufe kann man drei **Wirtschaftssektoren** zuordnen.\n\nIn Österreich arbeiten die meisten Menschen im dritten Sektor. In der Landwirtschaft sind es bei uns nur wenige, weil **Maschinen** viel Arbeit erledigen. In vielen Ländern **Afrikas** arbeiten die meisten Menschen in der Landwirtschaft.',
     tabelle: {
       kopf: ['Sektor', 'Was passiert?', 'Beispiele für Berufe'],
       zeilen: [
-        ['primär', 'Rohstoffe gewinnen', 'Landwirtin, Förster, Fischer'],
-        ['sekundär', 'Waren herstellen', 'Tischlerin, Mechatroniker, Maurerin'],
-        ['tertiär', 'Dienstleistungen anbieten', 'Lehrerin, Verkäufer, Ärztin, Busfahrer'],
+        ['1. **primär**', '**Rohstoffe** gewinnen', 'Landwirtin, Förster, Fischer'],
+        ['2. **sekundär**', '**Waren** herstellen', 'Tischlerin, Mechatroniker, Maurerin'],
+        ['3. **tertiär**', '**Dienstleistungen** anbieten', 'Lehrerin, Verkäufer, Ärztin, Busfahrer'],
       ],
     },
-    begriffe: [['Dienstleistung', 'Arbeit für andere Menschen, bei der kein Gegenstand hergestellt wird']],
+    begriffe: [['Dienstleistungen', 'Arbeiten für andere Menschen, bei denen kein Gegenstand hergestellt wird']],
     aufgabe: 'Welchen Beruf möchtest du später haben? Zu welchem Sektor gehört er?',
   },
 });

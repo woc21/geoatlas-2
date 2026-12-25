@@ -17,6 +17,24 @@ Geoatlas.kapitel({
 
   ausThemen: { welthandel: ['seewege', 'haefen'] },
 
+  // Qualitätsraster (docs/ERWEITERN.md): 1 Rätsel/Bezug ✓ · 2 alle tun etwas ✓ · 3 Globus nötig ✓ · 4 führt zu Station 1 ✓ · 5 Sprache ✓
+  // 6 höchstens 4 Schritte ✓, Dauer nur geschätzt – mit Stoppuhr noch nicht erprobt · 7 Belege ✓ · 8 Technik ✓ · 9 Lehrerhinweis ✓ · 10 ohne Tastatur ✓
+  einstieg: {
+    art: 'Behauptung', dauer: 'ca. 6 Minuten',
+    lehrer: '**Ablauf:** Die Insel zeigen und die Uhr starten. Jedes Kind schreibt allein, danach vergleichen die Kinder zu zweit. In Schritt 2 stimmt die Klasse mit Handzeichen ab. Tippt die Mehrheit an, löst aber noch nicht auf.\n\n**Mögliche Antworten:** „Wasser“, „ein Messer“, „mein Handy“, „jemanden zum Reden“. Fragt nach: Brauchst du das oder hättest du es gern?\n\n**Zum Bild:** Es zeigt die Insel Nauru im Pazifik. Dort leben in Wirklichkeit Menschen.\n\n**Ohne Internet:** Das Satellitenbild fehlt, der Umriss der Insel bleibt sichtbar.\n\n**Am Ende der Stunde:** Bei „Ins Heft“ mit „Auflösen“ prüfen.\n\n**Danach:** In Station 1 können die fünf Wünsche entfallen. Ordnet stattdessen die Insel-Liste.',
+    schritte: [
+      { titel: 'Allein auf der Insel', text: 'Stellt euch als Beispiel vor: Ihr strandet auf so einer kleinen Insel mitten im Meer.', art: 'Geschichte', raetsel: true, grundkarte: 'satellit', uhr: 60,
+        frage: 'Was braucht ihr dort unbedingt? Schreibt in einer Minute eine Liste.', ansicht: { lon: 166.93, lat: -0.53, hoehe: 25000 } },
+      { titel: 'Braucht das jeder Mensch zum Leben?', text: 'Stimmt mit der Hand ab. Wo hört Brauchen auf, wo beginnt Wünschen?', ansicht: 'welt',
+        aussagen: [
+          { text: 'Jeder Mensch braucht genug zu trinken.', stimmt: true, erklaerung: 'Trinken ist ein Grundbedürfnis.' },
+          { text: 'Jeder Mensch braucht ein neues Handy.', stimmt: false, erklaerung: 'Ein neues Handy ist ein Wunsch.' },
+          { text: 'Jeder Mensch braucht Freundschaft.', stimmt: true, erklaerung: 'Auch Freundschaft und Gemeinschaft gehören zu den Grundbedürfnissen.' },
+          { text: 'Jeder Mensch braucht Markenschuhe.', stimmt: false, erklaerung: 'Kleidung ist ein Grundbedürfnis. Eine bestimmte Marke ist ein Wunsch.' },
+        ] },
+    ],
+  },
+
   stationen: [
     { titel: 'Brauchen oder wollen?',
       text: 'Manche Dinge **brauchen** alle Menschen zum Leben: Essen, Trinken, Kleidung, eine Wohnung, Sicherheit, Freundschaft. Das sind **Grundbedürfnisse**.\n\nAndere Dinge **wünschen** wir uns: ein neues Handy, ein Spiel, Markenschuhe.',
@@ -41,9 +59,9 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Bedürfnisse und Konsum',
-    merktext: '**Grundbedürfnisse** braucht jeder Mensch zum Leben: Essen, Trinken, Kleidung, Wohnung, Sicherheit und Gemeinschaft. **Wünsche** sind Dinge, die wir gerne hätten, aber nicht unbedingt brauchen.\n\nWer etwas herstellt, **produziert**. Wer etwas kauft und verbraucht, **konsumiert**. Viele unserer Waren kommen von weit her.',
+    merktext: '**Grundbedürfnisse** hat jeder Mensch: Essen, Trinken, Kleidung, Wohnung, Sicherheit und Gemeinschaft. **Wünsche** sind Dinge, die wir gerne hätten, aber nicht unbedingt brauchen.\n\nWer etwas herstellt, **produziert**. Wer etwas kauft und verbraucht, **konsumiert**. Viele unserer Waren kommen von weit her.',
     tabelle: {
-      kopf: ['Das brauche ich (Grundbedürfnis)', 'Das wünsche ich mir'],
+      kopf: ['Das brauche ich zum Leben', 'Das hätte ich gerne'],
       zeilen: [['', ''], ['', ''], ['', '']],
     },
     begriffe: [

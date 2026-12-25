@@ -17,6 +17,21 @@ Geoatlas.kapitel({
 
   ausThemen: { 'klima-energie': ['co2', 'wald'], ernaehrung: ['hunger'] },
 
+  // Qualitätsraster (docs/ERWEITERN.md): 1 Rätsel/Bezug ✓ · 2 alle tun etwas ✓ · 3 Globus nötig ✓ · 4 führt zu Station 1 ✓ · 5 Sprache ✓
+  // 6 höchstens 4 Schritte ✓, Dauer nur geschätzt – mit Stoppuhr noch nicht erprobt · 7 Belege ✓ · 8 Technik ✓ · 9 Lehrerhinweis ✓ · 10 ohne Tastatur ✓
+  einstieg: {
+    art: 'Rätselbild', dauer: 'ca. 5 Minuten',
+    lehrer: '**Ablauf:** Zu jedem Bild nennt jedes Kind seiner Nachbarin oder seinem Nachbarn drei Dinge für den Koffer. Danach zwei oder drei Antworten laut sammeln. In Schritt 3 nur sammeln, nicht erklären.\n\n**Mögliche Antworten:** „Sonnencreme und Wasser“, „eine dicke Jacke“, „Das weiß man doch, dort ist es immer so“. Die letzte Antwort führt genau zu Station 1.\n\n**Zu den Bildern:** Schritt 1 zeigt die Sahara, Schritt 2 die Antarktis.\n\n**Ohne Internet:** Das Satellitenbild fehlt dann. In diesem Fall „Überspringen“.\n\n**Danach:** Station 1 gibt der Antwort aus Schritt 3 einen Namen. Dort genügt das Beispiel aus Graz.',
+    schritte: [
+      { titel: 'Koffer packen, Teil 1', text: 'Ihr reist morgen an diesen Ort.', raetsel: true, grundkarte: 'satellit',
+        frage: 'Was kommt in den Koffer? Nennt drei Dinge.', ansicht: { lon: 10, lat: 25, hoehe: 1500000 } },
+      { titel: 'Koffer packen, Teil 2', text: 'Danach geht die Reise hierher.', raetsel: true, grundkarte: 'satellit',
+        frage: 'Was müsst ihr umpacken? Warum?', ansicht: { lon: 0, lat: -80, hoehe: 3000000 }, flugdauer: 4 },
+      { titel: 'Woher wisst ihr das?', text: 'Niemand von euch hat nachgeschaut, wie es dort heute draußen ist.', ansicht: 'welt',
+        frage: 'Warum konntet ihr trotzdem den richtigen Koffer packen?' },
+    ],
+  },
+
   stationen: [
     { titel: 'Wetter oder Klima?',
       text: 'Das **Wetter** ist, wie es heute draußen ist: sonnig, regnerisch, kalt. Es ändert sich oft.\n\nDas **Klima** ist das Wetter, wie es an einem Ort **über viele Jahre** im Durchschnitt ist.',
@@ -45,11 +60,10 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Der Klimawandel',
-    merktext: 'Das **Wetter** ändert sich täglich. Das **Klima** ist das durchschnittliche Wetter über viele Jahre.\n\nGase in der Luft halten Wärme auf der Erde fest (**Treibhauseffekt**). Wenn wir Kohle, Erdöl und Erdgas verbrennen, entsteht mehr **CO₂** – die Erde wird wärmer. Das nennt man **Klimawandel**.\n\nFolgen: mehr Hitze, Trockenheit und Unwetter – das kann **Ernten zerstören**.',
+    merktext: 'Das **Wetter** ist, wie es heute draußen ist. Das Klima beschreibt, wie es an einem Ort über viele Jahre im Durchschnitt ist.\n\nGase in der Luft halten Wärme fest. Wenn wir Kohle, Erdöl und Erdgas **verbrennen**, entsteht mehr **CO₂**. Dann wird es auf der Erde wärmer. Das nennt man **Klimawandel**.\n\nFolgen sind mehr Hitze, **Trockenheit** und Starkregen. Das kann **Ernten** zerstören.',
     begriffe: [
-      ['Klima', 'das durchschnittliche Wetter an einem Ort über viele Jahre'],
-      ['CO₂', 'ein Gas, das beim Verbrennen von Kohle, Öl und Gas entsteht'],
-      ['Treibhauseffekt', 'Gase in der Luft halten Wärme auf der Erde fest'],
+      ['CO₂', 'ein Gas in der Luft, das Wärme festhält'],
+      ['Treibhauseffekt', 'Gase in der Luft wirken wie das Glas eines Glashauses'],
     ],
     skizze: 'Zeichne die Erde mit einer Lufthülle. Zeichne Sonnenstrahlen, die hineinkommen, und Wärmestrahlen, die zum Teil zurückgehalten werden.',
     aufgabe: 'Schreibe zwei Dinge auf, die du selbst für das Klima tun kannst.',

@@ -16,6 +16,21 @@ Geoatlas.kapitel({
 
   ausThemen: { bevoelkerung: ['stadt', 'grossstaedte', 'dichte'] },
 
+  // Qualitätsraster (docs/ERWEITERN.md): 1 Rätsel/Bezug ✓ · 2 alle tun etwas ✓ · 3 Globus nötig ✓ · 4 führt zu Station 1 ✓ · 5 Sprache ✓
+  // 6 höchstens 4 Schritte ✓, Dauer nur geschätzt – mit Stoppuhr noch nicht erprobt · 7 Belege ✓ · 8 Technik ✓ · 9 Lehrerhinweis ✓ · 10 ohne Tastatur ✓
+  einstieg: {
+    art: 'Rätselbild', dauer: 'ca. 4 Minuten',
+    lehrer: '**Ablauf:** Bei jedem Bild entscheidet die Klasse mit dem Körper: aufstehen heißt „Stadt“, sitzen bleiben heißt „Land“. Danach begründen zwei Kinder. In Schritt 3 langsam weiter hinauszoomen, bis der Rand der Stadt zu sehen ist.\n\n**Mögliche Antworten:** „Alles ist grau“, „Man sieht Felder“, „Die Stadt hört gar nicht auf“.\n\n**Zu den Bildern:** Schritt 1 und 3 zeigen Tokio, Schritt 2 das Marchfeld östlich von Wien.\n\n**Ohne Internet:** Das Satellitenbild fehlt dann. In diesem Fall „Überspringen“.\n\n**Danach:** In Station 1 kann der Vergleich im Satellitenbild kürzer werden.',
+    schritte: [
+      { titel: 'Stadt oder Land? Bild 1', text: 'Steht auf, wenn ihr „Stadt“ meint. Bleibt sitzen, wenn ihr „Land“ meint.', raetsel: true, grundkarte: 'satellit',
+        frage: 'Was seht ihr? Woran erkennt ihr es?', ansicht: { lon: 139.749, lat: 35.687, hoehe: 15000 } },
+      { titel: 'Stadt oder Land? Bild 2', text: 'Und hier? Steht auf oder bleibt sitzen.', raetsel: true, grundkarte: 'satellit',
+        frage: 'Was ist hier anders als auf dem ersten Bild?', ansicht: { lon: 16.6, lat: 48.25, hoehe: 15000 } },
+      { titel: 'Wo hört die Stadt auf?', text: 'Das ist wieder der Ort von Bild 1, aber von weiter oben.', raetsel: true, grundkarte: 'satellit',
+        frage: 'Zeigt den Rand der Stadt. Wie lebt man wohl in der Mitte, wie draußen?', ansicht: { lon: 139.749, lat: 35.687, hoehe: 250000 }, flugdauer: 5 },
+    ],
+  },
+
   stationen: [
     { titel: 'Stadt oder Land?',
       text: 'In der **Stadt** wohnen viele Menschen auf engem Raum. Es gibt viele Geschäfte, Schulen, Ärztinnen und Ärzte, Arbeitsplätze und öffentlichen Verkehr.\n\nAuf dem **Land** gibt es mehr Platz und Natur, aber die Wege sind oft länger.',
@@ -40,17 +55,18 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Stadt und Land',
-    merktext: 'Heute lebt mehr als die Hälfte aller Menschen in **Städten**. Städte mit mehr als 10 Millionen Menschen heißen **Megastädte**. Die meisten liegen in Asien.',
+    merktext: 'Heute lebt mehr als die **Hälfte** aller Menschen in Städten. Viele ziehen vom Land in die Stadt, weil sie dort Arbeit, Schulen und Krankenhäuser finden.\n\nDie meisten Riesenstädte der Erde liegen in **Asien**.',
     tabelle: {
       kopf: ['', 'Stadt', 'Land'],
       zeilen: [
-        ['Vorteile', 'viele Geschäfte, Schulen, Arbeitsplätze, öffentlicher Verkehr', 'mehr Platz, Natur, ruhiger'],
-        ['Nachteile', 'Lärm, Verkehr, teure Wohnungen', 'weite Wege, weniger Angebote'],
+        ['Vorteile', 'viele Geschäfte, Schulen, **Arbeitsplätze**, öffentlicher Verkehr', 'mehr Platz, **Natur**, ruhiger'],
+        ['Nachteile', '**Lärm**, Verkehr, teure Wohnungen', 'weite **Wege**, weniger Angebote'],
       ],
     },
     begriffe: [
       ['Megastadt', 'eine Stadt mit mehr als 10 Millionen Einwohnerinnen und Einwohnern'],
       ['Bevölkerungsdichte', 'wie viele Menschen auf einem Quadratkilometer leben'],
     ],
+    aufgabe: 'Wo möchtest du lieber leben: in der Stadt oder auf dem Land? Begründe.',
   },
 });

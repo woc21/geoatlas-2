@@ -58,7 +58,7 @@ Texte selbst formulieren – keine Schulbuchtexte übernehmen, nur auf Seiten ve
 
 ## Links zu Themen
 
-`Geoatlas.html#thema=ID&station=N` öffnet eine Station; `&schueler` blendet Lehrer-Werkzeuge aus, `&loesung=aus` die Lösungen; `#frei` = freies Erkunden.
+`Geoatlas.html#thema=ID&station=N` öffnet eine Station; `&schueler` blendet Lehrer-Werkzeuge aus, `&loesung=aus` die Lösungen; `&einstieg=aus` beginnt bei Station 1 statt mit dem Einstieg; `#frei` = freies Erkunden.
 Online heißt die Adresse z. B. `https://name.github.io/geoatlas/#thema=eu&station=3`. Der Teilen-Knopf baut solche Links samt QR-Code (`docs/VEROEFFENTLICHEN.md`).
 Neue Knöpfe, die nur für Lehrpersonen gedacht sind, bekommen die Klasse `nur-lehrer`.
 
@@ -87,23 +87,67 @@ Der Kachelserver muss CORS erlauben (`access-control-allow-origin`), sonst bleib
 Reine Umwandlung in `atlas/kern.js` (Ergebnis: Ebenendefinition + Fehlerliste), Test in `test/tests.html`,
 Aufruf in `importiere()` in `atlas/atlas.js`. Fehlerhafte Zeilen überspringen und melden, nichts ergänzen.
 
-## Einstieg für ein Kapitel (ab Version 2.0)
+## Einstieg (Kapitel und Themen)
 
-Feld `einstieg` in der Kapiteldatei, vor `stationen`. Fehlt es, startet das Kapitel wie bisher bei Station 1.
+Feld `einstieg` in der Kapiteldatei, vor `stationen`. Fehlt es, startet das Kapitel bei Station 1. Der Einstieg zählt nicht als Station.
 
 | Feld | Bedeutung |
 |---|---|
 | `art` | `Rätselbild`, `Schätzfrage`, `Schlagzeile`, `Behauptung` oder `Geschichte` |
-| `dauer`, `lehrer` | Zeitangabe; Hinweis für die Lehrperson (in der Schüleransicht ausgeblendet) |
-| `schritte` | Liste von Schritten mit `titel`, `text`, `frage`, `loesung`, `ebenen`, `ansicht`, `markiere`, `grundkarte` wie bei Stationen |
+| `dauer` | Pflicht, z. B. `'ca. 5 Minuten'` |
+| `lehrer` | Pflicht, mindestens 80 Zeichen: Ablauf, mögliche Antworten, ohne Internet, was danach kürzer geht (in der Schüleransicht ausgeblendet) |
+| `schritte` | 1 bis 4 Schritte mit `titel`, `text`, `frage`, `loesung`, `ebenen`, `ansicht`, `markiere`, `grundkarte` wie bei Stationen |
 
 Zusätzlich je Schritt:
 
-- `raetsel: true` – Namen, Tooltip und Steckbriefe gesperrt
-- `dunkel: true` – Globus abgedunkelt · `uhr: 60` – Countdown in Sekunden
-- `schaetzen: { wert: 36, einheit: '%', text: '…', quelle: '…' }` oder `{ live: 'ebenen-id', … }` (zählt die Punkte einer Live-Ebene)
-- `aussagen: [{ text, stimmt: true, erklaerung }]` – Abstimmung, Auflösung bei „Ins Heft“
+- `art` – andere Art als der ganze Einstieg (steht in der Kopfzeile)
+- `raetsel: true` – Namen, Tooltip, Steckbriefe und Kapiteltitel gesperrt; beschriftete Grundkarten wechseln vorübergehend auf Satellit
+- `aufloesung: true` – der Schritt verrät das Rätsel davor; er entfällt bei `loesung=aus`
+- `nurMit: 'erdbeben'` – der Schritt entfällt, wenn diese Live-Ebene nicht geladen werden kann (Pflicht bei Live-Ebenen in `ebenen`)
+- `dunkel: true` – Globus abgedunkelt · `uhr: 60` – Countdown, 10 bis 180 Sekunden
+- `schaetzen` – eine von drei Formen:
+  - `{ ausEbene: 'lebenserwartung', land: 'AUT', text: 'beträgt die Lebenserwartung ({jahr}).' }` liest Wert, Jahr, Einheit und Quelle aus einer Werte-Ebene – **bevorzugt**
+  - `{ live: 'ebenen-id', text, quelle }` zählt die Punkte einer Live-Ebene
+  - `{ wert: 36, einheit: '%', text, quelle }` nur, wenn es keine Ebene gibt
+  - dazu optional `auswahl: [5, 50, 500]` (2 bis 4 Zahlen zum Antippen) und `einheit`
+- `aussagen: [{ text, stimmt: true, erklaerung }]` – 3 bis 5 Behauptungen; Auflösung bei „Ins Heft“
 - `bild: { datei, alt, urheber, lizenz, quelle, ausschnitt: { x: 40, y: 60, zoom: 3 } }` – alle Angaben außer `ausschnitt` sind Pflicht
-- `quelle: { name, url }` – Quelle zum Text
+- `quelle: { name, url }` oder eine Liste davon; nur https
 
-Beispiele: `kapitel/k1-erdbeben.js`, `kapitel/k2-energie.js`, `kapitel/k4-europa.js`.
+**Themen** können ein eigenes Feld `einstieg` haben oder mit `einstiegVon: 'k1-erdbeben'` den Einstieg eines Kapitels mitbenutzen. Die Ebenen des Einstiegs muss es im Thema unter derselben id geben. Noch benutzt kein Thema dieses Feld.
+Fehler zeigt der Startbildschirm; ein Kapitel mit fehlerhaftem Einstieg wird nicht geladen. Beispiele: alle `kapitel/k1-*.js`, `kapitel/k2-energie.js`, `kapitel/k4-europa.js`.
+
+### Qualitätsraster für Einstiege
+
+1. Rätsel, Überraschung oder Bezug zum eigenen Leben im ersten Schritt, höchstens zwei Sätze.
+2. Alle Kinder tun etwas: schätzen, abstimmen, aufschreiben, zeigen.
+3. Der Globus wird gebraucht.
+4. Der letzte Schritt endet mit einer offenen Frage, die Station 1 beantwortet. Nichts vorwegnehmen.
+5. Sätze bis 15 Wörter, kein unerklärtes Fachwort, österreichisches Deutsch.
+6. Höchstens 4 Schritte; Dauer mit der Stoppuhr erprobt.
+7. Jede Zahl aus einer Ebene oder mit Quelle und Jahr. Erfundenes trägt das Wort „Beispiel“.
+8. Jede Ebene gibt es im Kapitel; Live-Ebenen haben `nurMit`.
+9. Lehrerhinweis mit Ablauf, zwei bis drei Antworten, Vorgehen ohne Internet, was danach kürzer geht.
+10. Ohne Tastatur bedienbar; am Beamer gut lesbar.
+
+## Heftseite und Lückentext
+
+Zu Lücken werden: Fettes im Merktext, Fettes in Tabellenzellen und die Begriffe. Ein Wort bleibt stehen, wenn es sonst auf dem Blatt vorkommt, mehr als 2 Wörter oder mehr als 20 Zeichen hat.
+`luecken: ['Wort', …]` im Feld `heft` legt die Auswahl fest: Dann werden genau diese Wörter zu Lücken (sie müssen fett oder ein Begriff sein).
+Schreiblinien (`______`) im Merktext füllen die Kinder selbst aus; im Lückentext bekommen sie einen Stern.
+
+Qualitätsraster (1 bis 3 und 5 bis 7 prüft `test/tests.html`):
+
+1. Merktext 30 bis 70 Wörter, höchstens 3 Absätze.
+2. 5 bis 12 Lücken, jede ein Fachwort oder eine Kernzahl.
+3. Kein Lückenwort steht sonst auf dem Blatt.
+4. Jede Lücke ist aus dem Satz lösbar. In Aufzählungen darf die Reihenfolge offen sein.
+5. Höchstens 2 Wörter und 20 Zeichen.
+6. Wortkasten passt zu den Lücken („2×“), keine fast gleichen Wörter.
+7. Mindestens eine Skizze oder Aufgabe.
+8. Eine A4-Seite in allen drei Fassungen (Druckvorschau ansehen).
+
+## Ablauftests
+
+`test/ablauf.html` öffnet den Atlas in einem Rahmen mit `?ablauftest=…`; dann lädt `Geoatlas.html` zusätzlich `test/ablauf.js`. Eigene Marker und Einstellungen bleiben unberührt.
+Nur einzelne Teile: `test/ablauf.html?nur=erdbeben,links`. Testdaten für Live-Ebenen: `Geoatlas.testDaten = { 'ebenen-id': () => [punkte] }`.

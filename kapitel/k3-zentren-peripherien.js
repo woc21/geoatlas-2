@@ -44,13 +44,14 @@ Geoatlas.kapitel({
     tabelle: {
       kopf: ['', 'Zentrum', 'Peripherie'],
       zeilen: [
-        ['Vorteile', 'kurze Wege, viele Angebote, Arbeitsplätze', 'Natur, Ruhe, Platz'],
-        ['Nachteile', 'Verkehr, Lärm, teure Wohnungen', 'weite Wege, weniger Angebote'],
+        ['Vorteile', 'kurze Wege, viele Angebote, Arbeitsplätze', '**Natur**, Ruhe, Platz'],
+        ['Nachteile', 'Verkehr, **Lärm**, teure Wohnungen', 'weite Wege, weniger Angebote'],
       ],
     },
     begriffe: [
-      ['Pendler', 'Menschen, die zwischen Wohnort und Arbeitsort hin- und herfahren'],
+      ['pendeln', 'zwischen Wohnort und Arbeitsort hin- und herfahren'],
       ['Flächenwidmungsplan', 'Plan der Gemeinde, wofür jede Fläche genutzt werden darf'],
     ],
+    aufgabe: 'Ist dein Wohnort eher Zentrum oder Peripherie? Begründe.',
   },
 });

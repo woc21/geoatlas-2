@@ -20,12 +20,12 @@ Geoatlas.kapitel({
 
   einstieg: {
     art: 'Schätzfrage', dauer: 'ca. 4 Minuten',
-    lehrer: '**Ablauf:** Jede Gruppe gibt einen Tipp ab, dann „Auflösen“. Die Beben erscheinen nacheinander, vom ältesten zum neuesten. Erst schauen lassen, dann nach dem Muster fragen.\n\n**Mögliche Antworten:** „In einer Linie“, „rund um das Meer“, „bei uns fast keine“. Noch nicht erklären – die Erklärung kommt in Station 1.\n\n**Ohne Internet:** Die Live-Daten fehlen dann. In diesem Fall „Überspringen“.',
+    lehrer: '**Ablauf:** Die Klasse stellt sich zu drei Zahlen oder zeigt auf. Tippt die Zahl der Mehrheit an, dann „Auflösen“. Die Beben erscheinen nacheinander, vom ältesten zum neuesten. Erst schauen lassen, dann nach dem Muster fragen.\n\n**Mögliche Antworten:** „In einer Linie“, „rund um das Meer“, „bei uns fast keine“. Noch nicht erklären – die Erklärung kommt in Station 1.\n\n**Ohne Internet:** Die Live-Daten fehlen dann. Der Atlas meldet das nach wenigen Sekunden; mit „Überspringen“ geht es zu Station 1.\n\n**Danach:** Station 2 stellt die Frage nach dem Muster noch einmal, jetzt mit den Plattengrenzen. Dort nur noch vergleichen lassen.',
     schritte: [
       { titel: 'Bebt die Erde gerade?', text: 'Irgendwo auf der Welt bebt fast immer die Erde. Meist merken wir davon nichts.',
-        frage: 'Wie viele Erdbeben ab Stärke 4,5 gab es in den letzten 30 Tagen? Schätzt!',
-        schaetzen: { live: 'erdbeben', einheit: 'Erdbeben', text: 'ab Stärke 4,5 in den letzten 30 Tagen.', quelle: 'U.S. Geological Survey (USGS), live abgerufen' }, ansicht: { lon: 150, lat: 0, hoehe: 23000000 } },
-      { titel: 'Fällt euch etwas auf?', text: 'Dreht den Globus langsam einmal herum.',
+        frage: 'Wie viele stärkere Erdbeben gab es in den letzten 30 Tagen auf der ganzen Welt: eher 5, eher 50 oder eher 500?',
+        schaetzen: { live: 'erdbeben', einheit: 'Erdbeben', auswahl: [5, 50, 500], text: 'ab Stärke 4,5 in den letzten 30 Tagen. Jeder Punkt ist ein Beben.', quelle: 'U.S. Geological Survey (USGS), live abgerufen' }, ansicht: { lon: 150, lat: 0, hoehe: 23000000 } },
+      { titel: 'Fällt euch etwas auf?', text: 'Dreht den Globus langsam einmal herum. Merkt euch das Muster – gleich seht ihr, was dahintersteckt.', nurMit: 'erdbeben',
         frage: 'Wo liegen viele Punkte? Wo fast keine? Beschreibt das Muster.', ebenen: ['erdbeben'], ansicht: { lon: 150, lat: 0, hoehe: 23000000 } },
     ],
   },
@@ -58,15 +58,15 @@ Geoatlas.kapitel({
   ],
 
   heft: {
-    ueberschrift: 'Naturgefahr Erdbeben',
-    merktext: 'Die äußere Schicht der Erde besteht aus großen **Platten**. Sie bewegen sich langsam – nur wenige Zentimeter im Jahr.\n\nAn den **Plattengrenzen** baut sich Spannung auf. Löst sie sich plötzlich, **bebt die Erde**. Deshalb gibt es die meisten Erdbeben an den Plattengrenzen, zum Beispiel rund um den Pazifik.\n\nWie schlimm ein Erdbeben ist, hängt auch davon ab, wie gut die Menschen vorbereitet sind.',
+    ueberschrift: 'Warum die Erde bebt',
+    merktext: 'Die äußere Schicht der Erde besteht aus großen **Platten**. Sie bewegen sich langsam – nur wenige **Zentimeter** im Jahr.\n\nAn den Plattengrenzen baut sich **Spannung** auf. Löst sie sich plötzlich, bebt die Erde. Deshalb gibt es dort die meisten Erdbeben, zum Beispiel rund um den Pazifik.\n\nWie schlimm ein Erdbeben ist, hängt auch davon ab, wie gut die Menschen **vorbereitet** sind.',
     begriffe: [
       ['Platte', 'ein großes Stück der äußeren Erdschicht'],
       ['Plattengrenze', 'Stelle, an der zwei Platten zusammentreffen'],
-      ['Pazifischer Feuerring', 'Gebiet rund um den Pazifik mit vielen Erdbeben und Vulkanen'],
-      ['Naturgefahr', 'ein Naturereignis, das Menschen gefährden kann'],
+      ['Feuerring', 'Gebiet rund um den Pazifik mit vielen Erdbeben und Vulkanen'],
+      ['Naturgefahr', 'ein Ereignis in der Natur, das Menschen gefährden kann'],
     ],
     skizze: 'Zeichne zwei Platten, die aneinander reiben. Zeichne Pfeile für die Bewegung ein und schreibe „Erdbeben“ an die Stelle, wo sie zusammentreffen.',
-    aufgabe: 'Schreibe zwei Naturgefahren auf, die es in Österreich gibt.',
+    aufgabe: 'Schreibe zwei Gefahren aus der Natur auf, die es in Österreich gibt.',
   },
 });

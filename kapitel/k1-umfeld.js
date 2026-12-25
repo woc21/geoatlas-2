@@ -17,6 +17,19 @@ Geoatlas.kapitel({
 
   ebenen: [],
 
+  // Qualitätsraster (docs/ERWEITERN.md): 1 Rätsel/Bezug ✓ · 2 alle tun etwas ✓ · 3 Globus nötig ✓ · 4 führt zu Station 1 ✓ · 5 Sprache ✓
+  // 6 höchstens 4 Schritte ✓, Dauer nur geschätzt – mit Stoppuhr noch nicht erprobt · 7 Belege ✓ · 8 Technik ✓ · 9 Lehrerhinweis ✓ · 10 ohne Tastatur ✓
+  einstieg: {
+    art: 'Rätselbild', dauer: 'ca. 4 Minuten',
+    lehrer: '**Ablauf:** In Schritt 1 zeigen drei oder vier Kinder mit dem Finger, wo sie den Schulort vermuten. Die Klasse stimmt mit Handzeichen ab. In Schritt 2 dürfen sie ihren Tipp verbessern. Merkt euch die letzte Stelle.\n\n**Mögliche Antworten:** „Dort, wo die Berge sind“, „neben dem Fluss“, „weiter links“. Fragt immer nach: Woran erkennst du das?\n\n**Ohne Internet:** Das Satellitenbild fehlt dann. In diesem Fall „Überspringen“.\n\n**Danach:** Station 1 fliegt über das Suchfeld zum Schulort. Vergleicht dort mit der gemerkten Stelle.',
+    schritte: [
+      { titel: 'Wo sind wir gerade?', text: 'Alle Namen sind weg. Irgendwo in diesem Bild sitzt ihr gerade.', raetsel: true, grundkarte: 'satellit',
+        frage: 'Wo ungefähr liegt unsere Schule? Zeigt mit dem Finger darauf.', ansicht: 'mitteleuropa' },
+      { titel: 'Etwas näher', text: 'Jetzt seht ihr mehr. Bleibt ihr bei eurem Tipp?', raetsel: true, grundkarte: 'satellit',
+        frage: 'Woran erkennt ihr unsere Gegend? Und wie könnten wir den Tipp prüfen?', ansicht: 'oesterreich' },
+    ],
+  },
+
   stationen: [
     { titel: 'Wo liegt unsere Schule?',
       text: 'Gebt oben im **Suchfeld** euren Schulort ein. Der Globus fliegt hin.\n\nZoomt dann Schritt für Schritt näher heran, bis ihr das Schulgebäude erkennt.',
@@ -47,6 +60,6 @@ Geoatlas.kapitel({
       ['Luftlinie', 'die kürzeste, gerade Verbindung zwischen zwei Orten'],
       ['Legende', 'erklärt die Farben und Zeichen einer Karte'],
     ],
-    skizze: 'Zeichne eine einfache Karte deines Schulwegs: Zuhause, Schule, wichtige Straßen und zwei Orte, an denen du vorbeikommst. Mach eine kleine Legende dazu.',
+    skizze: 'Zeichne eine einfache Karte deines Schulwegs: Zuhause, Schule, wichtige Straßen und zwei Orte, an denen du vorbeikommst. Erkläre deine Zeichen in einem Kästchen daneben.',
   },
 });

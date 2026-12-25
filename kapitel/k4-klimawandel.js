@@ -39,11 +39,12 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Grenzen der Erde',
-    merktext: 'Die Erde hat **Belastungsgrenzen**. Zwei besonders wichtige sind das Klima und die Artenvielfalt.\n\n**Klimawandel:** Durch das Verbrennen von Kohle, Erdöl und Erdgas steigt der CO₂-Gehalt der Luft – die Erde wird wärmer. Folgen in Österreich: Gletscherschmelze, Hitze, Trockenheit, Starkregen.\n\n**Artensterben:** Viele Arten verschwinden, weil ihre Lebensräume zerstört werden.',
+    merktext: 'Die Erde hat **Belastungsgrenzen**. Zwei besonders wichtige sind das Klima und die **Artenvielfalt**.\n\n**Klimawandel**: Durch das Verbrennen von Kohle, Erdöl und Erdgas steigt der CO₂-Gehalt der Luft. Die Erde wird wärmer. In Österreich schmelzen die **Gletscher**, und es gibt mehr Hitze, Trockenheit und **Starkregen**.\n\n**Artensterben**: Viele Tiere und Pflanzen verschwinden, weil ihre **Lebensräume** zerstört werden.',
     begriffe: [
       ['CO₂ pro Kopf', 'CO₂-Ausstoß eines Landes geteilt durch seine Einwohnerzahl'],
-      ['Artenvielfalt', 'die Vielfalt an Tier- und Pflanzenarten'],
+      ['Artenvielfalt', 'es gibt viele verschiedene Tiere und Pflanzen'],
       ['Gletscher', 'großes, langsam fließendes Eisfeld im Gebirge'],
     ],
+    aufgabe: 'Welche Veränderung durch die Erwärmung hast du selbst schon bemerkt? Schreibe zwei Sätze.',
   },
 });

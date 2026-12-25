@@ -40,10 +40,11 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Preise und Marktwirtschaft',
-    merktext: 'Im **Preis** stecken Rohstoffe, Löhne, Transport, Miete, Steuern und Gewinn. Außerdem bestimmen **Angebot und Nachfrage** den Preis.\n\nSteigen die Preise allgemein, spricht man von **Inflation**.\n\nIn der **ökosozialen Marktwirtschaft** soll die Wirtschaft erfolgreich, sozial gerecht und umweltfreundlich sein. Die **Sozialpartner** (Arbeitgeber- und Arbeitnehmervertretungen) verhandeln z. B. über Löhne.',
+    merktext: 'Im **Preis** stecken Rohstoffe, Löhne, Transport, Miete, Steuern und **Gewinn**. Außerdem bestimmen **Angebot** und **Nachfrage** den Preis.\n\nSteigen die Preise allgemein, spricht man von **Inflation**.\n\nIn der **ökosozialen** Marktwirtschaft soll die Wirtschaft erfolgreich, gerecht und umweltfreundlich sein. Die **Sozialpartner** (Arbeitgeber- und Arbeitnehmervertretungen) verhandeln z. B. über Löhne.',
     begriffe: [
       ['Inflation', 'allgemeiner Anstieg der Preise'],
       ['Kollektivvertrag', 'Vereinbarung über Löhne und Arbeitsbedingungen einer Branche'],
     ],
+    aufgabe: 'Was ist in den letzten Jahren teurer geworden? Frage zu Hause nach und schreibe zwei Beispiele auf.',
   },
 });

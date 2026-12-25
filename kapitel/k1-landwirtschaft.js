@@ -16,6 +16,19 @@ Geoatlas.kapitel({
 
   ausThemen: { ernaehrung: ['agrarflaeche', 'getreideertrag', 'agrarbeschaeftigte'] },
 
+  // Qualitätsraster (docs/ERWEITERN.md): 1 Rätsel/Bezug ✓ · 2 alle tun etwas ✓ · 3 Globus nötig ✓ · 4 führt zu Station 1 ✓ · 5 Sprache ✓
+  // 6 höchstens 4 Schritte ✓, Dauer nur geschätzt – mit Stoppuhr noch nicht erprobt · 7 Belege ✓ · 8 Technik ✓ · 9 Lehrerhinweis ✓ · 10 ohne Tastatur ✓
+  einstieg: {
+    art: 'Geschichte', dauer: 'ca. 5 Minuten',
+    lehrer: '**Ablauf:** In Schritt 1 zeigen vier Kinder am Globus, woher Milch, Brot, Banane und Kakao kommen könnten. In Schritt 2 schreibt jedes Kind sein eigenes Frühstück auf.\n\n**Mögliche Antworten:** „Die Milch kommt von hier“, „Bananen wachsen, wo es warm ist“, „aus dem Supermarkt“. Bei der letzten Antwort nachfragen: Und vorher?\n\n**Zur Kontrolle:** Milch und Getreide gibt es aus Österreich. Bananen und Kakao kommen von weit her.\n\n**Ohne Internet:** Die Ländernamen und Grenzen sind trotzdem da, der Einstieg geht.\n\n**Danach:** In Station 1 gleich die Liste aus Schritt 2 ordnen.',
+    schritte: [
+      { titel: 'Die Frühstücks-Weltreise', text: 'Ein erfundenes Beispiel: Lea frühstückt ein Butterbrot, eine Banane und eine Tasse Kakao mit Milch.', ansicht: 'welt',
+        frage: 'Was davon kommt aus Österreich, was von weit her? Zeigt es am Globus.' },
+      { titel: 'Und euer Frühstück?', text: 'Schreibt alles auf, was ihr heute schon gegessen und getrunken habt. Wer nichts hatte, nimmt sein Lieblingsessen.', uhr: 60, ansicht: 'oesterreich',
+        frage: 'Was davon ist auf einem Feld gewachsen? Was kommt von einem Tier?' },
+    ],
+  },
+
   stationen: [
     { titel: 'Vom Feld auf den Teller',
       text: 'Fast alles, was wir essen, kommt aus der **Landwirtschaft**:\n- **Ackerbau:** Getreide, Kartoffeln, Gemüse, Zuckerrüben\n- **Viehhaltung:** Milch, Fleisch, Eier\n- **Sonderkulturen:** Obst, Wein',
@@ -44,12 +57,12 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Landwirtschaft',
-    merktext: 'Die **Landwirtschaft** erzeugt unsere Nahrungsmittel. Man unterscheidet **Ackerbau** (z. B. Getreide, Gemüse) und **Viehhaltung** (z. B. Milch, Fleisch, Eier).\n\nIn Österreich gibt es im flachen **Osten** viel Ackerbau, in den **Alpen** vor allem Wiesen, Almen und Viehhaltung.\n\nWo Landwirtschaft möglich ist, hängt von **Klima**, **Boden** und **Wasser** ab.',
+    merktext: 'Die **Landwirtschaft** erzeugt unsere Nahrungsmittel. Man unterscheidet **Ackerbau** (z. B. Getreide, Gemüse) und **Viehhaltung** (z. B. Milch, Fleisch, Eier).\n\nIm flachen **Osten** Österreichs gibt es große Felder. In den **Alpen** gibt es vor allem Wiesen für die Kühe.\n\nWas wo wächst, hängt von **Klima**, **Boden** und **Wasser** ab.',
     begriffe: [
       ['Ackerbau', 'Anbau von Pflanzen auf Feldern'],
       ['Viehhaltung', 'Halten von Tieren, z. B. Kühe, Schweine, Hühner'],
       ['Alm', 'Weide in den Bergen, auf der die Tiere im Sommer sind'],
     ],
-    skizze: 'Zeichne einen einfachen Umriss von Österreich. Male den Osten gelb (Ackerbau) und die Alpen grün (Wiesen und Almen).',
+    skizze: 'Zeichne einen einfachen Umriss von Österreich. Male das Gebiet mit den großen Feldern gelb an und das Gebiet mit den vielen Wiesen grün.',
   },
 });

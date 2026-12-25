@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- Ablauftests: öffnet den Atlas in einem Rahmen und spielt feste Abläufe durch (test/ablauf.js). Öffnen per Doppelklick.
+     Internet ist nur für die Globus-Bibliothek nötig. Die Erdbeben sind feste technische Testdaten, der USGS-Dienst wird nicht gebraucht.
+     Eigene Marker und Einstellungen bleiben unberührt: Im Test ersetzt ein Speicher im Arbeitsspeicher den des Browsers. -->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Geoatlas – Ablauftests</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; margin: 24px; background: #0f1b29; color: #eef3f8; }
+    .ok { color: #69f0ae; } .fehler { color: #ff6e6e; font-weight: 700; }
+    h1 { margin: 0 0 4px; } #summe { font-size: 1.3rem; margin: 10px 0 18px; } h2 { font-size: 1.05rem; margin: 14px 0 2px; }
+    ul { margin: 0; } li { margin: 2px 0; } code { color: #ffd54f; }
+    #buehne { position: fixed; right: 12px; top: 12px; width: 520px; height: 340px; overflow: hidden; border: 1px solid #35516d; border-radius: 8px; }
+    iframe { border: 0; transform-origin: 0 0; background: #000; }
+    #liste { max-width: calc(100vw - 600px); }
+    @media (max-width: 1100px) { #buehne { position: static; } #liste { max-width: none; } }
+  </style>
+</head>
+<body>
+  <h1>Geoatlas – Ablauftests</h1>
+  <p>Der Atlas läuft rechts von selbst durch. Das dauert einige Minuten. Dieses Fenster bitte sichtbar lassen, sonst bremst der Browser die Uhren.</p>
+  <div id="summe">läuft …</div>
+  <div id="buehne"></div>
+  <div id="liste"></div>
+  <script>
+    // Reihenfolge und Fenstergröße der Teile; der Inhalt steht in test/ablauf.js. „?nur=uhr,links“ führt nur diese Teile aus.
+    const TEILE = [
+      { id: 'erdbeben', titel: 'Erdbeben-Einstieg: Punkte erscheinen erst beim Auflösen, keiner geht verloren' },
+      { id: 'ausfall', titel: 'Erdbebendienst nicht erreichbar' },
+      { id: 'abstimmung', titel: 'Abstimmung → Ins Heft → Auflösen → Neuladen → Löschen' },
+      { id: 'loesungaus', titel: 'Link mit loesung=aus: kein Bedienelement zeigt eine Lösung', hash: '#thema=k4-europa&schueler&loesung=aus' },
+      { id: 'links', titel: 'Links mit und ohne station, einstieg=aus', hash: '#thema=k4-europa' },
+      { id: 'einstiegaus', titel: 'Einstiege in den Einstellungen abgeschaltet' },
+      { id: 'uhr', titel: 'Tasten bei laufender Uhr und im Quiz; Rätsel verrät nichts; Grundkarte kommt zurück' },
+      { id: 'einstiege', titel: 'Jeder Einstieg: vor, zurück, überspringen' },
+      { id: 'karten', titel: 'Startbildschirm: Stationszahl und Heftseite auf allen Karten' },
+      { id: 'breite', titel: 'Handy 390 px: nichts lässt sich seitlich verschieben', breite: 390, hoehe: 800 },
+      { id: 'breite', titel: 'iPad hoch 820 px: nichts lässt sich seitlich verschieben', breite: 820, hoehe: 1180 },
+      { id: 'alle', von: 0, titel: 'Durchschalten 1 von 4' }, { id: 'alle', von: 12, titel: 'Durchschalten 2 von 4' },
+      { id: 'alle', von: 24, titel: 'Durchschalten 3 von 4' }, { id: 'alle', von: 36, titel: 'Durchschalten 4 von 4 (Themen)' },
+    ];
+    const nur = (new URLSearchParams(location.search).get('nur') || '').split(',').filter(Boolean);
+    const teile = TEILE.filter((t) => !nur.length || nur.includes(t.id));
+    const $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    let anzahl = 0, fehler = 0;
+    function zeige(box, e) {
+      anzahl++; if (e.fehler) fehler++;
+      box.insertAdjacentHTML('beforeend', `<li class="${e.fehler ? 'fehler' : 'ok'}">${e.fehler ? '✗' : '✓'} ${esc(e.name)}${e.fehler ? ` – <code>${esc(e.fehler)}</code>` : ''}</li>`);
+    }
+    function spiele(t) {
+      return new Promise((fertig) => {
+        $('#liste').insertAdjacentHTML('beforeend', `<h2>${esc(t.titel)}</h2><ul></ul>`);
+        const box = $('#liste').lastElementChild, rahmen = document.createElement('iframe'), b = t.breite || 1280, h = t.hoehe || 800, m = Math.min(520 / b, 340 / h);
+        rahmen.width = b; rahmen.height = h; rahmen.style.transform = `scale(${m})`;
+        rahmen.src = `../Geoatlas.html?ablauftest=${t.id}${t.von != null ? '&von=' + t.von : ''}${t.hash || ''}`;
+        const ende = () => { clearTimeout(zeit); removeEventListener('message', hoere); rahmen.remove(); fertig(); };
+        const zeit = setTimeout(() => { zeige(box, { name: 'Teil wird fertig', fehler: 'keine Rückmeldung nach 150 Sekunden (Internet für die Globus-Bibliothek vorhanden?)' }); ende(); }, 150000);
+        const hoere = (ev) => { if (ev.source !== rahmen.contentWindow || !ev.data || !ev.data.ablauf) return; ev.data.ergebnisse.forEach((e) => zeige(box, e)); if (ev.data.fertig) ende(); };
+        addEventListener('message', hoere);
+        $('#buehne').replaceChildren(rahmen);
+      });
+    }
+    (async () => {
+      for (const [i, t] of teile.entries()) { $('#summe').textContent = `läuft … Teil ${i + 1} von ${teile.length}`; await spiele(t); }
+      $('#summe').innerHTML = fehler ? `<span class="fehler">${fehler} von ${anzahl} Prüfungen fehlgeschlagen</span>` : `<span class="ok">Alle Abläufe bestanden</span> (${anzahl} Prüfungen)`;
+      document.title = (fehler ? 'FEHLER ' : 'OK ') + document.title;
+    })();
+  </script>
+</body>
+</html>

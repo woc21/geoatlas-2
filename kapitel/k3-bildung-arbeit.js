@@ -45,10 +45,9 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Bildung, Arbeit und Einkommen',
-    merktext: 'Nach der 8. Schulstufe kann man eine **AHS-Oberstufe**, eine **berufsbildende Schule** oder die **Polytechnische Schule** mit anschließender **Lehre** besuchen.\n\nDas **Einkommen** hängt von Ausbildung, Branche, Erfahrung und Arbeitszeit ab. Vom **Bruttoeinkommen** werden Steuern und Sozialversicherung abgezogen, es bleibt das **Nettoeinkommen**.\n\n**Arbeitslos** ist, wer Arbeit sucht und keine findet.',
+    merktext: 'Nach der 8. Schulstufe kann man eine **AHS-Oberstufe**, eine **berufsbildende** Schule oder die **Polytechnische** Schule mit anschließender **Lehre** besuchen.\n\nDas **Einkommen** hängt von Ausbildung, Branche, Erfahrung und Arbeitszeit ab. Vom **Bruttoeinkommen** werden Steuern und Sozialversicherung abgezogen, es bleibt das **Nettoeinkommen**.\n\n**Arbeitslos** ist, wer Arbeit sucht und keine findet.',
     begriffe: [
       ['Lehre', 'Ausbildung im Betrieb und in der Berufsschule'],
-      ['brutto / netto', 'Einkommen vor / nach den Abzügen'],
       ['Arbeitslosenquote', 'Anteil der Arbeitslosen an allen Erwerbspersonen'],
     ],
     aufgabe: 'Welcher Bildungsweg interessiert dich? Schreibe zwei Gründe dazu.',

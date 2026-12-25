@@ -38,10 +38,10 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Werte und Grundfreiheiten der EU',
-    merktext: 'Die EU beruht auf gemeinsamen **Werten**: Menschenwürde, Freiheit, Demokratie, Gleichheit, Rechtsstaatlichkeit und Menschenrechte.\n\nIm **Binnenmarkt** gelten **vier Grundfreiheiten**: freier Verkehr von **Waren**, **Personen**, **Dienstleistungen** und **Kapital**.\n\n**EU**, **Schengen-Raum** und **Euro-Raum** sind nicht dasselbe: Nicht jedes EU-Land hat den Euro, und auch Nicht-EU-Länder gehören zu Schengen.',
+    merktext: 'Die EU beruht auf gemeinsamen Werten: Menschenwürde, Freiheit, Demokratie, Gleichheit, Rechtsstaatlichkeit und Menschenrechte.\n\nIm **Binnenmarkt** gelten **vier** Grundfreiheiten: freier Verkehr von **Waren**, **Personen**, **Dienstleistungen** und **Kapital**.\n\n**EU**, **Schengen-Raum** und **Euro-Raum** sind nicht dasselbe: Nicht jedes EU-Land hat den Euro, und auch Nicht-EU-Länder gehören zu Schengen.',
     begriffe: [
-      ['Binnenmarkt', 'gemeinsamer Markt ohne Zölle und Grenzkontrollen für Waren'],
-      ['Schengen-Raum', 'Staaten ohne Personenkontrollen an den gemeinsamen Grenzen'],
+      ['Binnenmarkt', 'gemeinsamer Markt ohne Zölle zwischen den Ländern'],
+      ['Schengen-Raum', 'Staaten ohne Passkontrollen an den gemeinsamen Grenzen'],
     ],
     skizze: 'Zeichne drei Kreise, die sich überschneiden: EU, Schengen, Euro. Schreibe Österreich, die Schweiz und Dänemark an die richtige Stelle.',
   },

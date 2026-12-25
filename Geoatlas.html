@@ -67,6 +67,8 @@
   <noscript><div class="fehlerseite">Bitte JavaScript erlauben.</div></noscript>
 
   <!-- Reihenfolge: Kernlogik, Daten, Themenliste, dann der Atlas (lädt die Themendateien). -->
+  <!-- Nur für test/ablauf.html (Adresse mit ?ablauftest=…): spielt Abläufe mit festen Testdaten durch. Sonst passiert hier nichts. -->
+  <script>if (/[?&]ablauftest=/.test(location.search)) document.write('<script src="test/ablauf.js"><\/script>');</script>
   <script src="atlas/kern.js"></script>
   <script src="daten/laender.js"></script>
   <script src="daten/orte.js"></script>

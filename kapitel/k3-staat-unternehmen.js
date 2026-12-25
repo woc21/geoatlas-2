@@ -38,10 +38,10 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Steuern und Unternehmen',
-    merktext: 'Mit **Steuern und Abgaben** bezahlt der Staat Schulen, Krankenhäuser, Straßen, Sicherheit und Pensionen. Beispiele: **Umsatzsteuer** (steckt im Preis), **Lohnsteuer** (vom Einkommen).\n\n**Unternehmen** bieten Waren oder Dienstleistungen an und schaffen Arbeitsplätze. Durch **Innovationen** entstehen neue Produkte und Arbeitsweisen.',
+    merktext: 'Mit Steuern und Abgaben bezahlt der Staat Schulen, Krankenhäuser, Straßen, Sicherheit und **Pensionen**. Beispiele: **Umsatzsteuer** (steckt im Preis), **Lohnsteuer** (vom Einkommen).\n\n**Unternehmen** bieten Waren oder Dienstleistungen an und schaffen **Arbeitsplätze**. Durch **Innovationen** entstehen neue Produkte und Arbeitsweisen.',
     begriffe: [
       ['Umsatzsteuer', 'Steuer, die beim Einkaufen im Preis enthalten ist'],
-      ['Innovation', 'eine neue Idee, die in die Tat umgesetzt wird'],
+      ['Innovationen', 'neue Ideen, die in die Tat umgesetzt werden'],
     ],
     aufgabe: 'Nenne drei Dinge in deinem Alltag, die mit Steuergeld bezahlt werden.',
   },

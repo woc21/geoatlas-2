@@ -40,16 +40,16 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Wirtschaftsregionen Österreichs',
-    merktext: 'In Österreich gibt es Regionen mit unterschiedlichen Schwerpunkten:',
+    merktext: 'Österreichs Regionen haben unterschiedliche Schwerpunkte. Manche leben vor allem von Feldern und Tieren, andere von Gästen oder von Fabriken.\n\nViele Industriebetriebe liegen an **Flüssen**, Bahnlinien und **Autobahnen**. Dort kann man Rohstoffe und Waren gut transportieren.',
     tabelle: {
       kopf: ['Region', 'Beispiel', 'Warum dort?'],
       zeilen: [
-        ['Agrarregion', 'Marchfeld, Weinviertel', 'flach, fruchtbar, warm'],
-        ['Tourismusregion', 'Tirol, Salzburger Land', 'Berge, Schnee, Seen, Landschaft'],
-        ['Industrieregion', 'Linz–Wels–Steyr, Graz, Wiener Becken', 'Verkehrswege, Arbeitskräfte'],
+        ['**Agrarregion**', 'Marchfeld, Weinviertel', 'flach, **fruchtbar**, warm'],
+        ['**Tourismusregion**', 'Tirol, Salzburger Land', 'Berge, **Schnee**, Seen, Landschaft'],
+        ['**Industrieregion**', 'Linz–Wels–Steyr, Graz, Wiener Becken', '**Verkehrswege**, Arbeitskräfte'],
       ],
     },
     begriffe: [['Zentralraum', 'dicht besiedeltes Gebiet um eine große Stadt mit vielen Betrieben']],
-    skizze: 'Zeichne einen Umriss von Österreich und markiere je ein Beispiel für eine Agrar-, Tourismus- und Industrieregion in drei Farben.',
+    skizze: 'Zeichne einen Umriss von Österreich. Markiere aus jeder Zeile der Tabelle ein Beispiel. Nimm drei Farben.',
   },
 });

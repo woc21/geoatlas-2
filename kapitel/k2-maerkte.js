@@ -35,11 +35,12 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Der Markt',
-    merktext: 'Auf einem **Markt** treffen Angebot und Nachfrage aufeinander.\n\n- **Angebot** = was verkauft werden soll\n- **Nachfrage** = was gekauft werden soll\n\nIst das Angebot groß und die Nachfrage klein, **sinkt** meist der Preis. Ist die Nachfrage groß und das Angebot klein, **steigt** meist der Preis.',
+    merktext: 'Auf einem **Markt** treffen Angebot und Nachfrage aufeinander: am Bauernmarkt, im **Supermarkt** oder im **Internet**.\n- Angebot: was **verkauft** werden soll\n- Nachfrage: was Menschen **kaufen** möchten\n\nIm Juni gibt es viele Erdbeeren aus Österreich. Dann sind sie **billiger** als im **Dezember**.',
     tabelle: {
       kopf: ['Angebot', 'Nachfrage', 'Preis'],
-      zeilen: [['groß', 'klein', 'sinkt ↓'], ['klein', 'groß', 'steigt ↑']],
+      zeilen: [['groß', 'klein', '**sinkt** meist ↓'], ['klein', 'groß', '**steigt** meist ↑']],
     },
     begriffe: [['Preis', 'wie viel Geld man für eine Ware bezahlen muss']],
+    aufgabe: 'Beobachte den Preis einer Obstsorte im Geschäft. Schreibe auf, wann er sich ändert.',
   },
 });

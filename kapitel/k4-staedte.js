@@ -39,7 +39,7 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Städte und Ballungsräume',
-    merktext: 'Mehr als die Hälfte der Menschen lebt in **Städten**. Gründe für den Zuzug: Arbeit, Bildung, Gesundheitsversorgung.\n\n**Megastädte** haben über 10 Millionen Einwohnerinnen und Einwohner, die meisten liegen in Asien.\n\nProbleme schnell wachsender Städte: Wohnungsmangel, Verkehr, Luftverschmutzung, informelle Siedlungen.',
+    merktext: 'Mehr als die **Hälfte** der Menschen lebt in Städten. Viele ziehen dorthin wegen **Arbeit**, Bildung und Gesundheitsversorgung.\n\n**Megastädte** haben über 10 Millionen Einwohnerinnen und Einwohner. Die meisten liegen in **Asien**.\n\nProbleme schnell wachsender Städte sind **Wohnungsmangel**, Verkehr und **Luftverschmutzung**.',
     begriffe: [
       ['Verstädterung', 'immer mehr Menschen leben in Städten'],
       ['Ballungsraum', 'großes, dicht besiedeltes Gebiet um eine Stadt'],

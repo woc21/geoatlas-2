@@ -28,7 +28,7 @@ Geoatlas.kapitel({
       loesung: 'Vor allem in vielen Ländern Afrikas und in Teilen Westasiens.',
       ebenen: ['wachstum'], ansicht: 'welt' },
     { titel: 'Wie viele Kinder?',
-      text: 'Die **Geburtenrate** gibt an, wie viele Kinder eine Frau durchschnittlich bekommt. Sie ist z. B. hoch, wo Kinder bei der Arbeit helfen und im Alter versorgen, und niedriger, wo Frauen lange Ausbildung haben und es Pensionen gibt.',
+      text: 'Die **Kinderzahl je Frau** gibt an, wie viele Kinder eine Frau durchschnittlich bekommt. Sie ist z. B. hoch, wo Kinder bei der Arbeit helfen und im Alter versorgen, und niedriger, wo Frauen lange Ausbildung haben und es Pensionen gibt.',
       frage: 'Vergleicht Europa mit Afrika. Was fällt auf?',
       ebenen: ['geburten'], ansicht: 'welt' },
     { titel: 'Junge und alte Länder',
@@ -40,10 +40,11 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Die Weltbevölkerung',
-    merktext: 'Auf der Erde leben über **8 Milliarden Menschen**. Sie sind **ungleich verteilt**.\n\nDie Bevölkerung verändert sich durch **Geburten, Sterbefälle und Wanderung**. In vielen Ländern Afrikas wächst sie stark, in manchen Ländern Europas schrumpft sie.\n\nEs gibt **junge** Länder (viele Kinder) und **alte** Länder (viele ältere Menschen).',
+    merktext: 'Auf der Erde leben über **8 Milliarden** Menschen. Sie sind **ungleich** verteilt.\n\nDie Bevölkerung verändert sich durch **Geburten**, **Sterbefälle** und Wanderung. In vielen Ländern **Afrikas** wächst sie stark, in manchen Ländern Europas schrumpft sie.\n\nEs gibt **junge** Länder mit vielen Kindern und alte Länder mit vielen älteren Menschen.',
     begriffe: [
-      ['Geburtenrate', 'durchschnittliche Zahl der Kinder pro Frau'],
+      ['Kinderzahl je Frau', 'wie viele Kinder eine Frau im Durchschnitt bekommt'],
       ['Migration', 'Wanderung von Menschen, z. B. in ein anderes Land'],
     ],
+    aufgabe: 'Was braucht ein Land mit sehr vielen Kindern? Schreibe zwei Dinge auf.',
   },
 });

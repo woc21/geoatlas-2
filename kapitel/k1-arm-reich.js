@@ -17,6 +17,20 @@ Geoatlas.kapitel({
 
   ausThemen: { 'arm-reich': ['einkommen', 'lebenserwartung', 'wasser', 'strom'] },
 
+  // Qualitätsraster (docs/ERWEITERN.md): 1 Rätsel/Bezug ✓ · 2 alle tun etwas ✓ · 3 Globus nötig ✓ · 4 führt zu Station 1 ✓ · 5 Sprache ✓
+  // 6 höchstens 4 Schritte ✓, Dauer nur geschätzt – mit Stoppuhr noch nicht erprobt · 7 Belege ✓ · 8 Technik ✓ · 9 Lehrerhinweis ✓ · 10 ohne Tastatur ✓
+  einstieg: {
+    art: 'Schätzfrage', dauer: 'ca. 5 Minuten',
+    lehrer: '**Ablauf:** Die Klasse stellt sich zu einer der drei Zahlen oder zeigt auf. Tippt die Zahl der Mehrheit an, dann „Auflösen“. In Schritt 2 sucht jede Gruppe ein Land mit einer ganz anderen Farbe und tippt es an.\n\n**Mögliche Antworten:** „In Afrika ist die Farbe anders“, „Dort gibt es weniger Ärzte“, „Dort gibt es zu wenig Essen“. Gründe nur sammeln, noch nicht bewerten.\n\n**Bitte beachten:** Der Wert ist ein Durchschnitt. Manche Kinder haben Angehörige verloren, also behutsam fragen.\n\n**Ohne Internet:** Alle Zahlen sind im Atlas gespeichert, der Einstieg geht trotzdem.\n\n**Danach:** Station 3 zeigt dieselbe Karte. Dort genügt der Vergleich mit einem Land.',
+    schritte: [
+      { titel: 'Wie alt wird ein Baby von heute?', text: 'Stellt euch ein Baby vor, das heute in Österreich geboren wird.',
+        frage: 'Wie viele Jahre wird es durchschnittlich leben: eher 40, eher 60 oder eher 80?',
+        schaetzen: { ausEbene: 'lebenserwartung', land: 'AUT', auswahl: [40, 60, 80], text: 'beträgt die Lebenserwartung in Österreich ({jahr}).' }, ansicht: 'oesterreich', markiere: ['AUT'] },
+      { titel: 'Und anderswo?', text: 'Jede Farbe zeigt, wie alt Menschen in einem Land durchschnittlich werden. Tippt auf Länder mit anderen Farben.', ebenen: ['lebenserwartung'], ansicht: 'welt', markiere: ['AUT'],
+        frage: 'Wo ist es ganz anders als bei uns? Was brauchen Menschen, damit es ihnen lange gut geht?' },
+    ],
+  },
+
   stationen: [
     { titel: 'Was ist ein gutes Leben?',
       text: 'Zu einem guten Leben gehört mehr als Geld: **Gesundheit**, sauberes **Wasser**, genug **Essen**, eine **Schule**, **Sicherheit**, Freundinnen und Freunde. Das nennt man **Lebensqualität**.',
@@ -44,7 +58,7 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Arm und reich',
-    merktext: '**Lebensqualität** bedeutet mehr als Geld: Gesundheit, Wasser, Essen, Bildung, Sicherheit und Gemeinschaft.\n\nMerkmale von Armut sind zum Beispiel: wenig Einkommen, kein sauberes Wasser, kein Strom, schlechte Gesundheitsversorgung, kurze Lebenserwartung.\n\nKarten zeigen oft **Durchschnittswerte**. Auch in reichen Ländern wie Österreich gibt es Armut.',
+    merktext: '**Lebensqualität** bedeutet mehr als Geld: Gesundheit, Essen, Bildung, Sicherheit und Gemeinschaft.\n\nMerkmale von Armut sind zum Beispiel: wenig **Einkommen**, kein sauberes **Wasser**, kein **Strom** und eine kurze **Lebenserwartung**.\n\nKarten zeigen oft Durchschnittswerte. Auch in reichen Ländern wie Österreich gibt es Armut.',
     begriffe: [
       ['Lebensqualität', 'wie gut Menschen leben können'],
       ['Lebenserwartung', 'wie viele Jahre Menschen im Durchschnitt leben'],

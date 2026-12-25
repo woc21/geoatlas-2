@@ -191,12 +191,75 @@
       for (const t of alleThemen) test(`Thema „${t.titel}“: Heftseite als letzte Station, Tabelle gleichmäßig`, () => { const m = K.themaMitHeft(t, Geoatlas.themenHefte[t.id]), tab = m.heft.tabelle; return gleich([m.stationen.length - t.stationen.length, m.stationen[m.stationen.length - 1].heft, !tab || tab.zeilen.every((z) => z.length === tab.kopf.length), t.heft === undefined], [1, true, true, true]); });
       test('Lückentext: Lösungswörter fehlen im Text, stehen aber im Wortkasten', () => { const h = K.heftHtml(kap({ heft: { merktext: 'Die **Erde** ist rund.', begriffe: [['Ozean', 'großes Meer']] } }), 'luecken'); return gleich([/<strong>/.test(h), (h.match(/class="luecke"/g) || []).length, /Erde · Ozean/.test(h)], [false, 2, true]); });
       test('Lösungsblatt: Wörter sind eingesetzt', () => (K.heftHtml(kap({ heft: { merktext: 'Die **Erde**.' } }), 'loesung').match(/luecke voll">Erde</) ? true : 'fehlt'));
-      for (const k of kapitel) test(`Kapitel „${k.titel}“: Lückentext hat mindestens eine Lücke`, () => k.id === 'k1-beispiel' || K.lueckenWoerter(k.heft).length > 0 || 'keine');
-      test('Einstieg: Zahl ohne Quelle ist ein Fehler', () => gleich(K.pruefeEinstieg({ art: 'Schätzfrage', schritte: [{ titel: 'S', schaetzen: { wert: 5 } }] }).fehler.length, 1));
-      test('Einstieg: Foto ohne Urheber und Lizenz ist ein Fehler', () => gleich(K.pruefeEinstieg({ art: 'Rätselbild', schritte: [{ titel: 'S', bild: { datei: 'x.jpg', alt: 'x' } }] }).fehler.length, 1));
+      // Version 3.0: Lückentext nach dem Qualitätsraster (AGENTS.md)
+      const blaetter = kapitel.filter((k) => k.id !== 'k1-beispiel').concat(alleThemen.map((t) => K.themaMitHeft(t, Geoatlas.themenHefte[t.id])));
+      test(`Heftseiten insgesamt: 48 (${blaetter.length})`, () => gleich(blaetter.length, 48));
+      const ohneWortkasten = (h) => { const d = document.createElement('div'); d.innerHTML = h; d.querySelectorAll('.heft-woerter, .heft-kopf').forEach((x) => x.remove()); return d; };
+      for (const k of blaetter) {
+        const h = k.heft, plan = K.lueckenPlan(h, k.titel), kasten = K.wortKasten(plan), name = `Heftseite „${k.titel}“`;
+        test(`${name}: kein Lückenwort steht sonst auf dem Blatt`, () => { const text = ohneWortkasten(K.heftHtml(k, 'luecken')).textContent; return gleich(kasten.filter((w) => K.verraet(text, w.wort)).map((w) => w.wort), []); });
+        test(`${name}: Wortkasten passt zu den Lücken, keine Fast-Dubletten`, () => {
+          const html = K.heftHtml(k, 'luecken'), luecken = (html.match(/class="luecke"/g) || []).length, st = kasten.map((w) => K.wortStamm(w.wort));
+          return gleich([kasten.reduce((a, w) => a + w.anzahl, 0), new Set(st).size, kasten.every((w) => html.includes(K.esc(w.wort) + (w.anzahl > 1 ? ` (${w.anzahl}×)` : '')))], [luecken, kasten.length, true]);
+        });
+        test(`${name}: 5 bis 12 Lücken`, () => (plan.length >= 5 && plan.length <= 12) || plan.length + ' Lücken');
+        test(`${name}: keine Lücke über 2 Wörter oder 20 Zeichen`, () => gleich(kasten.filter((w) => w.wort.length > 20 || w.wort.split(/\s+/).length > 2).map((w) => w.wort), []));
+        test(`${name}: übrige Regeln (heft.luecken, Skizze oder Aufgabe, Merktext 30 bis 70 Wörter, höchstens 3 Absätze)`, () => {
+          const woerter = h.merktext.replace(/[_*]+/g, ' ').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length, absaetze = h.merktext.split(/\n\s*\n/).length;
+          return gleich([K.pruefeLuecken(h, k.titel), !!(h.skizze || h.aufgabe), woerter >= 30 && woerter <= 70 ? 'passt' : woerter + ' Wörter', absaetze <= 3], [[], true, 'passt', true]);
+        });
+        test(`${name}: Lösungsblatt vollständig, keine leere Linie`, () => { const d = ohneWortkasten(K.heftHtml(k, 'loesung')); return gleich([[...d.querySelectorAll('.luecke.voll')].map((x) => x.textContent), /___/.test(d.textContent)], [[...plan].sort((a, b) => 'mtb'.indexOf(a.ort) - 'mtb'.indexOf(b.ort)).map((l) => l.wort), false]); });
+      }
+      test('Lücken: Wort in der Überschrift, Tabelle, Aufgabe oder Erklärung wird nicht zur Lücke', () => gleich(K.lueckenWoerter({ ueberschrift: 'Der Markt', merktext: 'Ein **Markt**, ein **Preis**, die **Nachfrage**, das **Klima** und der **Wald**.', tabelle: { kopf: ['Preis'], zeilen: [['x']] }, begriffe: [['Ware', 'hängt von der Nachfrage ab']], aufgabe: 'Beschreibe das Klima.' }), ['Wald', 'Ware']));
+      test('Lücken: was sichtbar bleibt, verrät auch andere Formen („Städte“ – „Stadt“, „Platten“ – „Platte“)', () => gleich([K.verraet('Leben in der Stadt', 'Städte'), K.verraet('zwei Platten', 'Platte'), K.verraet('im Jahr 2016', '16')], [false, true, false]));
+      test('Lücken: heft.luecken legt die Wörter fest; unbekannte werden gemeldet', () => { const h = { merktext: '**Eins** und **Zwei**', luecken: ['Zwei', 'Drei'] }; return gleich([K.lueckenWoerter(h), K.pruefeLuecken(h, 'T').some((m) => /Drei/.test(m))], [['Zwei'], true]); });
+      test('Lücken: Wortgruppen und lange Wörter werden nie von selbst zur Lücke', () => gleich(K.lueckenWoerter({ merktext: '**Lkw, Zug, Schiff** und **Donaudampfschifffahrtsweg** und **Hafen**' }), ['Hafen']));
+      test('Lücken: Fettes in der Tabelle wird zur Lücke, gleiche Wörter werden gezählt', () => { const h = { merktext: 'Der **Boden**.', tabelle: { kopf: ['A'], zeilen: [['**Boden**'], ['**Luft**']] } }; return gleich([K.wortKasten(K.lueckenPlan(h)), /Boden \(2×\) · Luft/.test(K.heftHtml(kap({ heft: h }), 'luecken'))], [[{ wort: 'Boden', anzahl: 2 }, { wort: 'Luft', anzahl: 1 }], true]); });
+      test('Lücken: höchstens drei feste Breiten; Klammerzusatz bleibt stehen', () => { const h = { merktext: '**Ei**, **Erdäpfel**, **Bevölkerungsdichte** und **Union (EU)**' }, t = K.heftHtml(kap({ heft: h }), 'luecken'); return gleich([[...t.matchAll(/data-lang="(\d)"/g)].map((m) => m[1]), /<\/span> \(EU\)/.test(t), /style=/.test(t)], [['1', '2', '3', '1'], true, false]); });
+      test('Schreiblinien: Stern und Hinweis im Lückentext, „eigene Antwort“ auf der Lösung, im Text unverändert', () => { const k = kap({ heft: { merktext: 'Ort: ______ in der **Stadt**' } }); return gleich([/\*______/.test(K.heftHtml(k, 'luecken')), /Linien mit \*/.test(K.heftHtml(k, 'luecken')), /eigene Antwort/.test(K.heftHtml(k, 'loesung')), /\*_/.test(K.heftHtml(k))], [true, true, true, false]); });
+      const ein = (schritte, x) => Object.assign({ art: 'Schätzfrage', dauer: 'ca. 3 Minuten', lehrer: 'Ablauf und erwartbare Antworten. '.repeat(4), schritte }, x);
+      const eFehler = (schritte, x, ids, arten) => K.pruefeEinstieg(ein(schritte, x), ids || ['w', 'l'], arten || { w: 'werte', l: 'live' }).fehler;
+      const S = { titel: 'S' }, A = { text: 'T', stimmt: true, erklaerung: 'E' };
+      test('Einstieg: gültiger Einstieg ohne Fehler', () => gleich(eFehler([S, { titel: 'S', ebenen: ['w'], markiere: ['AUT', 'AT21'], uhr: 60, aussagen: [A, A, A], quelle: [{ name: 'Q', url: 'https://x.at' }, { name: 'R', url: 'https://y.at' }] }, { titel: 'S', schaetzen: { live: 'l', auswahl: [5, 50] } }, { titel: 'S', ebenen: ['l'], nurMit: 'l' }]), []));
+      test('Einstieg: Beispiel aus dem Prüfbericht (B19) liefert mindestens 3 Fehler', () => { const n = K.pruefeEinstieg({ art: 'Schätzfrage', dauer: 'x', lehrer: 'x', schritte: [{ titel: 'x', ebenen: ['gibtsnicht'], markiere: ['XXX'], schaetzen: { live: 'gibtsnicht' }, aussagen: [] }] }).fehler.length; return n >= 3 || n; });
+      for (const [name, f, muster] of [
+        ['unbekannte Ebene', () => eFehler([{ titel: 'S', ebenen: ['x'] }]), /gibt es nicht als Ebene/],
+        ['schaetzen.live muss eine Live-Ebene sein', () => eFehler([{ titel: 'S', schaetzen: { live: 'w' } }]), /keine Live-Ebene/],
+        ['schaetzen.ausEbene muss eine Werte-Ebene sein', () => eFehler([{ titel: 'S', schaetzen: { ausEbene: 'l', land: 'AUT' } }]), /keine Werte-Ebene/],
+        ['schaetzen.ausEbene braucht ein Land', () => eFehler([{ titel: 'S', schaetzen: { ausEbene: 'w' } }]), /braucht land/],
+        ['auswahl braucht 2 bis 4 Zahlen', () => eFehler([{ titel: 'S', schaetzen: { live: 'l', auswahl: [5] } }]), /auswahl/],
+        ['Live-Ebene in einem Schritt braucht nurMit', () => eFehler([{ titel: 'S', ebenen: ['l'] }]), /nurMit/],
+        ['2 Aussagen sind zu wenig', () => eFehler([{ titel: 'S', aussagen: [A, A] }]), /3 bis 5/],
+        ['6 Aussagen sind zu viel', () => eFehler([{ titel: 'S', aussagen: [A, A, A, A, A, A] }]), /3 bis 5/],
+        ['Uhr nur 10 bis 180 Sekunden', () => eFehler([{ titel: 'S', uhr: 300 }]), /uhr/],
+        ['Quelle nur mit https', () => eFehler([{ titel: 'S', quelle: { name: 'Q', url: 'http://x.at' } }]), /quelle/],
+        ['Bildquelle nur mit https', () => eFehler([{ titel: 'S', bild: { datei: 'x', alt: 'x', urheber: 'x', lizenz: 'x', quelle: 'x' } }]), /bild/],
+        ['Dauer ist Pflicht', () => eFehler([S], { dauer: '' }), /dauer/],
+        ['Lehrerhinweis mit mindestens 80 Zeichen', () => eFehler([S], { lehrer: 'kurz' }), /lehrer/],
+        ['höchstens 4 Schritte', () => eFehler([S, S, S, S, S]), /höchstens 4/],
+        ['unbekanntes Gebiet bei markiere', () => eFehler([{ titel: 'S', markiere: ['XXX'] }]), /markiere/],
+        ['unbekannte Art eines Schritts', () => eFehler([{ titel: 'S', art: 'Quatsch' }]), /art/],
+      ]) test(`Einstieg-Regel: ${name}`, () => { const e = f(); return gleich([e.length, muster.test(e[0])], [1, true]); });
+      test('Einstieg: Prüfung läuft auch bei Themen, geliehene Ebenen zählen im Kapitel', () => gleich([K.pruefeThema({ id: 'x', titel: 'x', ebenen: [], einstieg: ein([{ titel: 'S', ebenen: ['x'] }]) }).fehler.length, K.pruefeKapitel(kap({ einstieg: ein([{ titel: 'S', ebenen: ['kontinente'] }]) }), themen).fehler, K.pruefeKapitel(kap({ einstieg: ein([{ titel: 'S', schaetzen: { live: 'kontinente' } }]) }), themen).fehler.length], [1, [], 1]));
+      const mitEinstieg = kapitel.filter((k) => k.einstieg && k.id !== 'k1-beispiel');
+      test('Jedes Kapitel der 1. Klasse hat einen Einstieg', () => gleich(kapitel.filter((k) => k.klasse === 1 && !k.einstieg).map((k) => k.id), []));
+      test('Einstiege: Sätze für die Klasse haben höchstens 15 Wörter', () => gleich(mitEinstieg.flatMap((k) => k.einstieg.schritte.flatMap((s) => [s.text, s.frage, ...(s.aussagen || []).map((a) => a.text)]).filter(Boolean).flatMap((t) => t.split(/[.!?](?:\s|$)|: /)).filter((x) => x.trim().split(/\s+/).length > 15)), []));
+      test('Einstieg Gradnetz: Die Notruf-Stelle (30° N, 30° W) liegt im Meer', () => gleich(K.landAn(-30, 30, L), null));
+      test('einstiegVon in Themen verweist auf ein Kapitel mit Einstieg, dessen Ebenen es im Thema gibt', () => gleich(alleThemen.filter((t) => t.einstiegVon).filter((t) => { const k = mitEinstieg.find((x) => x.id === t.einstiegVon); return !k || K.pruefeEinstieg(k.einstieg, t.ebenen.map((e) => e.id), K.ebenenArten(t.ebenen)).fehler.length; }).map((t) => t.id), []));
+      for (const k of mitEinstieg) k.einstieg.schritte.forEach((s, i) => {
+        if (s.schaetzen && s.schaetzen.ausEbene) test(`Einstieg „${k.titel}“, Schritt ${i + 1}: Zahl kommt aus der Ebene, mit Jahr und Quelle`, () => { const e = K.kapitelAlsThema(k, themen).ebenen.find((x) => x.id === s.schaetzen.ausEbene), w = K.schaetzWert(s.schaetzen, [e]); return gleich([[w.wert, w.jahr], /Weltbank|Eurostat/.test(w.quelle) && w.quelle.includes(w.jahr), /\{/.test(w.text), 'wert' in s.schaetzen], [e.werte[s.schaetzen.land], true, false, false]); });
+        if (s.schaetzen && s.schaetzen.ausEbene && s.schaetzen.auswahl) test(`Einstieg „${k.titel}“, Schritt ${i + 1}: genau eine Auswahl liegt am nächsten`, () => gleich(K.besteTipps(s.schaetzen.auswahl.map((zahl) => ({ zahl })), K.schaetzWert(s.schaetzen, K.kapitelAlsThema(k, themen).ebenen).wert).length, 1));
+      });
+      test('Schätzwert: fehlt der Wert in der Ebene, wird nichts erfunden', () => gleich(K.schaetzWert({ ausEbene: 'w', land: 'XXX' }, [{ id: 'w', werte: {}, quelle: { name: 'Q' } }]), null));
+      test('Schätzung lesen: „ca. 500“, „500 Beben“, „1.200“; ohne Zahl → null', () => gleich([K.schaetzZahl('ca. 500'), K.schaetzZahl('500 Beben'), K.schaetzZahl('1.200'), K.schaetzZahl('12,5 %'), K.schaetzZahl('abc'), K.schaetzZahl('')], [500, 500, 1200, 12.5, null, null]));
+      test('Rückblick: Nenner sind nur abgegebene Antworten', () => gleich([K.rueckblickZaehlung([{ stimmt: true }, { stimmt: false }, { stimmt: true }, { stimmt: true }], [true, true, null, undefined]), K.rueckblickZaehlung([{ stimmt: true }], null)], [{ richtig: 1, abgegeben: 2, ohne: 2 }, { richtig: 0, abgegeben: 0, ohne: 1 }]));
+      test('Gemerkte Abstimmungen: nach 14 Tagen weg, Unlesbares auch', () => { const t = Date.parse('2026-12-26T10:00:00Z'); return gleich([Object.keys(K.einstiegAufraeumen({ neu: { datum: '2026-12-13T10:00:00Z' }, alt: { datum: '2026-12-11T10:00:00Z' }, kaputt: {}, leer: null }, t)), K.einstiegAufraeumen(null, t)], [['neu'], {}]); });
+      test('Adresse: einstieg=aus lesen und schreiben', () => gleich([K.leseAdresse('#thema=k4-europa&schueler&einstieg=aus').einstiegAus, K.leseAdresse('#thema=k4-europa').einstiegAus === undefined, K.adressTeil({ thema: 'k4-europa', schueler: true, loesungAus: true, einstiegAus: true })], [true, true, '#thema=k4-europa&schueler&loesung=aus&einstieg=aus']));
+      test('Einstieg: Zahl ohne Quelle ist ein Fehler', () => gleich(K.pruefeEinstieg(ein([{ titel: 'S', schaetzen: { wert: 5 } }])).fehler.length, 1));
+      test('Einstieg: Foto ohne Urheber und Lizenz ist ein Fehler', () => gleich(K.pruefeEinstieg(ein([{ titel: 'S', bild: { datei: 'x.jpg', alt: 'x' } }])).fehler.length, 1));
       test('Schätzen: nächster Tipp, auch bei Gleichstand', () => gleich(K.besteTipps([{ zahl: 30 }, { zahl: 42 }, { zahl: 90 }], 36).map((t) => t.zahl), [30, 42]));
       test('Schätzen: ohne Tipps kein Sieger', () => gleich(K.besteTipps([], 36), []));
-      test('Energie-Einstieg: Zahl stimmt mit den Weltbank-Daten überein', () => { const k = kapitel.find((x) => x.id === 'k2-energie'), w = Geoatlas.daten.weltbank.indikatoren['EG.FEC.RNEW.ZS'].werte.AUT; return gleich([k.einstieg.schritte[2].schaetzen.wert, 2021], w); });
+      test('Energie-Einstieg: Zahl stimmt mit den Weltbank-Daten überein und ist „etwas mehr als ein Drittel“', () => { const k = kapitel.find((x) => x.id === 'k2-energie'), w = Geoatlas.daten.weltbank.indikatoren['EG.FEC.RNEW.ZS'].werte.AUT, z = K.schaetzWert(k.einstieg.schritte[2].schaetzen, K.kapitelAlsThema(k, themen).ebenen); return gleich([[z.wert, z.jahr], z.wert > 100 / 3 && z.wert < 40], [w, true]); });
       test('Erdbeben-Einstieg: Live-Ebene ist im Kapitel vorhanden', () => K.kapitelAlsThema(kapitel.find((x) => x.id === 'k1-erdbeben'), themen).ebenen.some((e) => e.id === 'erdbeben' && e.art === 'live'));
       test('Heftseite: Begriffe und Tabelle erscheinen', () => { const h = K.heftHtml(kap({ heft: { merktext: 'M', begriffe: [['Ozean', 'großes Meer']], tabelle: { kopf: ['A'], zeilen: [['x']] } } })); return gleich([/Ozean<\/b>/.test(h), /<table/.test(h)], [true, true]); });
       test('Buchverweis: Text aus Seitenangaben, leer bleibt leer', () => gleich([K.buchText({ schulbuch: '12–17', arbeitsbuch: '', lehrerband: '3' }), K.buchText({})], ['Schulbuch S. 12–17 · Lehrerband S. 3', '']));

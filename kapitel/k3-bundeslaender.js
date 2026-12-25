@@ -39,13 +39,13 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Österreich und seine Bundesländer',
-    merktext: 'Österreich liegt in **Mitteleuropa**, hat **acht Nachbarländer** und keinen Zugang zum Meer. Es ist ein **Bundesstaat** mit **neun Bundesländern**. **Wien** ist die Bundeshauptstadt.',
+    merktext: 'Österreich liegt in **Mitteleuropa**. Es hat **acht** Nachbarländer und keinen Zugang zum Meer. Es ist ein **Bundesstaat** mit **neun** Bundesländern.\n\nWien ist die Bundeshauptstadt und zugleich ein eigenes Bundesland. Dort leben auch die meisten Menschen.',
     tabelle: {
       kopf: ['Bundesland', 'Landeshauptstadt'],
       zeilen: [
-        ['Wien', 'Wien'], ['Niederösterreich', 'St. Pölten'], ['Burgenland', 'Eisenstadt'],
-        ['Oberösterreich', 'Linz'], ['Salzburg', 'Salzburg'], ['Steiermark', 'Graz'],
-        ['Kärnten', 'Klagenfurt am Wörthersee'], ['Tirol', 'Innsbruck'], ['Vorarlberg', 'Bregenz'],
+        ['Wien', 'Wien'], ['Niederösterreich', 'St. Pölten'], ['Burgenland', '**Eisenstadt**'],
+        ['Oberösterreich', '**Linz**'], ['Salzburg', 'Salzburg'], ['Steiermark', '**Graz**'],
+        ['Kärnten', 'Klagenfurt am Wörthersee'], ['Tirol', 'Innsbruck'], ['Vorarlberg', '**Bregenz**'],
       ],
     },
     begriffe: [

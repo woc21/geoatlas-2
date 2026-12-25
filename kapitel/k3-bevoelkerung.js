@@ -41,10 +41,11 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Bevölkerung Österreichs',
-    merktext: 'Die Menschen in Österreich leben **ungleich verteilt**: viele in Städten, Tälern und im Flachland, wenige im Hochgebirge.\n\nDie Einwohnerzahl ändert sich durch **Geburten, Sterbefälle, Zuzug und Wegzug**. Rund um die großen Städte wächst die Bevölkerung, in manchen abgelegenen Gebieten nimmt sie ab.\n\nÖsterreichs Gesellschaft wird **älter**.',
+    merktext: 'Die Menschen in Österreich leben **ungleich** verteilt: viele in Städten, Tälern und im **Flachland**, wenige im **Hochgebirge**.\n\nDie Einwohnerzahl ändert sich durch **Geburten**, **Sterbefälle**, Zuzug und Wegzug. Rund um die großen Städte wächst die Bevölkerung, in manchen abgelegenen Gebieten nimmt sie ab.\n\nÖsterreichs Gesellschaft wird **älter**.',
     begriffe: [
       ['Bevölkerungsdichte', 'Einwohner pro Quadratkilometer'],
       ['Zuzug / Wegzug', 'Menschen ziehen in einen Ort / aus einem Ort weg'],
     ],
+    aufgabe: 'Wächst oder schrumpft die Bevölkerung in deinem Bezirk? Schau auf der Karte nach und schreibe einen Satz dazu.',
   },
 });

@@ -39,12 +39,12 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Nachhaltigkeit',
-    merktext: '**Nachhaltig** handeln heißt, so zu leben, dass auch künftige Generationen gut leben können. Nachhaltigkeit betrifft **Umwelt, Gesellschaft und Wirtschaft**.\n\nDie Vereinten Nationen haben **17 Ziele für nachhaltige Entwicklung** (Agenda 2030) beschlossen.\n\nMaßnahmen gibt es auf allen Ebenen: weltweit (Klimaabkommen), im Staat (Gesetze, Förderungen), in der Gemeinde (Radwege, Öffis) und bei mir selbst (Konsum, Mobilität). In Österreich darf man ab **16** wählen.',
+    merktext: '**Nachhaltig** handeln heißt, so zu leben, dass auch künftige **Generationen** gut leben können. Dabei geht es um drei Bereiche: **Umwelt**, **Gesellschaft** und **Wirtschaft**.\n\nDie **Vereinten Nationen** haben **17** Ziele für nachhaltige Entwicklung beschlossen.\n\nMaßnahmen gibt es auf allen Ebenen: weltweit, im Staat, in der Gemeinde und bei mir selbst. In Österreich darf man ab **16** wählen.',
     tabelle: {
       kopf: ['Ebene', 'Beispiel für eine Maßnahme'],
       zeilen: [['Welt', 'Pariser Klimaabkommen'], ['Staat', ''], ['Gemeinde', ''], ['ich', '']],
     },
-    begriffe: [['SDGs', '17 Ziele der Vereinten Nationen für nachhaltige Entwicklung']],
+    begriffe: [['SDGs', 'Abkürzung für die weltweiten Ziele für nachhaltige Entwicklung (Agenda 2030)']],
     aufgabe: 'Ergänze die Tabelle mit eigenen Beispielen.',
   },
 });

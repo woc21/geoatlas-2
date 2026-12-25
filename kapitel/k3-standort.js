@@ -40,11 +40,12 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Standortfaktoren',
-    merktext: '**Standortfaktoren** entscheiden, wo sich ein Betrieb ansiedelt.\n\n- **Harte Standortfaktoren:** Verkehr, Grundstückspreise, Arbeitskräfte, Rohstoffe, Kundschaft, Förderungen\n- **Weiche Standortfaktoren:** Lebensqualität, Schulen, Freizeitangebot, Image\n\nEine **Betriebsansiedlung** bringt Arbeitsplätze und Steuereinnahmen, aber oft auch mehr Verkehr und Bodenverbrauch.',
+    merktext: 'Standortfaktoren entscheiden, wo sich ein Betrieb ansiedelt.\n- **Harte** Standortfaktoren: Verkehr, **Grundstückspreise**, **Arbeitskräfte**, Rohstoffe, Kundschaft, Förderungen\n- **Weiche** Standortfaktoren: **Lebensqualität**, Schulen, Freizeitangebot, Image\n\nEin neuer Betrieb bringt Arbeitsplätze und **Steuereinnahmen**, aber oft auch mehr Verkehr und Bodenverbrauch.',
     tabelle: {
       kopf: ['Vorteile einer Betriebsansiedlung', 'Nachteile'],
       zeilen: [['Arbeitsplätze', 'mehr Verkehr und Lärm'], ['Steuern für die Gemeinde', 'verbauter Boden'], ['Zuzug von Familien', 'Belastung der Umwelt']],
     },
     begriffe: [['Standort', 'der Ort, an dem ein Betrieb liegt']],
+    aufgabe: 'Welche zwei Standortfaktoren sind für eine Bäckerei besonders wichtig? Begründe.',
   },
 });

@@ -41,12 +41,13 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Verkehr und Handel',
-    merktext: 'Waren werden mit **Lkw, Zug, Schiff und Flugzeug** transportiert. Die meisten Waren im Welthandel reisen mit dem **Schiff** in Containern.\n\nWichtige Engstellen sind z. B. der **Suezkanal** und der **Panamakanal**.\n\nDurch das **Internet** wird heute viel online eingekauft, bezahlt und gearbeitet.',
+    merktext: 'Waren werden mit Lkw, Zug und anderen Verkehrsmitteln transportiert. Ein **Schiff** ist langsam, kann aber riesige Mengen billig befördern. Ein **Flugzeug** ist schnell, aber teuer und schlecht für das Klima.\n\nWichtige Engstellen sind der **Suezkanal** in **Ägypten** und der Panamakanal.\n\nDurch das **Internet** wird heute viel von zu Hause aus eingekauft, bezahlt und gearbeitet.',
     begriffe: [
-      ['Container', 'genormte Metallkiste für den Warentransport'],
+      ['Container', 'genormte Metallkiste für Waren'],
       ['Kanal', 'künstlich gebaute Wasserstraße'],
-      ['Onlinehandel', 'Einkaufen über das Internet'],
+      ['Onlinehandel', 'Einkaufen am Handy oder Computer'],
     ],
+    luecken: ['Schiff', 'Flugzeug', 'Suezkanal', 'Ägypten', 'Internet', 'Container', 'Onlinehandel'],
     aufgabe: 'Notiere: Welche Dinge hat deine Familie zuletzt online bestellt?',
   },
 });

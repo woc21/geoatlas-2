@@ -43,12 +43,17 @@ Daraus folgt: **kein Build-Schritt, kein Server, kein npm** für die Hauptfassun
 - **Nichts entfernen:** Funktionen, Kapitel, Themen und Ebenen aus 0.5.0 bleiben erhalten oder lassen sich einschalten. Stationsnummern in Links dürfen sich nicht verschieben.
 - **Speichernamen** beginnen mit `atlas2-` (localStorage und Offline-Speicher). Nie `geoatlas-` verwenden, das gehört Version 1 auf derselben Domain.
 - **Einstiege** (`einstieg` im Kapitel, Prüfung `kern.pruefeEinstieg`): Zahlen nur mit Quelle, Fotos nur mit freier Lizenz samt Urheber und Quelle, erfundene Geschichten als Beispiel kennzeichnen, fremde Artikel nur verlinken.
+  Fertig ist ein Einstieg erst, wenn alle zehn Punkte des **Qualitätsrasters** erfüllt sind (`docs/ERWEITERN.md`); im Kapitel als Kommentar abhaken. Ungeprüftes (z. B. Dauer ohne Stoppuhr) dort ehrlich vermerken.
+  Zahlen nicht von Hand tippen, sondern mit `schaetzen: { ausEbene, land }` aus der Ebene lesen. Schritte mit Live-Ebenen brauchen `nurMit`; Schritte, die ein Rätsel verraten, brauchen `aufloesung: true`.
+- **Lückentext:** Fettes in Merktext und Tabelle sowie Begriffe werden zu Lücken (`kern.lueckenPlan`). Kein Lückenwort darf sonst auf dem Blatt stehen, 5 bis 12 Lücken, je höchstens 2 Wörter und 20 Zeichen. `heft.luecken` legt die Wörter bei Bedarf fest. Tests nicht lockern, sondern die Seite anpassen.
+- **Lösungen ausblenden** (`loesung=aus`) gilt überall: Neue Bedienelemente, die etwas auflösen, müssen `modus.loesungAus` beachten.
 - **Heftseite** ist für jedes Kapitel und jedes Thema Pflicht (`heft` bzw. `themen/heftseiten.js`).
 - Punkte oder Abzeichen nur lokal speichern, ohne Namen von Schülerinnen und Schülern.
 
 ## Vor jedem Abschluss
 
-`test/tests.html` öffnen: alle Tests grün. `Geoatlas.html` per Doppelklick öffnen und die geänderte Funktion ausprobieren (Konsole ohne Fehler).
+`test/tests.html` öffnen: alle Tests grün. `test/ablauf.html` öffnen (dauert einige Minuten, Fenster sichtbar lassen): „Alle Abläufe bestanden“. Neue Abläufe in `test/ablauf.js` ergänzen.
+`Geoatlas.html` per Doppelklick öffnen und die geänderte Funktion ausprobieren (Konsole ohne Fehler).
 README-Abschnitte „Daten und Quellen“, „Geprüft und nicht geprüft“ und „Bekannte Grenzen“ aktuell halten.
 
 ## Mögliche nächste Ausbaustufen

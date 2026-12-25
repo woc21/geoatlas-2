@@ -18,17 +18,17 @@ Geoatlas.kapitel({
   ausThemen: { 'klima-energie': ['erneuerbar', 'co2'] },
 
   einstieg: {
-    art: 'Rätselbild', dauer: 'ca. 5 Minuten',
-    lehrer: '**Ablauf:** Schritt 1 ohne Vorwarnung starten, der Globus wird dunkel. 60 Sekunden lang sammeln die Kinder in Partnerarbeit. Danach das Rätselbild zeigen und raten lassen, dann die Schätzfrage.\n\n**Mögliche Antworten:** Handy laden, Licht, Kühlschrank, Heizung (braucht oft Strom für die Pumpe), Ampeln, Kassen im Geschäft.\n\n**Zum Bild:** Die zwei Stauseen gehören zu den Kraftwerken in Kaprun (Salzburg). Station 4 führt noch einmal dorthin.',
+    art: 'Rätselbild', dauer: 'ca. 8 Minuten',
+    lehrer: '**Ablauf:** Schritt 1 ohne Vorwarnung starten, der Globus wird dunkel. 60 Sekunden lang sammeln die Kinder in Partnerarbeit. Danach das Rätselbild zeigen und raten lassen, dann die Schätzfrage.\n\n**Mögliche Antworten:** Handy laden, Licht, Kühlschrank, Heizung (braucht oft Strom für die Pumpe), Ampeln, Kassen im Geschäft.\n\n**Zum Bild:** Die zwei Stauseen gehören zu den Kraftwerken in Kaprun (Salzburg). Station 4 führt noch einmal dorthin.\n\n**Danach:** Station 1 sammelt noch einmal, wofür wir Energie brauchen. Nach diesem Einstieg genügt dort ein kurzer Blick.\n\n**Kürzer:** Schritt 3 mit „Weiter“ übergehen, dann dauert der Einstieg etwa 5 Minuten.\n\n**Ohne Internet:** Schritt 1 und 3 gehen trotzdem. In Schritt 2 fehlt dann das Satellitenbild.',
     schritte: [
-      { titel: 'Stromausfall!', text: 'Stellt euch vor: In ganz Österreich ist gerade der Strom ausgefallen.', dunkel: true, uhr: 60,
+      { titel: 'Stromausfall!', art: 'Geschichte', text: 'Ein Beispiel zum Mitdenken: In ganz Österreich ist gerade der Strom ausgefallen.', dunkel: true, uhr: 60,
         frage: 'Was funktioniert jetzt nicht mehr? Schreibt in einer Minute so viel wie möglich auf.', ansicht: 'oesterreich', grundkarte: 'satellit' },
       { titel: 'Was seht ihr hier?', text: 'Dieser Ort in Österreich hat etwas mit unserem Strom zu tun.', raetsel: true, grundkarte: 'satellit',
         frage: 'Was ist das? Und wie kommt daraus Strom in eure Steckdose?', loesung: 'Zwei **Stauseen** bei Kaprun in Salzburg. Das Wasser fließt durch Rohre ins Tal und treibt dort Turbinen an. So entsteht Strom.',
         ansicht: { lon: 12.72, lat: 47.155, hoehe: 13000 }, flugdauer: 3 },
-      { titel: 'Wie viel ist erneuerbar?', text: 'Wasser, Wind, Sonne und Holz sind erneuerbar. Wir brauchen aber nicht nur Strom, sondern auch Energie für Heizung, Autos und Fabriken.',
-        frage: 'Wie viel Prozent der gesamten Energie, die Österreich verbraucht, kommen aus erneuerbaren Quellen?',
-        schaetzen: { wert: 36, einheit: '%', text: 'des Endenergieverbrauchs in Österreich waren 2021 erneuerbar.', quelle: 'Weltbank, World Development Indicators (EG.FEC.RNEW.ZS), Wert für 2021' }, ansicht: 'oesterreich' },
+      { titel: 'Wie viel ist erneuerbar?', art: 'Schätzfrage', text: 'Wasser, Wind, Sonne und Holz sind erneuerbar. Wir brauchen aber nicht nur Strom, sondern auch Energie für Heizung, Autos und Fabriken.',
+        frage: 'Denkt an die ganze Energie, die Österreich in einem Jahr verbraucht. Teilt sie in Gedanken in 100 gleich große Teile. Wie viele davon kommen aus erneuerbaren Quellen?',
+        schaetzen: { ausEbene: 'erneuerbar', land: 'AUT', einheit: 'von 100 Teilen', text: 'der Energie, die Österreich {jahr} verbraucht hat, waren erneuerbar. Das ist etwas mehr als ein Drittel.' }, ansicht: 'oesterreich' },
     ],
   },
 
@@ -58,10 +58,10 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Energieträger',
-    merktext: 'Wir brauchen Energie für Wärme, Licht, Strom und Verkehr.\n\n**Nicht erneuerbare** Energieträger (Kohle, Erdöl, Erdgas) gehen einmal zu Ende. Beim Verbrennen entsteht CO₂, das den Klimawandel verstärkt.\n\n**Erneuerbare** Energieträger (Wasser, Wind, Sonne, Holz, Erdwärme) wachsen nach oder sind immer vorhanden. In Österreich ist die **Wasserkraft** besonders wichtig.',
+    merktext: 'Wir brauchen Energie für Wärme, Licht, Strom und Verkehr.\n\n**Nicht erneuerbare** Energieträger gehen einmal zu Ende. Beim Verbrennen entsteht **CO₂**, das den **Klimawandel** verstärkt.\n\n**Erneuerbare** Energieträger wachsen nach oder sind immer vorhanden. In Österreich ist die **Wasserkraft** besonders wichtig.',
     tabelle: {
       kopf: ['erneuerbar', 'nicht erneuerbar'],
-      zeilen: [['Wasser', 'Kohle'], ['Wind', 'Erdöl'], ['Sonne', 'Erdgas'], ['Holz, Erdwärme', '']],
+      zeilen: [['Wasser', '**Kohle**'], ['**Wind**', '**Erdöl**'], ['**Sonne**', 'Erdgas'], ['Holz, Erdwärme', '']],
     },
     begriffe: [['Energieträger', 'ein Stoff oder eine Quelle, aus der wir Energie gewinnen']],
     aufgabe: 'Schreibe drei Möglichkeiten auf, wie du zu Hause Energie sparen kannst.',

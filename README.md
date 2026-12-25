@@ -1,7 +1,7 @@
 # Geoatlas 2
 
 Interaktiver 3D-Globus für den Geographie- und Wirtschaftsbildungsunterricht (GW) – zum Zeigen, Erkunden und Besprechen.
-Stand: 25.12.2026 · Version 2.0.0 (Testfassung)
+Stand: 26.12.2026 · Version 3.0
 
 **Verhältnis zu Version 1:** Die Unterrichtsversion [woc21/geoatlas](https://github.com/woc21/geoatlas) (0.5.0) bleibt unverändert bestehen. Dieses Repository ist eine eigene Kopie.
 Beide liegen unter derselben Domain, deshalb hat Version 2 eigene Speichernamen (`atlas2-…`). Marker und Einstellungen aus Version 1 erscheinen hier nicht von selbst; Übernahme: in Version 1 „Sicherung speichern“, hier „Datei öffnen …“.
@@ -10,15 +10,38 @@ Beide liegen unter derselben Domain, deshalb hat Version 2 eigene Speichernamen 
 
 | Version | Datum | Was ist neu |
 |---|---|---|
+| 3.0.0 | 26.12.2026 | Prüfbericht umgesetzt: Erdbeben-Einstieg repariert, Lückentext neu, Heftseiten überarbeitet, Einstiege für die ganze 1. Klasse, Abstimmung bleibt gespeichert, Themen-Karten mit Heftseite, größere Schrift am Beamer, automatische Ablauftests |
 | 2.0.0 | 25.12.2026 | Einstiege vor Station 1 (drei Probekapitel: Erdbeben, Energie, Europa); Heftseite auch für alle 12 Themen; Heftseite als Text, Lückentext und Lösungsblatt, Druck auf A4; Kapitelsuche, „Weiter, wo du warst“, Schriftgröße der Karte, größere Tippflächen |
 | 0.5.0 | 06.12.2026 | Ausgangsstand aus Version 1: Menü „Unterricht“ mit 36 Kapiteln und Heftseiten |
+
+## Neu in 3.0
+
+- **Einstiege für alle 9 Kapitel der 1. Klasse** (dazu weiterhin Energie und Europa). Jeder hat einen Hinweis für die Lehrperson: Ablauf, mögliche Antworten, ohne Internet, was danach kürzer geht.
+- **Schätzen ohne Tastatur:** Bei den Schätzfragen Erdbeben und Lebenserwartung tippt man eine von drei Zahlen an. Eine eigene Zahl geht weiterhin.
+- **Erdbeben:** Die Punkte erscheinen erst beim Auflösen, und bei „Weiter“ geht keiner verloren. Fehlen die Live-Daten, sagt der Atlas das sofort und überspringt den Schritt.
+- **Lückentext:** 5 bis 12 Lücken je Seite. Kein Lösungswort steht mehr anderswo auf dem Blatt. Auch Tabellen haben Lücken. „(2×)“ im Wortkasten heißt: Das Wort kommt zweimal vor. Linien mit * füllen die Kinder selbst aus.
+- **Heftseiten:** Texte fast aller Kapitel und Themen überarbeitet; jede Seite hat jetzt eine Skizze oder eine Aufgabe. Wer ältere Ausdrucke verwendet, sollte sie neu drucken.
+- **Abstimmung und Tipps bleiben 14 Tage** auf dem Gerät, auch nach dem Neuladen. Für die nächste Klasse: „Abstimmung löschen“ in der Einstiegskarte.
+- **Ins Heft:** Der Knopf „Heftseite zeigen“ ist immer sichtbar. Nach dem Auflösen zeigt ein Zeichen, ob die Klasse richtig vermutet hat.
+- **Teilen:** Schüler-Links beginnen bei Station 1; ein Häkchen schaltet den Einstieg dazu. „Lösungen ausblenden“ gilt jetzt auch für Einstieg und Rückblick.
+- **Themen-Karten** haben Knöpfe „Starten“ und „Heftseite“. Alle Karten nennen die Zahl der Stationen.
+- **Beamer:** Im Präsentationsmodus beginnt die Schrift größer, die Einstiegskarte wächst mit. Läuft die Uhr, braucht es zum Weitergehen zwei Tastendrücke.
+
+## Geplant
+
+Nicht in 3.0 enthalten; Beschreibung und Abnahmekriterien stehen im [Prüfbericht](docs/PRUEFBERICHT_v2.0.md) unter „Auftrag für Version 3.0“:
+
+- **S1** Einstiege für die 2. bis 4. Klasse (Ideen je Kapitel im Bericht) und für die Themen
+- **S6** Punkte und Abzeichen, nur auf dem Gerät und ohne Namen · **S7** Lückentext am Gerät lösen
+- **K1** Befehlsfeld · **K2** Klimazonen-Ebene · **K4** Barrierefreiheit · **K5** Fußzeile und zwei Lückentexte je A4-Blatt
 
 ## Neu in 2.0
 
 - **Einstieg:** Kapitel mit Einstieg zeigen auf der Karte Art und Dauer. „Starten“ beginnt mit dem Einstieg, „Ohne Einstieg“ direkt bei Station 1. Ganz abschalten: Werkzeuge → Einstellungen.
   Der Einstieg zählt nicht als Station: Links mit `station=…` führen weiterhin genau dorthin.
-- **Behauptungen:** Die Abstimmung vom Anfang erscheint bei „Ins Heft“ wieder und wird dort aufgelöst. Sie gilt bis zum Neuladen der Seite.
-- **Heftseite:** Oben zwischen **Text**, **Lückentext** und **Lösung** wählen, dann „Drucken“. Lücken entstehen aus dem Fettgedruckten und den Begriffen. In der Schüleransicht gibt es keine Lösung und keinen Druckknopf.
+- **Behauptungen:** Die Abstimmung vom Anfang erscheint bei „Ins Heft“ wieder und wird dort aufgelöst.
+- **Heftseite:** Oben zwischen **Text**, **Lückentext** und **Lösung** wählen, dann „Drucken“. In der Schüleransicht gibt es keine Lösung und keinen Druckknopf.
+- **Eigene Marker aus Version 1** übertragen: in Version 1 „Werkzeuge → Sicherung speichern“, in Version 2 oder 3 „Werkzeuge → Datei öffnen …“ und die Sicherung wählen. Von selbst liest der Atlas den Speicher von Version 1 nicht.
 
 ## Menü „Unterricht“: Klasse → Kapitel → Heftseite
 
@@ -64,7 +87,7 @@ Direkt in ein Thema springen (z. B. als Lesezeichen): `Geoatlas.html#thema=eu&st
 
 Einmal online stellen (kostenlos, z. B. GitHub Pages) – Schritt für Schritt in **`docs/VEROEFFENTLICHEN.md`**.
 Danach im Atlas **„Teilen“**: Link kopieren oder **QR-Code** am Beamer zeigen. Mit „Schüleransicht“ fehlen die Lehrer-Werkzeuge,
-mit „Lösungen ausblenden“ die Lösungen. Am iPad lässt sich der Atlas „Zum Home-Bildschirm“ hinzufügen und startet dann wie eine App.
+mit „Lösungen ausblenden“ die Lösungen. Der Einstieg ist für die gemeinsame Arbeit am Beamer gedacht und in Schüler-Links ausgeschaltet (Häkchen im Dialog). Am iPad lässt sich der Atlas „Zum Home-Bildschirm“ hinzufügen und startet dann wie eine App.
 
 ## Im Unterricht
 
@@ -105,7 +128,7 @@ z. B. Erdbeben + Einkommensgruppen oder Bevölkerungsdichte + Megastädte. So ka
 | 3. | **Zentren und Peripherien in Österreich** | 3.1, 3.5, 3.15–3.17 | 94 politische Bezirke: Dichte, Bevölkerungsveränderung 2017–2024, Statutarstädte, „Speckgürtel“ um Wien, Zentrum–Peripherie im Satellitenbild, Raumnutzung am Stadtrand |
 | 3. | **Leben und Wirtschaften in Österreich** | 3.1, 3.4, 3.5, 3.13–3.16 | 9 Bundesländer + Quiz, Einwohner, Dichte, BIP, Arbeitslosigkeit; Österreich im europäischen Vergleich (Inflation, Export, Alterung) |
 | 4. | **Die Europäische Union** | 4.4–4.6 | Mitglieder, Erweiterung mit Zeitleiste, Brexit, Grundfreiheiten, Schengen, Euro, Institutionen, Kandidaten, Quiz |
-| 1./3./4. | **Bevölkerung und Städte** | 1.6, 3.1, 4.7, 4.8 | Dichte, Wachstum, Geburtenrate, junge/alte Länder, Verstädterung, Megastädte |
+| 1./3./4. | **Bevölkerung und Städte** | 1.6, 3.1, 4.7, 4.8 | Dichte, Wachstum, Kinderzahl je Frau, junge/alte Länder, Verstädterung, Megastädte |
 | – | **Freies Erkunden** | alle | alle Grundlagen, Steckbriefe, Werkzeuge, alle Ebenen kombinierbar |
 
 Quiz „Finde das Land“: Nachbarländer, EU-Staaten, Europa, große Länder der Welt, **Bundesländer Österreichs**, **Bezirke eines Bundeslands** (je Bundesland wählbar).
@@ -141,7 +164,8 @@ Was dauerhaft und für alle Klassen gelten soll, gehört als Themendatei in `the
 | Bundesländer: Einwohner, Fläche, BIP pro Kopf (KKS), Arbeitslosenquote | [Eurostat](https://ec.europa.eu/eurostat) (NUTS 2 = Bundesländer) | Einwohner 1.1.2025, BIP 2024, Arbeitslosigkeit 2025 | Wiederverwendung mit Quellenangabe |
 | Plattengrenzen | [Bird (2003), PB2002](https://github.com/fraxen/tectonicplates), aufbereitet von H. Ahlenius | Modell 2003 | ODC-BY 1.0 |
 | Erdbeben (live) | [USGS Earthquake Hazards Program](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php), Stärke ≥ 4,5, letzte 30 Tage | beim Einschalten abgerufen | gemeinfrei |
-| Kapiteltexte und Heftseiten (`kapitel/`) | eigene Formulierung nach dem Lehrplan GW 2023; Karten aus den Themen (Quellen dort) | 06.12.2026 | Unterrichtsmaterial; keine Schulbuchinhalte |
+| Französisch-Guayana im Europa-Einstieg | Europäische Kommission: [Outermost regions](https://ec.europa.eu/regional_policy/policy/themes/outermost-regions_en), [Factsheet Französisch-Guayana](https://ec.europa.eu/regional_policy/en/information/publications/factsheets/2017/les-regions-ultraperipheriques-terres-europeennes-dans-le-monde-guyane) | Factsheet vom 24.10.2017 | nur verlinkt |
+| Kapiteltexte und Heftseiten (`kapitel/`) | eigene Formulierung nach dem Lehrplan GW 2023; Karten aus den Themen (Quellen dort) | 26.12.2026 | Unterrichtsmaterial; keine Schulbuchinhalte |
 | Lehrplan-Gliederung | [BGBl. II Nr. 1/2023, Lehrplan GW](https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2023_II_1/Anlagen_0005_602132D5_6AB7_4D68_B4E4_6CF508085BA2.pdfsig) | 02.01.2023 | Rechtsvorschrift (frei) |
 | EU-Mitglieder, Euro, Schengen, EWR, Kandidaten, Institutionen | europa.eu, EZB, Rat der EU, EFTA, EU-Kommission; Zypern-Schengen: Cyprus Mail 11.10.2026 – Links in `daten/eu.js` | 28.11.2026 | Fakten; Koordinaten von Hand gesetzt |
 | Engstellen, schematische Seewege | [EIA: World Oil Transit Chokepoints](https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints/wotc.pdf) | Bericht vom 25.06.2024 | Lage von Hand gesetzt; Linien schematisch |
@@ -158,12 +182,32 @@ Daten neu laden: `python3 werkzeuge/daten_aufbereiten.py` (Natural Earth und Wel
 
 ## Geprüft und nicht geprüft
 
-**Version 2.0.0, 25.12.2026** (Chrome, automatisiert): 277 Tests grün; alle 36 Kapitel und 12 Themen durchgeschaltet (275 Stationen, 8 Einstiegsschritte, 48 Heftseiten); Einstiege, Abstimmung mit Auflösung, Lückentext, Lösungsblatt, PDF-Ausgabe, Kapitelsuche.
-Die Erdbeben wurden dabei mit technischen Testdaten geprüft; der echte USGS-Dienst war am selben Tag erreichbar (486 Beben).
-Satellitenausschnitte der Rätselbilder (Kaprun, Kourou) in Version 1 angesehen.
-**Nicht geprüft:** echtes iPad mit Safari, Smartboard, Ausdruck auf Papier.
+### Version 3.0.0 (26.12.2026)
 
-Die folgenden Einträge stammen aus Version 1:
+**Automatisch, jederzeit wiederholbar** (in Chrome per `file://` ausgeführt):
+
+- `test/tests.html`: 567 Tests bestanden. Darin alle 48 Lückentexte (5 bis 12 Lücken, kein Lösungswort sonst auf dem Blatt, Wortkasten passt), Regeln für Einstiege, Zahlen der Schätzfragen gegen die Daten.
+- `test/ablauf.html`: 193 Prüfungen bestanden. Darin alle 36 Kapitel und 12 Themen mit jeder Station, jeder Heftseite in drei Fassungen und jedem Einstiegsschritt; Erdbeben-Einstieg samt Ausfall des Dienstes; Abstimmung, Auflösen, Neuladen und Löschen; Links mit und ohne `station`, `loesung=aus`, `einstieg=aus`; abgeschaltete Einstiege; Tasten bei laufender Uhr und im Quiz; Breite am Handy und iPad (nachgebildet).
+  Die Erdbeben sind dabei technische Testpunkte.
+
+**Einmal von Hand gestartet** (Skripte außerhalb des Repositorys): 144 PDF-Ausgaben (48 Heftseiten × Text, Lückentext, Lösung), jede genau eine A4-Seite. Bildschirmfotos angesehen: Handy 390×800, iPad 1180×820 und 820×1180 (nachgebildet), Beamer 1920×1080 im Präsentationsmodus.
+
+**Nicht geprüft – bitte beim ersten Einsatz ansehen:**
+
+- **Satellitenbilder aller Rätselbilder.** Kartenbilder waren in der Prüfumgebung gesperrt. Neu sind: Pazifik, Atlantik, Österreich, Nauru, Tokio, Marchfeld, Sahara, Antarktis. Am Rand der Antarktis und bei starkem Heranzoomen kann das Bild grob oder leer sein.
+- **Dauer der Einstiege.** Die Minuten sind geschätzt, nicht mit der Stoppuhr erprobt.
+- Echter Erdbebendienst (USGS) mit dieser Fassung; Verhalten im Schulnetz (Filter können cdn.jsdelivr.net, Kartenserver oder USGS sperren).
+- Echtes iPad mit Safari, Smartboard, Ausdruck auf Papier, Firefox und Edge.
+- Online-Fassung von 3.0 auf GitHub Pages samt Offline-Speicher, „Zum Home-Bildschirm“ und Scannen des QR-Codes.
+- 3D-Gelände mit eigenem Cesium-ion-Schlüssel.
+- Ob tile.openstreetmap.org Aufrufe aus einer lokalen Datei dauerhaft annimmt. Bleibt die Landkarte leer: „Relief“ oder „Satellit“ verwenden.
+
+### Version 2.0.0 (25.12.2026)
+
+Unabhängig geprüft; Ergebnis in [docs/PRUEFBERICHT_v2.0.md](docs/PRUEFBERICHT_v2.0.md). Was daraus geworden ist: [docs/UMSETZUNG_v3.0.md](docs/UMSETZUNG_v3.0.md).
+Damals gesehen: Der USGS-Dienst war erreichbar (486 Beben); die Satellitenausschnitte Kaprun und Kourou wurden in Version 1 angesehen.
+
+### Übernommen aus Version 1 (dort geprüft, nicht mit dieser Fassung wiederholt)
 
 Geprüft am 28.11.2026:
 - 83 automatische Tests (`test/tests.html` per Doppelklick öffnen): Klassen, Zeitlogik, EU-Mitgliederzahlen je Jahr (1958: 6, 1995: 15, 2004: 25, 2013: 28, 2020: 27), Euro (21) und Schengen (29), Punkt-in-Land samt Enklaven und Bundesländern, CSV-Import, Textformat, Themenexport, Bausteine, Lehrplan (4 Klassen, 14 Bereiche, 48 Kompetenzen; jede Kompetenz hat Thema, Idee oder Vermerk), Bezirke (94, davon 15 Statutarstädte, Summe ≈ 9,16 Mio., alle mit Werten), Vollständigkeit aller Themendateien.
@@ -189,22 +233,13 @@ Geprüft am 28.11.2026:
   Im Browser über lokalen Testserver: Kapitelmenü, beide Kapitel mit allen Stationen, geliehene Ebenen (Kontinente, Plattengrenzen, Erdbeben live, Einkommensgruppen),
   Heftseite (Station, Knopf auf der Kapitelkarte, Taste H, Esc, ← schließt sie), Schüleransicht ohne Lösungen und ohne Druckknopf, Konsole ohne Fehler.
 
-Nicht geprüft – bitte beim ersten Einsatz testen:
-- **Diese Fassung per Doppelklick** (file://) – geprüft wurde nur über den lokalen Testserver. Drucken der Heftseite (Seitenumbruch, PDF). Heftseite am Beamer/Smartboard.
-- **Echtes iPad mit Safari** (getestet wurde nur die Nachbildung in Chrome), Firefox, Smartboard mit Touch.
-- Das Scannen des QR-Codes mit einer iPad-Kamera und die Online-Fassung in Safari auf einem echten iPad.
-  (Online-Fassung auf GitHub Pages am 29.11.2026 in Chrome geprüft: Schüler-Link, Teilen-Dialog mit QR-Code, Offline-Speicher aktiv, Konsole ohne Fehler.)
-- „Zum Home-Bildschirm“ am iPad.
-- Ob tile.openstreetmap.org Aufrufe direkt aus einer lokalen Datei (ohne „Referer“) dauerhaft annimmt. Falls die Landkarte leer bleibt: „Relief“ oder „Satellit“ verwenden.
-- 3D-Gelände mit eigenem Cesium-ion-Schlüssel.
-- Verhalten im Schulnetz (Proxy/Filter können cdn.jsdelivr.net oder Kartenserver sperren).
-
 ## Bekannte Grenzen
 
 - Menü „Unterricht“: Buchseiten noch nicht eingetragen, Kapitelnummern und -grenzen vorläufig nach Lehrplan (nicht nach Schulbuch). Die Reihenfolge folgt `nr` in jeder Datei.
 - Einige Kapitel sind kaum kartografisch (z. B. Märkte, Steuern, Vielfalt): Dort dient der Globus nur für Marker und Beispiele.
 - Kameraansichten auf Beispielorte (z. B. Marchfeld, Stahlwerk Linz, Pasterze, Rondônia) sind von Hand gesetzt und gerundet.
-- Die Heftseite ist für das Abschreiben gedacht, nicht als Arbeitsblatt mit Lücken.
+- Der Lückentext entsteht automatisch aus dem Fettgedruckten und den Begriffen. Vor dem Ausdrucken ansehen.
+- Das Rätselbild stellt eine beschriftete Grundkarte vorübergehend auf Satellit; danach gilt wieder die eigene Wahl.
 
 - Ohne Internet startet der Globus per Doppelklick nicht. Die Online-Fassung startet nach einmaligem Laden auch offline, aber ohne Kartenbilder (nur „Schlicht“, wenn vorher geladen).
 - Viele gleichzeitige Geräte belasten die kostenlosen Kartendienste. Satellit (EOX) ist voreingestellt; „Landkarte“ (OpenStreetMap) und „Relief“ sind nur für geringe Nutzung gedacht.
@@ -236,9 +271,10 @@ atlas/dateimodus.js    macht den Doppelklick-Start möglich (Worker-Umgehung fü
 daten/                 mitgelieferte Daten als .js (Doppelklick-tauglich), erzeugt von werkzeuge/ (eu.js von Hand)
 kapitel/               Menü „Unterricht“: ein Kapitel je Datei (Klasse, Nr., Stationen, Heftseite); liste.js; _vorlage.js
 themen/                Unterrichtsthemen; heftseiten.js = Heftseiten der Themen; liste.js = welche geladen werden; lehrplan.js = Lehrplan-Gliederung; _vorlage.js
-test/tests.html        Tests
+test/tests.html        Tests der Kernlogik, Kapitel, Themen und Heftseiten
+test/ablauf.html       spielt den Atlas von selbst durch (einige Minuten, Fenster offen lassen); test/ablauf.js = die Abläufe
 werkzeuge/             Datenaufbereitung (Python 3)
-docs/                  Erweiterungsanleitung, VEROEFFENTLICHEN.md (online stellen und teilen)
+docs/                  Erweiterungsanleitung, VEROEFFENTLICHEN.md (online stellen und teilen), PRUEFBERICHT_v2.0.md, UMSETZUNG_v3.0.md
 ```
 
 ### Geprüfte Anbieterbedingungen (28.11.2026)

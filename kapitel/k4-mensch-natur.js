@@ -40,11 +40,12 @@ Geoatlas.kapitel({
 
   heft: {
     ueberschrift: 'Der Mensch verändert die Natur',
-    merktext: 'Wald, Boden, Wasser, Luft, Pflanzen und Tiere bilden **Natursysteme**. Eingriffe des Menschen haben oft weitreichende Folgen.\n\nBeispiele: **Rodung** von Wäldern, **Bodenversiegelung**, **Flussbegradigung**, Trockenlegung von Mooren.\n\nFolgen: Verlust von Lebensräumen, Erosion, mehr Hochwasser, Klimawandel.\n\n**Renaturierung** macht manche Eingriffe wieder rückgängig.',
+    merktext: 'Wald, Boden, Wasser, Luft, Pflanzen und Tiere bilden **Natursysteme**. Eingriffe des Menschen haben oft weitreichende Folgen.\n\nBeispiele sind die **Rodung** von Wäldern, **Bodenversiegelung**, **Flussbegradigung** und die Trockenlegung von Mooren. Folgen sind **Erosion**, mehr Hochwasser und der Verlust von Lebensräumen.\n\n**Renaturierung** macht manche Eingriffe wieder rückgängig.',
     begriffe: [
       ['Rodung', 'Wald wird gefällt, um die Fläche anders zu nutzen'],
       ['Erosion', 'Boden wird durch Wasser oder Wind abgetragen'],
       ['Renaturierung', 'ein veränderter Lebensraum wird wieder naturnah gestaltet'],
     ],
+    aufgabe: 'Nenne einen Eingriff in die Natur aus deiner Umgebung und eine Folge davon.',
   },
 });

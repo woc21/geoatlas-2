@@ -7,7 +7,7 @@
   const K = G.kern, D = G.daten || {};
   const $ = (s) => document.querySelector(s);
   const esc = K.esc;
-  const SPEICHER = 'atlas2-eigene-v1', EINST = 'atlas2-einstellungen-v1';
+  const SPEICHER = 'atlas2-eigene-v1', EINST = 'atlas2-einstellungen-v1', EINSTIEG = 'atlas2-einstieg-v1';
 
   // Themen können sich registrieren, bevor der Globus bereit ist.
   const THEMEN = [];
@@ -43,7 +43,10 @@
   }
   const findeThema = (id) => {
     const t = THEMEN.find((x) => x.id === id);
-    return t ? K.themaMitHeft(t, (G.themenHefte || {})[id]) : kapitelThema(id);
+    if (!t) return kapitelThema(id);
+    // einstiegVon: Das Thema benutzt den Einstieg eines Kapitels mit (kein doppelt gepflegter Text)
+    const von = !t.einstieg && t.einstiegVon && KAPITEL.find((k) => k.id === t.einstiegVon);
+    return K.themaMitHeft(von && von.einstieg ? Object.assign({}, t, { einstieg: von.einstieg }) : t, (G.themenHefte || {})[id]);
   };
 
   // ---------- 1 Start ----------
@@ -294,17 +297,24 @@
       } else if (def.art === 'punkte') {
         zeichnePunkte(z, def.punkte);
       } else if (def.art === 'live') {
-        z.ladeZeit = null;
+        z.ladeZeit = null; z.ladeFehler = null;
+        const abruf = (z.abruf = (z.abruf || 0) + 1); // nur die Antwort des jüngsten Abrufs zählt
         melde(`„${def.titel}“: aktuelle Daten werden geladen …`, '', 'live-' + def.id);
-        fetch(def.url).then((r) => { if (!r.ok) throw new Error('Server antwortet mit ' + r.status); return r.json(); })
-          .then((j) => {
-            if (!z.an) return;
-            z.livePunkte = def.umwandeln(j);
+        const test = G.testDaten && G.testDaten[def.id]; // nur für test/ablauf.html: feste Testdaten statt Abruf im Netz
+        (test ? Promise.resolve().then(test) : fetch(def.url).then((r) => { if (!r.ok) throw new Error('Server antwortet mit ' + r.status); return r.json(); }).then(def.umwandeln))
+          .then((punkte) => {
+            if (!z.an || abruf !== z.abruf) return;
+            z.livePunkte = punkte;
             z.ladeZeit = new Date();
             zeichnePunkte(z, z.livePunkte);
             zeichneSeite();
           })
-          .catch((err) => melde(`„${def.titel}“: Live-Daten nicht erreichbar (${err.message}). Der Rest des Atlas funktioniert weiter.`, 'warn'));
+          .catch((err) => {
+            if (abruf !== z.abruf) return;
+            z.ladeFehler = err.message || 'Fehler';
+            if (z.an) melde(`„${def.titel}“: Live-Daten nicht erreichbar (${err.message}). Der Rest des Atlas funktioniert weiter.`, 'warn');
+            einstiegAusfall(def.id);
+          });
       } else if (def.art === 'linien') {
         const ds = new C.CustomDataSource(def.id);
         const farbe = C.Color.fromCssColorString(def.farbe || '#ff8a65');
@@ -345,6 +355,7 @@
         label: def.beschriften === false ? undefined : { text: p.name, font: schrift(14, true), fillColor: C.Color.WHITE, outlineColor: C.Color.fromCssColorString('#0b1622'), outlineWidth: 4,
           style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(0, -16), verticalOrigin: C.VerticalOrigin.BOTTOM,
           distanceDisplayCondition: new C.DistanceDisplayCondition(0, def.namenReichweite || 6000000) } });
+      if (z.versteckt) e.show = false; // Einstieg: Punkte erscheinen erst beim Auflösen, einer nach dem anderen
       infoFuer.set(e.id, () => punktInfo(def, p, z));
     }
     viewer.dataSources.add(ds); z.quelle = ds; setzeEntityAlpha(z);
@@ -354,6 +365,13 @@
     if (z.imagery) { viewer.imageryLayers.remove(z.imagery, true); z.imagery = null; }
     if (z.rahmen) { viewer.imageryLayers.remove(z.rahmen, true); z.rahmen = null; }
     if (z.quelle) { for (const e of z.quelle.entities.values) infoFuer.delete(e.id); viewer.dataSources.remove(z.quelle, true); z.quelle = null; }
+  }
+  /** Alle Punkte einer Ebene zeigen, die der Einstieg vorübergehend versteckt hat. */
+  function zeigeVersteckte(z) {
+    if (!z.versteckt) return;
+    z.versteckt = false;
+    if (z.quelle) z.quelle.entities.values.forEach((e) => (e.show = true));
+    neu();
   }
   function setzeEntityAlpha(z) {
     if (!z.quelle) return;
@@ -380,6 +398,12 @@
   }
 
   // ---------- 6 Themen & Stationen ----------
+  /** Titel in der Kopfleiste. Beim Rätselbild nur Klasse und Kapitelnummer – der Titel würde einen Teil verraten. */
+  function zeichneTitel() {
+    const t = thema, marke = t && t.kapitel ? `<span class="kap-marke">${esc(t.klasse)}. Kl. · Kap. ${esc(t.nr)}</span>` : '';
+    $('#thema-titel').innerHTML = t ? `<span class="punkt" style="background:${esc(t.farbe || '#2c7be5')}"></span>${marke}${raetsel ? (marke ? '' : 'Rätsel') : esc(t.titel)}` : 'Frei erkunden';
+  }
+  const einstiegeAn = () => einst.einstiege !== false && !modus.einstiegAus;
   function oeffneThema(id, nr) {
     const t = id ? findeThema(id) : null;
     schliesseStart(); schliesseHeft(); raeumeEinstieg(); G._geoeffnet = true; stoppeAbspielen();
@@ -388,9 +412,9 @@
     thema = t || null; stationNr = -1;
     umrisse.markiert.removeAll();
     if (t) for (const def of t.ebenen || []) baueEbene(def);
-    $('#thema-titel').innerHTML = t ? `<span class="punkt" style="background:${esc(t.farbe || '#2c7be5')}"></span>${t.kapitel ? `<span class="kap-marke">${esc(t.klasse)}. Kl. · Kap. ${esc(t.nr)}</span>` : ''}${esc(t.titel)}` : 'Frei erkunden';
+    zeichneTitel();
     document.body.classList.toggle('mit-thema', !!t);
-    const mitEinstieg = !!(t && t.einstieg && nr == null && einst.einstiege !== false);
+    const mitEinstieg = !!(t && t.einstieg && nr == null && einstiegeAn());
     if (mitEinstieg) zeigeEinstieg(0);
     else if (t && t.stationen && t.stationen.length) zeigeStation(nr != null ? nr : 0);
     else {
@@ -402,124 +426,195 @@
     if (mitEinstieg) { $('#seite').classList.remove('offen'); $('#btn-ebenen').classList.remove('aktiv'); }
     else if (!einst.seiteZu && window.innerWidth > 900) zeigeSeite(true);
   }
+  /** Nach dem Einstieg: Ebenen-Leiste mit Legende wie beim Start eines Themas öffnen – außer sie wurde von Hand geschlossen. */
+  function einstiegFertig() {
+    zeigeStation(0);
+    if (!einst.seiteZu && window.innerWidth > 900 && !document.body.classList.contains('praesentation')) zeigeSeite(true);
+  }
 
   // ---------- 6a Einstieg: kurze Schrittfolge vor Station 1 (eigene Zählung, Stationsnummern in Links bleiben gleich) ----------
-  let einstiegNr = -1, einstiegLauf = 0, einstiegUhr = null;
-  const VERMUTUNGEN = new Map(); // thema-id → [true|false|null, …], nur bis zum Neuladen
-  const AUFGELOEST = new Set();
-  function raeumeEinstieg() {
-    einstiegLauf++; clearInterval(einstiegUhr); einstiegUhr = null; einstiegNr = -1;
-    document.body.classList.remove('einstieg-offen', 'dunkel'); $('#station').classList.remove('einstieg');
-    if (raetsel) { raetsel = false; setzeNamen(einst.namen); aktualisiereStaedte(); }
+  let einstiegNr = -1, einstiegLauf = 0, einstiegUhr = null, uhrLaeuft = false, basisVorEinstieg = null;
+  // Abstimmung und Tipps bleiben 14 Tage auf diesem Gerät: { thema-id: { datum, v: [true|false|null], auf: true|false, tipps: { schritt: [{ zahl, wer }] } } }
+  const GEMERKT = K.einstiegAufraeumen(lese(EINSTIEG, {}), Date.now());
+  const speichereEinstieg = () => { try { localStorage.setItem(EINSTIEG, JSON.stringify(GEMERKT)); } catch (e) { /* egal */ } };
+  speichereEinstieg();
+  function merkeEinstieg(teil) { GEMERKT[thema.id] = Object.assign({}, GEMERKT[thema.id], teil, { datum: new Date().toISOString() }); speichereEinstieg(); }
+  const aussagenVon = (t) => { const s = t && t.einstieg && t.einstieg.schritte.find((x) => x.aussagen); return s ? s.aussagen : null; };
+  /** Gemerkte Vermutungen zum offenen Thema; null, wenn keine da sind oder die Zahl der Aussagen nicht mehr passt. */
+  function vermutungen() { const a = aussagenVon(thema), v = a && (GEMERKT[thema.id] || {}).v; return Array.isArray(v) && v.length === a.length && v.some((x) => x != null) ? v : null; }
+  const aufgeloest = () => !!(GEMERKT[thema.id] || {}).auf;
+  const SPAETER = 'Die Auflösung kommt von deiner Lehrerin oder deinem Lehrer.';
+
+  const LOESCHEN = '<button class="knopf klein es-loeschen nur-lehrer" hidden>Abstimmung löschen</button>';
+  function stelleBasisZurueck() { if (basisVorEinstieg) { const b = basisVorEinstieg; basisVorEinstieg = null; if (b !== einst.basis) setzeGrundkarte(b); } }
+  /** basisBleibt: Der nächste Schritt braucht selbst eine bestimmte Grundkarte, deshalb noch nicht zurückstellen. */
+  function raeumeEinstieg(basisBleibt) {
+    einstiegLauf++; clearInterval(einstiegUhr); einstiegUhr = null; uhrLaeuft = false; einstiegNr = -1;
+    document.body.classList.remove('einstieg-offen', 'dunkel'); $('#station').classList.remove('einstieg', 'mit-aussagen');
+    for (const z of EBENEN.values()) zeigeVersteckte(z);
+    if (raetsel) { raetsel = false; setzeNamen(einst.namen); aktualisiereStaedte(); zeichneTitel(); }
+    if (basisBleibt !== true) stelleBasisZurueck();
+  }
+  /** Entfällt ein Schritt? nurMit: Live-Daten fehlen · aufloesung: verrät das Rätsel davor, obwohl Lösungen ausgeblendet sind. */
+  function schrittEntfaellt(s) {
+    const z = s.nurMit && EBENEN.get(s.nurMit);
+    return !!((s.nurMit && (!z || z.ladeFehler)) || (s.aufloesung && modus.loesungAus));
   }
   function zeigeEinstieg(nr) {
     const e = thema && thema.einstieg; if (!e) return;
-    raeumeEinstieg();
-    if (nr >= e.schritte.length) { zeigeStation(0); return; }
-    einstiegNr = Math.max(0, nr); stationNr = -1;
-    const s = e.schritte[einstiegNr], n = e.schritte.length, el = $('#station');
-    document.body.classList.add('einstieg-offen'); document.body.classList.toggle('dunkel', !!s.dunkel); el.classList.add('einstieg');
-    raetsel = !!s.raetsel; setzeNamen(einst.namen); aktualisiereStaedte();
+    const schrittweite = einstiegNr >= 0 && nr < einstiegNr ? -1 : 1;
+    while (e.schritte[nr] && schrittEntfaellt(e.schritte[nr])) nr += schrittweite;
+    if (nr >= e.schritte.length) { einstiegFertig(); return; }
+    nr = Math.max(0, nr);
+    const s = e.schritte[nr], n = e.schritte.length, el = $('#station');
+    raeumeEinstieg(!!(s.raetsel || s.grundkarte));
+    einstiegNr = nr; stationNr = -1;
+    document.body.classList.add('einstieg-offen'); document.body.classList.toggle('dunkel', !!s.dunkel); el.classList.add('einstieg'); el.classList.toggle('mit-aussagen', !!s.aussagen);
+    raetsel = !!s.raetsel; setzeNamen(einst.namen); aktualisiereStaedte(); zeichneTitel();
     setzeStationsEbenen(s.ebenen || []);
     if (s.markiere) zeichneUmriss(umrisse.markiert, s.markiere, '#4dd0ff', 3.5); else umrisse.markiert.removeAll();
-    if (s.raetsel && ['karte', 'relief'].includes(einst.basis)) setzeGrundkarte('satellit'); else if (s.grundkarte) setzeGrundkarte(s.grundkarte);
+    // Grundkarte nur für den Einstieg umstellen: beschriftete Karten verraten Namen; nachher gilt wieder die eigene Wahl
+    const basis = s.raetsel && ['karte', 'relief'].includes(s.grundkarte || einst.basis) ? 'satellit' : s.grundkarte;
+    if (basis && basis !== einst.basis) { basisVorEinstieg = basisVorEinstieg || einst.basis; setzeGrundkarte(basis); }
     schliesseInfo(); schliesseHeft();
+    const letzter = !e.schritte.slice(nr + 1).some((x) => !schrittEntfaellt(x)), quellen = K.quellenListe(s.quelle);
+    const auswahl = s.schaetzen && s.schaetzen.auswahl;
+    const eingabe = '<input type="text" inputmode="numeric" name="zahl" placeholder="Schätzung" aria-label="Schätzung"><input type="text" name="wer" placeholder="Gruppe (freiwillig)" aria-label="Gruppe"><button class="knopf">Dazu</button>';
     el.innerHTML = `
-      <div class="st-kopf"><span class="st-nr">Einstieg · ${esc(e.art)}${e.dauer ? ' · ' + esc(e.dauer) : ''}</span>${schriftKnoepfe()}<button class="knopf klein es-ueber">Überspringen</button></div>
+      <div class="st-kopf"><span class="st-nr">Einstieg · ${esc(s.art || e.art)}${e.dauer ? ' · ' + esc(e.dauer) : ''}</span>${schriftKnoepfe()}<button class="knopf klein es-ueber">Überspringen</button><button class="st-zu" title="Einstieg ausblenden (S)" aria-label="ausblenden">–</button></div>
       <h2>${esc(s.titel)}</h2>
       ${s.bild ? `<figure class="es-bild ${s.bild.ausschnitt ? 'nah' : ''}" style="${s.bild.ausschnitt ? `--x:${+s.bild.ausschnitt.x}%;--y:${+s.bild.ausschnitt.y}%;--z:${+s.bild.ausschnitt.zoom}` : ''}"><div><img src="${esc(s.bild.datei)}" alt="${esc(s.bild.ausschnitt ? 'Rätselbild' : s.bild.alt)}"></div>
-        <figcaption>Foto: ${esc(s.bild.urheber)}, ${esc(s.bild.lizenz)} – <a href="${esc(s.bild.quelle)}" target="_blank" rel="noopener">Quelle</a></figcaption></figure>${s.bild.ausschnitt ? '<button class="knopf es-ganz">Ganzes Bild zeigen</button>' : ''}` : ''}
+        <figcaption>Foto: ${esc(s.bild.urheber)}, ${esc(s.bild.lizenz)} – <a href="${esc(s.bild.quelle)}" target="_blank" rel="noopener">Quelle</a></figcaption></figure>${s.bild.ausschnitt && !modus.loesungAus ? '<button class="knopf es-ganz">Ganzes Bild zeigen</button>' : ''}` : ''}
       ${s.text ? `<div class="st-text">${K.textZuHtml(s.text)}</div>` : ''}
       ${s.frage ? `<div class="st-frage"><span>Frage an die Klasse</span>${K.textZuHtml(s.frage)}</div>` : ''}
+      <p class="es-ausfall hinweis" hidden>Die Live-Daten sind gerade nicht erreichbar. Mit „${letzter ? 'Zum Kapitel' : 'Weiter'}“ geht es ohne sie weiter.</p>
       ${s.uhr ? `<div class="es-uhr"><b>${+s.uhr}</b><button class="knopf haupt es-start">${+s.uhr} Sekunden starten</button></div>` : ''}
-      ${s.schaetzen ? `<form class="es-schaetzen"><input type="text" inputmode="numeric" name="zahl" placeholder="Schätzung" aria-label="Schätzung"><input type="text" name="wer" placeholder="Gruppe (freiwillig)" aria-label="Gruppe"><button class="knopf">Dazu</button><button type="button" class="knopf haupt es-loesen">Auflösen</button><div class="es-tipps"></div><div class="es-ergebnis" aria-live="polite"></div></form>` : ''}
-      ${s.aussagen ? `<div class="es-aussagen">${s.aussagen.map((a, i) => `<div class="es-aussage" data-i="${i}"><p>${K.textZuHtml(a.text).replace(/^<p>|<\/p>$/g, '')}</p><button class="knopf" data-w="1">Stimmt</button><button class="knopf" data-w="0">Stimmt nicht</button></div>`).join('')}<p class="klein">Die Auflösung kommt am Ende des Kapitels. Dann seht ihr, wie gut ihr geschätzt habt.</p></div>` : ''}
-      ${s.loesung && !modus.loesungAus ? `<details class="st-loesung"><summary>Auflösung zeigen</summary>${K.textZuHtml(s.loesung)}</details>` : ''}
-      ${s.quelle ? `<p class="klein">Quelle: <a href="${esc(s.quelle.url)}" target="_blank" rel="noopener">${esc(s.quelle.name)}</a></p>` : ''}
-      ${e.lehrer && einstiegNr === 0 ? `<details class="es-lehrer nur-lehrer"><summary>Hinweis für die Lehrperson</summary>${K.textZuHtml(e.lehrer)}</details>` : ''}
-      <div class="st-nav"><button class="knopf st-zurueck" ${einstiegNr === 0 ? 'disabled' : ''}>‹ Zurück</button><div class="st-punkte">${e.schritte.map((x, i) => `<span class="sp ${i === einstiegNr ? 'aktiv' : ''}"></span>`).join('')}</div><button class="knopf haupt st-weiter">${einstiegNr === n - 1 ? 'Zum Kapitel ›' : 'Weiter ›'}</button></div>`;
+      ${s.schaetzen ? `<form class="es-schaetzen">${auswahl ? `<div class="es-auswahl">${auswahl.map((z) => `<button type="button" class="knopf" data-z="${+z}" aria-pressed="false">${esc(K.formatZahl(z))}</button>`).join('')}</div><details class="es-frei"><summary>Andere Zahl eingeben</summary><div>${eingabe}</div></details>` : eingabe}
+        ${modus.loesungAus ? `<p class="es-spaeter klein">${SPAETER}</p>` : '<button type="button" class="knopf haupt es-loesen">Auflösen</button>'}<div class="es-tipps"></div><div class="es-ergebnis" aria-live="polite"></div></form>` : ''}
+      ${s.aussagen ? `<div class="es-aussagen">${s.aussagen.map((a, i) => `<div class="es-aussage" data-i="${i}"><p>${K.textZuHtml(a.text).replace(/^<p>|<\/p>$/g, '')}</p><button class="knopf" data-w="1" aria-pressed="false">Stimmt</button><button class="knopf" data-w="0" aria-pressed="false">Stimmt nicht</button></div>`).join('')}<div class="es-fuss"><p class="klein">${modus.loesungAus ? SPAETER : 'Die Auflösung kommt am Ende des Kapitels bei „Ins Heft“.'}</p>${LOESCHEN}</div></div>` : ''}
+      ${s.loesung ? (modus.loesungAus ? `<p class="es-spaeter klein">${SPAETER}</p>` : `<details class="st-loesung"><summary>Auflösung zeigen</summary>${K.textZuHtml(s.loesung)}</details>`) : ''}
+      ${quellen.length ? `<p class="klein">${quellen.length > 1 ? 'Quellen' : 'Quelle'}: ${quellen.map((q) => `<a href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.name)}</a>`).join(' · ')}</p>` : ''}
+      ${s.schaetzen && !s.aussagen ? LOESCHEN : ''}
+      ${e.lehrer && nr === 0 ? `<details class="es-lehrer nur-lehrer"><summary>Hinweis für die Lehrperson</summary>${K.textZuHtml(e.lehrer)}</details>` : ''}
+      <div class="st-nav"><button class="knopf st-zurueck" ${nr === 0 ? 'disabled' : ''}>‹ Zurück</button><div class="st-punkte">${e.schritte.map((x, i) => `<span class="sp ${i === nr ? 'aktiv' : ''}"></span>`).join('')}</div><button class="knopf haupt st-weiter">${letzter ? 'Zum Kapitel ›' : 'Weiter ›'}</button></div>`;
     el.hidden = false; el.scrollTop = 0; $('#station-zeigen').hidden = true;
     if (s.ansicht) fliegeZu(s.ansicht, s.flugdauer);
-    bindeSchrift(el);
-    el.querySelector('.es-ueber').onclick = () => { raeumeEinstieg(); zeigeStation(0); };
+    bindeSchrift(el); bindeAusblenden(el);
+    el.querySelector('.es-ueber').onclick = einstiegFertig;
     el.querySelector('.st-weiter').onclick = weiter; el.querySelector('.st-zurueck').onclick = zurueck;
     const ganz = el.querySelector('.es-ganz'); if (ganz) ganz.onclick = () => { el.querySelector('.es-bild').classList.remove('nah'); el.querySelector('img').alt = s.bild.alt; ganz.remove(); };
-    if (s.uhr) el.querySelector('.es-start').onclick = () => starteUhr(el.querySelector('.es-uhr'), +s.uhr);
-    if (s.schaetzen) bindeSchaetzen(el.querySelector('.es-schaetzen'), s.schaetzen);
+    if (s.uhr) el.querySelector('.es-start').onclick = (ev) => { ev.currentTarget.blur(); starteUhr(el.querySelector('.es-uhr'), +s.uhr); }; // blur: sonst startet die Leertaste die Uhr neu
+    if (s.schaetzen) bindeSchaetzen(el.querySelector('.es-schaetzen'), s.schaetzen, nr);
     if (s.aussagen) {
-      const v = VERMUTUNGEN.get(thema.id) || s.aussagen.map(() => null);
-      const male = () => el.querySelectorAll('.es-aussage').forEach((z) => z.querySelectorAll('button').forEach((b) => b.classList.toggle('haupt', v[+z.dataset.i] === (b.dataset.w === '1'))));
-      el.querySelectorAll('.es-aussage button').forEach((b) => (b.onclick = () => { v[+b.closest('.es-aussage').dataset.i] = b.dataset.w === '1'; VERMUTUNGEN.set(thema.id, v); AUFGELOEST.delete(thema.id); male(); }));
+      const v = vermutungen() ? vermutungen().slice() : s.aussagen.map(() => null);
+      const male = () => el.querySelectorAll('.es-aussage button').forEach((b) => { const an = v[+b.closest('.es-aussage').dataset.i] === (b.dataset.w === '1'); b.classList.toggle('haupt', an); b.setAttribute('aria-pressed', an); });
+      el.querySelectorAll('.es-aussage button').forEach((b) => (b.onclick = () => { v[+b.closest('.es-aussage').dataset.i] = b.dataset.w === '1'; merkeEinstieg({ v, auf: false }); male(); zeigeLoeschen(); }));
       male();
     }
+    const loeschen = el.querySelector('.es-loeschen');
+    if (loeschen) loeschen.onclick = () => { delete GEMERKT[thema.id]; speichereEinstieg(); zeigeEinstieg(einstiegNr); melde('Abstimmung und Tipps gelöscht – bereit für die nächste Klasse.'); };
+    zeigeLoeschen();
     zeichneSeite(); zeichneZeitleiste(); merkeAdresse();
   }
+  function zeigeLoeschen() { const b = $('#station .es-loeschen'); if (b) b.hidden = !GEMERKT[thema.id]; }
+  /** Live-Daten fehlen, während ein Schritt offen ist, der sie braucht: Hinweis statt leerer Karte. */
+  function einstiegAusfall(id) {
+    const s = einstiegNr >= 0 && thema && thema.einstieg.schritte[einstiegNr];
+    const p = s && s.nurMit === id && $('#station .es-ausfall'); if (p) p.hidden = false;
+  }
   function starteUhr(box, sek) {
-    clearInterval(einstiegUhr);
+    clearInterval(einstiegUhr); uhrLaeuft = true;
     const ende = Date.now() + sek * 1000, zahl = box.querySelector('b'), knopf = box.querySelector('button');
     knopf.textContent = 'Neu starten'; box.classList.remove('um');
-    einstiegUhr = setInterval(() => { const r = Math.max(0, Math.ceil((ende - Date.now()) / 1000)); zahl.textContent = r; if (!r) { clearInterval(einstiegUhr); box.classList.add('um'); zahl.textContent = 'Zeit!'; } }, 200);
+    einstiegUhr = setInterval(() => { const r = Math.max(0, Math.ceil((ende - Date.now()) / 1000)); zahl.textContent = r; if (!r) { clearInterval(einstiegUhr); uhrLaeuft = false; box.classList.add('um'); zahl.textContent = 'Zeit!'; } }, 200);
   }
-  /** Schätzfrage: Tipps sammeln, auflösen. live = Ebenen-id (Punkte erscheinen nacheinander), sonst wert mit Quelle. */
-  function bindeSchaetzen(form, def) {
-    const tipps = [], lauf = einstiegLauf, erg = form.querySelector('.es-ergebnis');
-    const male = () => { form.querySelector('.es-tipps').innerHTML = tipps.map((t) => `<span>${t.wer ? esc(t.wer) + ': ' : ''}<b>${esc(K.formatZahl(t.zahl))}</b></span>`).join(''); };
+  /** Schätzfrage: Tipps sammeln, auflösen. live = Ebenen-id (Punkte erscheinen nacheinander), ausEbene = Wert aus einer Werte-Ebene, sonst wert mit Quelle. */
+  function bindeSchaetzen(form, def, schritt) {
+    const lauf = einstiegLauf, erg = form.querySelector('.es-ergebnis'), feld = form.elements.zahl;
+    const tipps = (((GEMERKT[thema.id] || {}).tipps || {})[schritt] || []).filter((t) => Number.isFinite(t.zahl));
+    const merke = () => { merkeEinstieg({ tipps: Object.assign({}, (GEMERKT[thema.id] || {}).tipps, { [schritt]: tipps }) }); zeigeLoeschen(); };
+    const knoepfe = [...form.querySelectorAll('[data-z]')];
+    const ausAuswahl = (t) => !t.wer && knoepfe.some((b) => +b.dataset.z === t.zahl);
+    const male = () => {
+      knoepfe.forEach((b) => { const an = tipps.some((t) => ausAuswahl(t) && t.zahl === +b.dataset.z); b.classList.toggle('haupt', an); b.setAttribute('aria-pressed', an); });
+      form.querySelector('.es-tipps').innerHTML = tipps.filter((t) => !ausAuswahl(t)).map((t) => `<span>${t.wer ? esc(t.wer) + ': ' : ''}<b>${esc(K.formatZahl(t.zahl))}</b></span>`).join('');
+    };
+    knoepfe.forEach((b) => (b.onclick = () => { // antippen = Tipp dazu, noch einmal = wieder weg
+      const z = +b.dataset.z, i = tipps.findIndex((t) => ausAuswahl(t) && t.zahl === z);
+      if (i >= 0) tipps.splice(i, 1); else tipps.push({ zahl: z, wer: '' });
+      merke(); male();
+    }));
     const dazu = () => {
-      const z = K.zahl(form.elements.zahl.value);
-      if (z == null) { if (form.elements.zahl.value.trim()) melde('Bitte eine Zahl eingeben.', 'warn', 'schaetzen'); return; }
-      tipps.push({ zahl: z, wer: form.elements.wer.value.trim() }); form.elements.zahl.value = ''; form.elements.wer.value = ''; male(); form.elements.zahl.focus();
+      const z = K.schaetzZahl(feld.value);
+      feld.classList.toggle('falsch', z == null && !!feld.value.trim());
+      if (z == null) { if (feld.value.trim()) { melde('Bitte eine Zahl eingeben.', 'warn', 'schaetzen'); feld.focus(); feld.select(); } return; }
+      tipps.push({ zahl: z, wer: form.elements.wer.value.trim() }); feld.value = ''; form.elements.wer.value = ''; merke(); male(); feld.focus();
     };
     form.onsubmit = (e) => { e.preventDefault(); dazu(); };
-    const fertig = (wert) => {
-      const beste = K.besteTipps(tipps, wert);
-      erg.innerHTML = `<strong>${esc(K.formatZahl(wert))}${def.einheit ? ' ' + esc(def.einheit) : ''}</strong> ${esc(def.text || '')}${beste.length ? `<p>Am nächsten dran: <b>${beste.map((t) => esc((t.wer ? t.wer + ' mit ' : '') + K.formatZahl(t.zahl))).join(' und ')}</b></p>` : ''}
-        ${def.quelle ? `<p class="klein">Quelle: ${esc(def.quelle)}</p>` : ''}`;
+    male();
+    const fertig = (w) => {
+      const beste = K.besteTipps(tipps, w.wert);
+      erg.innerHTML = `<strong>${esc(K.formatZahl(w.wert, w.dezimalen))}${w.einheit ? ' ' + esc(w.einheit) : ''}</strong> ${esc(w.text)}${beste.length ? `<p>Am nächsten dran: <b>${beste.map((t) => esc((t.wer ? t.wer + ' mit ' : '') + K.formatZahl(t.zahl))).join(' und ')}</b></p>` : ''}
+        ${w.quelle ? `<p class="klein">Quelle: ${esc(w.quelle)}</p>` : ''}`;
     };
-    form.querySelector('.es-loesen').onclick = (ev) => {
-      dazu(); ev.target.disabled = true;
-      if (!def.live) { fertig(def.wert); return; }
+    const knopf = form.querySelector('.es-loesen'); if (!knopf) return; // Lösungen ausgeblendet
+    knopf.onclick = () => {
+      dazu(); knopf.disabled = true;
+      if (!def.live) {
+        const w = K.schaetzWert(def, thema.ebenen);
+        if (w) fertig(w); else erg.innerHTML = '<p>Zu dieser Frage fehlen die Daten.</p>';
+        return;
+      }
       const z = EBENEN.get(def.live), beginn = Date.now();
-      const absage = () => { erg.innerHTML = '<p>Die Live-Daten sind gerade nicht erreichbar. Macht mit „Zum Kapitel“ weiter.</p>'; ev.target.disabled = false; };
+      const absage = () => {
+        erg.innerHTML = '<p>Die Live-Daten sind gerade nicht erreichbar. Mit „Überspringen“ geht es direkt zum Kapitel.</p>'; knopf.disabled = false;
+        if (!thema.einstieg.schritte.slice(einstiegNr + 1).some((x) => !schrittEntfaellt(x))) $('#station .st-weiter').textContent = 'Zum Kapitel ›';
+      };
       if (!z) { absage(); return; }
       erg.innerHTML = '<p>Daten werden geladen …</p>';
-      z.an = true; zeichneEbene(z);
+      z.versteckt = true; z.an = true; zeichneEbene(z);
       einstiegUhr = setInterval(() => {
         if (lauf !== einstiegLauf) return;
-        if (!z.ladeZeit || !z.quelle) { if (Date.now() - beginn > 15000) { clearInterval(einstiegUhr); z.an = false; zeichneEbene(z); absage(); } return; }
+        if (!z.ladeFehler && (!z.ladeZeit || !z.quelle)) { if (Date.now() - beginn < 15000) return; z.ladeFehler = 'keine Antwort'; }
         clearInterval(einstiegUhr);
+        if (z.ladeFehler) { const f = z.ladeFehler; z.an = false; z.abruf++; zeichneEbene(z); z.ladeFehler = f; z.versteckt = false; absage(); return; }
         const punkte = [...z.quelle.entities.values].reverse(); let i = 0; // Quelle liefert die neuesten zuerst → älteste zuerst zeigen
-        punkte.forEach((p) => (p.show = false));
         const proBild = Math.max(1, Math.ceil(punkte.length / 70));
         einstiegUhr = setInterval(() => {
           for (let j = 0; j < proBild && i < punkte.length; j++) punkte[i++].show = true;
           erg.innerHTML = `<strong>${i}</strong>`; neu();
-          if (i >= punkte.length) { clearInterval(einstiegUhr); fertig(punkte.length); }
+          if (i >= punkte.length) { clearInterval(einstiegUhr); zeigeVersteckte(z); fertig({ wert: punkte.length, einheit: def.einheit, text: def.text || '', quelle: def.quelle }); }
         }, 100);
       }, 100);
     };
   }
-  /** Rückblick auf die Behauptungen vom Einstieg – steht bei „Ins Heft“. */
+  /** Rückblick auf die Behauptungen vom Einstieg – steht bei „Ins Heft“. Die Erklärung ist neutral, nur das Zeichen für die Vermutung ist farbig. */
   function rueckblickHtml() {
-    const s = thema.einstieg && thema.einstieg.schritte.find((x) => x.aussagen), v = VERMUTUNGEN.get(thema.id);
-    if (!s || (!v && modus.loesungAus)) return '';
-    const auf = AUFGELOEST.has(thema.id);
-    const treffer = v ? s.aussagen.filter((a, i) => v[i] === a.stimmt).length : 0;
-    return `<div class="es-rueck"><span>Stimmt das? Eure Vermutung vom Anfang</span>
-      ${s.aussagen.map((a, i) => `<p>${K.textZuHtml(a.text).replace(/^<p>|<\/p>$/g, '')}${v && v[i] != null ? ` <em>Eure Antwort: ${v[i] ? 'stimmt' : 'stimmt nicht'}.</em>` : ''}${auf ? `<b class="${v && v[i] != null ? (v[i] === a.stimmt ? 'gut' : 'schlecht') : ''}">${a.stimmt ? 'Stimmt.' : 'Stimmt nicht.'} ${esc(a.erklaerung)}</b>` : ''}</p>`).join('')}
-      ${auf ? (v ? `<p class="es-treffer">${treffer} von ${s.aussagen.length} richtig vermutet.</p>` : '') : '<button class="knopf haupt es-auf">Auflösen</button>'}</div>`;
+    const aussagen = aussagenVon(thema), v = vermutungen();
+    if (!aussagen || (!v && modus.loesungAus)) return '';
+    const auf = aufgeloest() && !modus.loesungAus, z = K.rueckblickZaehlung(aussagen, v);
+    const zeichen = (a, i) => (v && v[i] != null ? (v[i] === a.stimmt ? '<span class="es-zeichen gut">✓ richtig vermutet</span>' : '<span class="es-zeichen schlecht">✗ anders vermutet</span>') : '');
+    return `<div class="es-rueck"><span class="es-rueck-kopf">${v ? 'Stimmt das? Eure Vermutung vom Anfang' : 'Stimmt das?'}</span>
+      ${aussagen.map((a, i) => `<div class="es-rueck-satz"><p>${K.textZuHtml(a.text).replace(/^<p>|<\/p>$/g, '')}${v && v[i] != null ? ` <em>Eure Antwort: ${v[i] ? 'stimmt' : 'stimmt nicht'}.</em>` : ''}</p>${auf ? `<p class="es-erklaerung">${zeichen(a, i)}<b>${a.stimmt ? 'Stimmt.' : 'Stimmt nicht.'}</b> ${esc(a.erklaerung)}</p>` : ''}</div>`).join('')}
+      ${auf ? (z.abgegeben ? `<p class="es-treffer">${z.richtig} von ${z.abgegeben} ${z.abgegeben === 1 ? 'Vermutung' : 'Vermutungen'} richtig${z.ohne ? ` (${z.ohne} ${z.ohne === 1 ? 'Aussage' : 'Aussagen'} ohne Vermutung)` : ''}.</p>` : '')
+        : modus.loesungAus ? `<p class="es-spaeter">${SPAETER}</p>` : '<button class="knopf haupt es-auf">Auflösen</button>'}</div>`;
   }
   const weiter = () => (einstiegNr >= 0 ? zeigeEinstieg(einstiegNr + 1) : zeigeStation(stationNr + 1));
   const zurueck = () => {
     if (einstiegNr >= 0) { if (einstiegNr > 0) zeigeEinstieg(einstiegNr - 1); }
-    else if (stationNr === 0 && thema.einstieg && einst.einstiege !== false) zeigeEinstieg(thema.einstieg.schritte.length - 1);
+    else if (stationNr === 0 && thema.einstieg && einstiegeAn()) { einstiegNr = thema.einstieg.schritte.length; zeigeEinstieg(einstiegNr - 1); } // rückwärts: fehlende Schritte nach vorne überspringen
     else zeigeStation(stationNr - 1);
   };
   // Schriftgröße der Stationskarte (Beamer): wird gemerkt
   const schriftKnoepfe = () => '<span class="st-schrift"><button data-f="-1" title="Schrift kleiner" aria-label="Schrift kleiner">A−</button><button data-f="1" title="Schrift größer" aria-label="Schrift größer">A+</button></span>';
-  const setzeSchrift = () => $('#station').style.setProperty('--st-groesse', einst.stSchrift || 1);
+  // Am Beamer (Präsentationsmodus) beginnt die Schrift größer, solange nichts eingestellt ist.
+  const stSchrift = () => einst.stSchrift || (document.body.classList.contains('praesentation') ? 1.3 : 1);
+  const setzeSchrift = () => $('#station').style.setProperty('--st-groesse', stSchrift());
+  function bindeAusblenden(el) { el.querySelector('.st-zu').onclick = () => karteSichtbar(false); }
+  function karteSichtbar(an) { const z = $('#station-zeigen'); $('#station').hidden = !an; z.textContent = einstiegNr >= 0 ? 'Einstieg zeigen' : 'Station zeigen'; z.hidden = an; }
   function bindeSchrift(el) {
     setzeSchrift();
-    el.querySelectorAll('.st-schrift button').forEach((b) => (b.onclick = () => { einst.stSchrift = Math.max(0.8, Math.min(1.8, Math.round(((einst.stSchrift || 1) + 0.1 * +b.dataset.f) * 10) / 10)); speichereEinst(); setzeSchrift(); }));
+    el.querySelectorAll('.st-schrift button').forEach((b) => (b.onclick = () => { einst.stSchrift = Math.max(0.8, Math.min(1.8, Math.round((stSchrift() + 0.1 * +b.dataset.f) * 10) / 10)); speichereEinst(); setzeSchrift(); }));
   }
   function setzeStationsEbenen(ids) {
     for (const [id, z] of EBENEN) if (!z.def.eigen && !z.def.zusatz) { const soll = ids.includes(id); if (z.an !== soll) { z.an = soll; zeichneEbene(z); } }
@@ -548,21 +643,20 @@
       ${s.loesung && !modus.loesungAus ? `<details class="st-loesung"><summary>Lösung zeigen</summary>${K.textZuHtml(s.loesung)}</details>` : ''}
       ${s.quiz ? `<button class="knopf haupt st-quiz">Quiz starten: ${esc(s.quiz.titel)}</button>` : ''}
       ${s.heft ? rueckblickHtml() : ''}
-      ${s.heft ? `<button class="knopf haupt st-heft">Heftseite groß zeigen (H)</button>` : ''}
       ${thema.kapitel && thema.ziele && s.heft ? `<div class="st-ziele"><span>Das kann ich jetzt</span><ul>${thema.ziele.map((z) => `<li>${esc(z)}</li>`).join('')}</ul></div>` : ''}
-      <div class="st-nav"><button class="knopf st-zurueck" ${stationNr === 0 && !(thema.einstieg && einst.einstiege !== false) ? 'disabled' : ''}>‹ Zurück</button><div class="st-punkte">${punkte}</div><button class="knopf haupt st-weiter" ${stationNr === n - 1 ? 'disabled' : ''}>Weiter ›</button></div>`;
+      <div class="st-nav"><button class="knopf st-zurueck" ${stationNr === 0 && !(thema.einstieg && einstiegeAn()) ? 'disabled' : ''}>‹ Zurück</button><div class="st-punkte">${punkte}</div>${s.heft ? '<button class="knopf haupt st-heft" title="Heftseite groß zeigen (H)">Heftseite zeigen</button>' : `<button class="knopf haupt st-weiter" ${stationNr === n - 1 ? 'disabled' : ''}>Weiter ›</button>`}</div>`;
     el.hidden = false; $('#station-zeigen').hidden = true;
     if (s.ansicht) fliegeZu(s.ansicht, s.flugdauer);
-    el.querySelector('.st-zurueck').onclick = zurueck; el.querySelector('.st-weiter').onclick = weiter;
-    bindeSchrift(el);
+    el.querySelector('.st-zurueck').onclick = zurueck;
+    const vor = el.querySelector('.st-weiter'); if (vor) vor.onclick = weiter;
+    bindeSchrift(el); bindeAusblenden(el);
     const hs = el.querySelector('.st-heftseite'); if (hs) hs.onclick = () => zeigeHeft(thema);
-    const auf = el.querySelector('.es-auf'); if (auf) auf.onclick = () => { AUFGELOEST.add(thema.id); el.querySelector('.es-rueck').outerHTML = rueckblickHtml(); };
-    el.querySelector('.st-zu').onclick = () => { el.hidden = true; $('#station-zeigen').hidden = false; };
+    const auf = el.querySelector('.es-auf'); if (auf) auf.onclick = () => { merkeEinstieg({ auf: true }); el.querySelector('.es-rueck').outerHTML = rueckblickHtml(); };
     el.querySelectorAll('.sp').forEach((b) => (b.onclick = () => zeigeStation(+b.dataset.nr)));
     const q = el.querySelector('.st-quiz'); if (q) q.onclick = () => starteQuiz(s.quiz);
     const hb = el.querySelector('.st-heft'); if (hb) hb.onclick = () => zeigeHeft(thema);
     // Hat die Klasse am Anfang abgestimmt, kommt zuerst die Auflösung; sonst geht die Heftseite gleich auf.
-    if (s.heft && !(VERMUTUNGEN.has(thema.id) && !AUFGELOEST.has(thema.id))) zeigeHeft(thema); else schliesseHeft();
+    if (s.heft && !(vermutungen() && !aufgeloest())) zeigeHeft(thema); else schliesseHeft();
     zeichneSeite(); zeichneZeitleiste(); merkeAdresse();
   }
 
@@ -612,7 +706,7 @@
       orientation: { heading: C.Math.toRadians(a.kurs || 0), pitch: C.Math.toRadians(a.neigung != null ? a.neigung : -90), roll: 0 }, duration: zeit });
   }
   function merkeAdresse() {
-    const h = K.adressTeil({ thema: thema && thema.id, station: stationNr + 1, frei: !thema, schueler: modus.schueler, loesungAus: modus.loesungAus });
+    const h = K.adressTeil({ thema: thema && thema.id, station: stationNr + 1, frei: !thema, schueler: modus.schueler, loesungAus: modus.loesungAus, einstiegAus: modus.einstiegAus });
     try { history.replaceState(null, '', h || location.pathname); } catch (e) { /* file:// in manchen Browsern */ }
   }
 
@@ -1298,7 +1392,7 @@
       if (g === 'grenzen') setzeGrenzen(an); else if (g === 'namen') setzeNamen(an); else if (g === 'staedte') setzeStaedte(an);
       else if (g === 'eigene') { eigeneAn = an; eigeneQuelle.show = an; neu(); }
     }));
-    s.querySelectorAll('[data-basis]').forEach((b) => (b.onclick = () => { setzeGrundkarte(b.dataset.basis); zeichneSeite(); }));
+    s.querySelectorAll('[data-basis]').forEach((b) => (b.onclick = () => { basisVorEinstieg = null; setzeGrundkarte(b.dataset.basis); zeichneSeite(); }));
     s.querySelectorAll('[data-modus]').forEach((b) => (b.onclick = () => { b.dataset.modus === '2D' ? scene.morphTo2D(1) : scene.morphTo3D(1); setTimeout(zeichneSeite, 1100); }));
     s.querySelectorAll('[data-eid]').forEach((b) => (b.onclick = () => {
       const e = eigene.eintraege.find((x) => x.id === b.dataset.eid); if (!e) return;
@@ -1403,6 +1497,7 @@
         <label><select name="ziel" aria-label="Öffnen bei">${ziele.map(([w, t]) => `<option value="${w}">${esc(t)}</option>`).join('')}</select></label>
         <label><input type="checkbox" name="schueler" checked><span>Schüleransicht (ohne Lehrer-Werkzeuge)</span></label>
         <label><input type="checkbox" name="loesung" checked><span>Lösungen ausblenden</span></label>
+        <label class="t-einstieg"><input type="checkbox" name="einstieg"><span>Einstieg auf Schülergeräten zeigen</span></label>
       </div>
       <div class="teilen-link"><input name="link" readonly aria-label="Link"><button type="button" class="knopf k-kopieren">Kopieren</button></div>
       <div class="teilen-qr"></div>
@@ -1415,6 +1510,10 @@
       const ziel = feld.ziel.value;
       const o = { thema: ziel === 'station' || ziel === 'thema' ? thema.id : null, station: ziel === 'station' ? stationNr + 1 : null, frei: ziel === 'frei',
         schueler: feld.schueler.checked, loesungAus: feld.loesung.checked };
+      // Der Einstieg ist für die gemeinsame Arbeit am Beamer gedacht: Schüler-Links beginnen ohne Häkchen bei Station 1.
+      const waehlbar = o.schueler && (ziel === 'start' || !!(o.thema && thema.einstieg));
+      form.querySelector('.t-einstieg').hidden = !waehlbar;
+      if (waehlbar && !feld.einstieg.checked) o.einstiegAus = true;
       const basis = istOnline ? location.href : (feld.adresse.value.trim() || null);
       if (!istOnline) { einst.onlineAdresse = basis && K.grundAdresse(basis) ? basis : ''; speichereEinst(); }
       link = K.teilLink(basis || (/^https?:$/.test(location.protocol) ? location.href : null), o);
@@ -1476,11 +1575,19 @@
   const klassenVon = (t) => [...new Set((t.lehrplan || []).map((c) => +String(c).split('.')[0]))].sort();
   const themenZu = (codes) => THEMEN.filter((t) => (t.lehrplan || []).some((c) => codes.includes(String(c))));
   function themenKarte(t, klein) {
-    const kl = klassenVon(t);
-    return `<button class="tk ${klein ? 'klein' : ''}" data-t="${esc(t.id)}" style="--f:${esc(t.farbe || '#2c7be5')}">
-      <span class="tk-fach">${kl.length ? kl.map((k) => k + '. Kl.').join(' · ') : esc(t.fach || 'GW')}${t.lehrplan ? ' · ' + esc(t.lehrplan.join(', ')) : ''}</span><b>${esc(t.titel)}</b>
-      ${klein ? '' : `<span class="tk-unter">${esc(t.untertitel || '')}</span>`}
-      <span class="tk-fuss">${(t.stationen || []).length} Stationen · ${(t.ebenen || []).length} Ebenen</span></button>`;
+    const kl = klassenVon(t), voll = findeThema(t.id), e = einstiegeAn() && voll.einstieg;
+    const kopf = `<span class="tk-fach">${kl.length ? kl.map((k) => k + '. Kl.').join(' · ') : esc(t.fach || 'GW')}${t.lehrplan ? ' · ' + esc(t.lehrplan.join(', ')) : ''}</span><b>${esc(t.titel)}</b>`;
+    const fuss = `<span class="tk-fuss">${umfang(voll)} · ${(t.ebenen || []).length} Ebenen</span>`;
+    if (klein) return `<button class="tk klein" data-t="${esc(t.id)}" style="--f:${esc(t.farbe || '#2c7be5')}">${kopf}${fuss}</button>`;
+    return `<article class="tk karte" style="--f:${esc(t.farbe || '#2c7be5')}">${kopf}<span class="tk-unter">${esc(t.untertitel || '')}</span>${fuss}${kartenKnoepfe(voll, e)}</article>`;
+  }
+  /** „6 Stationen mit Heftseite · Einstieg: Rätselbild, ca. 5 Minuten“ – dieselbe Zahl wie „Station 1 von 6“. */
+  function umfang(t) {
+    const n = (t.stationen || []).length, e = einstiegeAn() && t.einstieg;
+    return `${n} ${n === 1 ? 'Station' : 'Stationen'}${t.heft ? ' mit Heftseite' : ''}${e ? ` · <span class="kk-einstieg">Einstieg: ${esc(e.art)}${e.dauer ? ', ' + esc(e.dauer) : ''}</span>` : ''}`;
+  }
+  function kartenKnoepfe(t, e) {
+    return `<div class="kk-knoepfe"><button class="knopf haupt" data-t="${esc(t.id)}">Starten</button>${e ? `<button class="knopf" data-t="${esc(t.id)}" data-st="0">Ohne Einstieg</button>` : ''}${t.heft ? `<button class="knopf" data-heft="${esc(t.id)}">Heftseite</button>` : ''}</div>`;
   }
   function zeichneStart() {
     const el = $('#start');
@@ -1510,7 +1617,7 @@
     const reiterHtml = [['unterricht', 'Unterricht: Kapitel'], ['alle', 'Alle Themen']].concat(LP ? LP.klassen.map((k) => ['k' + k.nr, 'Lehrplan ' + k.nr + '. Kl.']) : [])
       .map(([id, txt]) => `<button class="reiter ${id === reiter ? 'aktiv' : ''}" data-reiter="${id}">${txt}</button>`).join('');
     el.innerHTML = `<div class="start-inhalt">
-      <h1>Geoatlas <small class="start-zusatz">Version 2.0 · Testfassung</small></h1><p class="start-unter">Wähle Klasse und Kapitel – mit Karten am Globus und einer Heftseite zum Abschluss. Oder wähle ein Thema oder erkunde die Erde frei.</p>
+      <h1>Geoatlas <small class="start-zusatz">Version 3.0</small></h1><p class="start-unter">Wähle Klasse und Kapitel – mit Karten am Globus und einer Heftseite zum Abschluss. Oder wähle ein Thema oder erkunde die Erde frei.</p>
       <div class="reiterleiste">${reiterHtml}<button class="reiter frei-knopf" data-t="">Frei erkunden</button></div>
       ${inhalt}${probleme}
       <p class="start-tipps">${beruehrung
@@ -1537,16 +1644,16 @@
   }
   function bindeKarten(el) {
     el.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => oeffneThema(b.dataset.t || null, b.dataset.st != null ? +b.dataset.st : null)));
-    el.querySelectorAll('[data-heft]').forEach((b) => (b.onclick = () => { const k = KAPITEL.find((x) => x.id === b.dataset.heft); if (k) { oeffneThema(k.id, k.stationen.length); zeigeHeft(thema); } }));
+    el.querySelectorAll('[data-heft]').forEach((b) => (b.onclick = () => { const t = findeThema(b.dataset.heft); if (t) { oeffneThema(t.id, t.stationen.length - 1); zeigeHeft(thema); } }));
   }
   function kapitelKarte(k) {
-    const buch = K.buchText(k.buch), e = einst.einstiege !== false && k.einstieg;
+    const buch = K.buchText(k.buch), t = findeThema(k.id), e = einstiegeAn() && k.einstieg;
     return `<article class="kk" style="--f:${esc(k.farbe || '#2c7be5')}">
       <div class="kk-nr">${esc(k.klasse)}. Klasse · Kapitel ${esc(k.nr)}${k.lehrplan ? `<span>Lehrplan ${esc(k.lehrplan.join(', '))}</span>` : ''}</div>
       <h3>${esc(k.titel)}</h3>${k.untertitel ? `<p class="kk-unter">${esc(k.untertitel)}</p>` : ''}
-      ${e ? `<p class="kk-einstieg">Einstieg: ${esc(e.art)}${e.dauer ? ', ' + esc(e.dauer) : ''}</p>` : ''}
+      <p class="kk-umfang">${umfang(t)}</p>
       ${k.ziele && k.ziele.length ? `<details class="kk-mehr"><summary>Lernziele${buch ? ' und Buchseiten' : ''}</summary><ul class="kk-ziele">${k.ziele.map((z) => `<li>${esc(z)}</li>`).join('')}</ul>${buch ? `<div class="kk-buch nur-lehrer">${esc(buch)}</div>` : ''}</details>` : ''}
-      <div class="kk-knoepfe"><button class="knopf haupt" data-t="${esc(k.id)}">Starten</button>${e ? `<button class="knopf" data-t="${esc(k.id)}" data-st="0">Ohne Einstieg</button>` : ''}<button class="knopf" data-heft="${esc(k.id)}">Heftseite</button></div>
+      ${kartenKnoepfe(t, e)}
     </article>`;
   }
   // Menü „Unterricht“: Klasse wählen → Kapitel in Buchreihenfolge (nr) → Starten oder gleich die Heftseite
@@ -1567,10 +1674,10 @@
   function zeigeStart() { zeichneStart(); $('#start').hidden = false; }
   function schliesseStart() { $('#start').hidden = true; }
   $('#btn-start').onclick = () => ($('#start').hidden ? zeigeStart() : schliesseStart());
-  $('#station-zeigen').onclick = () => { $('#station').hidden = false; $('#station-zeigen').hidden = true; };
+  $('#station-zeigen').onclick = () => karteSichtbar(true);
 
   // Präsentation und Vollbild
-  function praesentation(an) { document.body.classList.toggle('praesentation', an); $('#btn-praesentation').classList.toggle('aktiv', an); if (an) zeigeSeite(false); }
+  function praesentation(an) { document.body.classList.toggle('praesentation', an); setzeSchrift(); $('#btn-praesentation').classList.toggle('aktiv', an); if (an) zeigeSeite(false); }
   $('#btn-praesentation').onclick = () => praesentation(!document.body.classList.contains('praesentation'));
   // Vollbild: Standard und ältere Safari-Variante; auf dem iPhone gibt es keins → Knopf ausblenden (dort: „Zum Home-Bildschirm“)
   const de = document.documentElement;
@@ -1584,17 +1691,21 @@
   if (!vollbildGeht) $('#btn-vollbild').hidden = true;
   $('#btn-teilen').onclick = () => teilen();
 
+  let uhrTaste = 0; // Zeitpunkt des ersten Tastendrucks bei laufender Uhr
   document.addEventListener('keydown', (e) => {
     const gross = document.querySelector('.qr-gross'); if (gross) { if (e.key === 'Escape') gross.remove(); return; }
     if (e.target.closest('input,textarea,select') || !$('#dialog').hidden) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
+    const vorTaste = k === 'ArrowRight' || k === 'PageDown' || k === ' ', blaettern = vorTaste || k === 'ArrowLeft' || k === 'PageUp';
+    if (blaettern && quiz) return; // im Quiz blättert keine Taste zur nächsten Station
+    if (blaettern && uhrLaeuft && Date.now() - uhrTaste > 2000) { uhrTaste = Date.now(); melde('Uhr läuft – noch einmal drücken zum Weitergehen', '', 'uhr'); e.preventDefault(); return; }
     if ((k === 'ArrowRight' || k === 'PageDown' || k === ' ') && thema && thema.stationen) { weiter(); e.preventDefault(); }
     else if ((k === 'ArrowLeft' || k === 'PageUp') && thema && thema.stationen) { zurueck(); e.preventDefault(); }
     else if (k === 'p' || k === 'P') praesentation(!document.body.classList.contains('praesentation'));
     else if (k === 'f' || k === 'F') vollbild();
     else if (k === 'e' || k === 'E') zeigeSeite(!$('#seite').classList.contains('offen'));
-    else if (k === 's' || k === 'S') { if (thema && thema.stationen) { const st = $('#station'); st.hidden = !st.hidden; $('#station-zeigen').hidden = !st.hidden; } }
+    else if (k === 's' || k === 'S') { if (thema && thema.stationen) karteSichtbar($('#station').hidden); }
     else if ((k === 'h' || k === 'H') && thema && thema.heft) { if (heftOffen()) schliesseHeft(); else zeigeHeft(thema); }
     else if (k === 'Escape' && heftOffen()) schliesseHeft();
     else if (k === 'Escape') { if (quiz) beendeQuiz(); else if (werkzeug) beendeWerkzeug(); else if (!$('#werkzeuge').hidden) schliesseWerkzeugMenue(); else if (!$('#start').hidden && (thema || G._geoeffnet)) schliesseStart(); else schliesseInfo(); }
@@ -1622,7 +1733,7 @@
   /** Öffnet, was im Link steht (#thema=…&station=…). Auch, wenn jemand bei offener Seite einen neuen Link einfügt. */
   function oeffneAdresse() {
     const a = K.leseAdresse(location.hash);
-    modus.schueler = a.schueler; modus.loesungAus = a.loesungAus;
+    modus.schueler = a.schueler; modus.loesungAus = a.loesungAus; modus.einstiegAus = !!a.einstiegAus;
     document.body.classList.toggle('schueler', a.schueler);
     if (a.thema && (THEMEN.some((t) => t.id === a.thema) || KAPITEL.some((t) => t.id === a.thema))) { G._geoeffnet = true; oeffneThema(a.thema, a.station ? a.station - 1 : null); }
     else if (a.frei) { G._geoeffnet = true; oeffneThema(null); }
