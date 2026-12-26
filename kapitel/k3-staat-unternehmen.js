@@ -19,7 +19,7 @@ Geoatlas.kapitel({
 
   stationen: [
     { titel: 'Steuern zahlen alle',
-      text: 'Auch Kinder zahlen Steuern: In fast jedem Preis steckt die **Umsatzsteuer** (meist 20 %, bei Lebensmitteln 10 %). Wer arbeitet, zahlt **Lohnsteuer**. Dazu kommen **Abgaben** wie Sozialversicherungsbeiträge.',
+      text: 'Auch Kinder zahlen Steuern: In fast jedem Preis steckt die **Umsatzsteuer** (meist 20 %, bei Lebensmitteln 10 %, bei einigen Grundnahrungsmitteln 4,9 %). Wer arbeitet, zahlt **Lohnsteuer**. Dazu kommen **Abgaben** wie Sozialversicherungsbeiträge.',
       aufgabe: 'Sucht auf einem Kassenbon die Umsatzsteuer (oft „USt“ oder „MwSt“).',
       ebenen: [], ansicht: 'oesterreich' },
     { titel: 'Wofür verwendet der Staat das Geld?',

@@ -28,7 +28,7 @@ Geoatlas.kapitel({
     { titel: 'Hauptstädte',
       text: '**Wien** ist die Bundeshauptstadt und zugleich ein eigenes Bundesland. Jedes Bundesland hat eine **Landeshauptstadt**.',
       frage: 'Welche Landeshauptstadt liegt am weitesten im Westen, welche am weitesten im Osten?',
-      loesung: 'Im Westen Bregenz (Vorarlberg), im Osten Wien.',
+      loesung: 'Im Westen Bregenz (Vorarlberg), im Osten Eisenstadt (Burgenland). Wien liegt knapp westlich davon.',
       ebenen: ['landeshauptstaedte', 'bundeslaender'], ansicht: 'oesterreich' },
     { titel: 'Wo leben die meisten Menschen?',
       text: 'Die Karte zeigt die **Einwohnerzahl** der Bundesländer.',

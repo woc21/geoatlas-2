@@ -1,7 +1,7 @@
 # Geoatlas 2
 
 Interaktiver 3D-Globus für den Geographie- und Wirtschaftsbildungsunterricht (GW) – zum Zeigen, Erkunden und Besprechen.
-Stand: 26.12.2026 · Version 3.0
+Stand: 26.12.2026 · Version 3.0.1
 
 **Verhältnis zu Version 1:** Die Unterrichtsversion [woc21/geoatlas](https://github.com/woc21/geoatlas) (0.5.0) bleibt unverändert bestehen. Dieses Repository ist eine eigene Kopie.
 Beide liegen unter derselben Domain, deshalb hat Version 2 eigene Speichernamen (`atlas2-…`). Marker und Einstellungen aus Version 1 erscheinen hier nicht von selbst; Übernahme: in Version 1 „Sicherung speichern“, hier „Datei öffnen …“.
@@ -10,9 +10,16 @@ Beide liegen unter derselben Domain, deshalb hat Version 2 eigene Speichernamen 
 
 | Version | Datum | Was ist neu |
 |---|---|---|
+| 3.0.1 | 26.12.2026 | Sieben Fehler behoben: Quiz (Auflösen, Neustart, ausgeblendete Karte), eigene Grundkarte bleibt erhalten, drei Texte berichtigt |
 | 3.0.0 | 26.12.2026 | Prüfbericht umgesetzt: Erdbeben-Einstieg repariert, Lückentext neu, Heftseiten überarbeitet, Einstiege für die ganze 1. Klasse, Abstimmung bleibt gespeichert, Themen-Karten mit Heftseite, größere Schrift am Beamer, automatische Ablauftests |
 | 2.0.0 | 25.12.2026 | Einstiege vor Station 1 (drei Probekapitel: Erdbeben, Energie, Europa); Heftseite auch für alle 12 Themen; Heftseite als Text, Lückentext und Lösungsblatt, Druck auf A4; Kapitelsuche, „Weiter, wo du warst“, Schriftgröße der Karte, größere Tippflächen |
 | 0.5.0 | 06.12.2026 | Ausgangsstand aus Version 1: Menü „Unterricht“ mit 36 Kapiteln und Heftseiten |
+
+## Behoben in 3.0.1
+
+- **Quiz:** Zweimal „Auflösen“ überspringt keine Frage mehr. Nach „Beenden“ und sofortigem Neustart bleibt Frage 1 stehen. War die Stationskarte mit „–“ ausgeblendet, ist der Knopf „Station zeigen“ nach dem Quiz wieder da.
+- **Grundkarte:** Gibt eine Station eine Grundkarte vor, gilt sie nur dort. Danach und nach dem Neuladen gilt wieder die eigene Wahl.
+- **Texte:** Östlichste Landeshauptstadt ist Eisenstadt, nicht Wien (3. Klasse, Österreich und seine Bundesländer). Umsatzsteuer mit 4,9 % für einige Grundnahrungsmittel seit 1.7.2026, Quelle: [Unternehmensserviceportal](https://www.usp.gv.at/aktuelles/newsliste/neuer_ustsatz.html) (3. Klasse, Staat und Unternehmen). Der Zeitregler ist oben, nicht unten (4. Klasse, Europa).
 
 ## Neu in 3.0
 
@@ -181,6 +188,12 @@ Was dauerhaft und für alle Klassen gelten soll, gehört als Themendatei in `the
 Daten neu laden: `python3 werkzeuge/daten_aufbereiten.py` (Natural Earth und Weltbank; schreibt `daten/*.js`). `daten/eu.js` wird von Hand gepflegt.
 
 ## Geprüft und nicht geprüft
+
+### Version 3.0.1 (26.12.2026)
+
+- `test/tests.html`: 568 Tests bestanden. `test/ablauf.html`: 210 Prüfungen bestanden, darin neu die Teile „Quiz“ und „Station mit eigener Grundkarte“. Gegenprobe: Mit dem Code von 3.0.0 schlagen die neuen Prüfungen an.
+- Ausgeführt in Chrome über einen lokalen Server, ohne Zugriff auf Kartenbilder.
+- Nicht geprüft: dieselben Punkte wie bei 3.0.0.
 
 ### Version 3.0.0 (26.12.2026)
 

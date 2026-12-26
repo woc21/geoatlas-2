@@ -125,6 +125,11 @@
       test('Graz liegt in der Steiermark (AT22), Bregenz in Vorarlberg (AT34)', () => gleich([K.landAn(15.44, 47.07, BL).iso, K.landAn(9.748, 47.503, BL).iso], ['AT22', 'AT34']));
       test('Einwohner Österreich (Eurostat) zwischen 9,0 und 9,4 Mio.', () => { const n = Object.values(Geoatlas.daten.oesterreich.werte.bevoelkerung.werte).reduce((a, b) => a + b[0], 0); return (n > 9e6 && n < 9.4e6) || n; });
       const BZ = Geoatlas.daten.oesterreich.bezirke;
+      test('Bundesländer, Station „Hauptstädte“: Lösung nennt die westlichste und die östlichste Landeshauptstadt aus den Daten', () => {
+        const p = themen.flatMap((t) => t.ebenen || []).find((e) => e.id === 'landeshauptstaedte').punkte.slice().sort((a, b) => a.lon - b.lon);
+        const s = kapitel.find((k) => k.id === 'k3-bundeslaender').stationen.find((x) => x.titel === 'Hauptstädte');
+        return gleich([s.loesung.includes('Westen ' + p[0].name), s.loesung.includes('Osten ' + p[p.length - 1].name)], [true, true]);
+      });
       test('94 politische Bezirke, davon 15 Städte mit eigenem Statut', () => gleich([BZ.length, BZ.filter((b) => b.statutarstadt).length], [94, 15]));
       test('Bezirkscodes eindeutig und ohne Überschneidung mit Staaten/Bundesländern', () => { const c = BZ.map((b) => b.iso); return gleich([new Set(c).size, c.every((x) => /^\d{3}$/.test(x))], [94, true]); });
       test('Graz liegt im Bezirk Graz (Stadt) 601, Murau im Bezirk Murau', () => gleich([K.landAn(15.44, 47.07, BZ).name, K.landAn(14.17, 47.11, BZ).name], ['Graz (Stadt)', 'Murau']));

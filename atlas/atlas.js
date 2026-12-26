@@ -406,8 +406,8 @@
   const einstiegeAn = () => einst.einstiege !== false && !modus.einstiegAus;
   function oeffneThema(id, nr) {
     const t = id ? findeThema(id) : null;
+    if (quiz) beendeQuiz(); // zuerst: Das Quiz stellt die Grundkarte der Station wieder her, raeumeEinstieg danach die eigene Wahl
     schliesseStart(); schliesseHeft(); raeumeEinstieg(); G._geoeffnet = true; stoppeAbspielen();
-    if (quiz) beendeQuiz();
     for (const z of EBENEN.values()) if (!z.def.eigen) { entferneDarstellung(z); EBENEN.delete(z.def.id); }
     thema = t || null; stationNr = -1;
     umrisse.markiert.removeAll();
@@ -433,7 +433,8 @@
   }
 
   // ---------- 6a Einstieg: kurze Schrittfolge vor Station 1 (eigene Zählung, Stationsnummern in Links bleiben gleich) ----------
-  let einstiegNr = -1, einstiegLauf = 0, einstiegUhr = null, uhrLaeuft = false, basisVorEinstieg = null;
+  let einstiegNr = -1, einstiegLauf = 0, einstiegUhr = null, uhrLaeuft = false;
+  let basisVorEinstieg = null; // eigene Grundkarte, solange ein Einstiegsschritt oder eine Station eine andere vorgibt
   // Abstimmung und Tipps bleiben 14 Tage auf diesem Gerät: { thema-id: { datum, v: [true|false|null], auf: true|false, tipps: { schritt: [{ zahl, wer }] } } }
   const GEMERKT = K.einstiegAufraeumen(lese(EINSTIEG, {}), Date.now());
   const speichereEinstieg = () => { try { localStorage.setItem(EINSTIEG, JSON.stringify(GEMERKT)); } catch (e) { /* egal */ } };
@@ -622,15 +623,15 @@
 
   function zeigeStation(nr) {
     if (!thema || !thema.stationen) return;
-    raeumeEinstieg();
-    const n = thema.stationen.length;
-    stationNr = Math.max(0, Math.min(n - 1, nr));
-    const s = thema.stationen[stationNr];
+    const n = thema.stationen.length, ziel = Math.max(0, Math.min(n - 1, nr)), s = thema.stationen[ziel];
+    raeumeEinstieg(!!s.grundkarte);
+    stationNr = ziel;
     einst.zuletzt = { id: thema.id, nr: stationNr }; speichereEinst();
     if (s.ebenen) setzeStationsEbenen(s.ebenen);
     if (s.jahr != null) for (const z of EBENEN.values()) if (z.def.art === 'jahre' && z.an) setzeJahr(z.def.id, s.jahr);
     if (s.markiere) zeichneUmriss(umrisse.markiert, s.markiere, '#4dd0ff', 3.5); else umrisse.markiert.removeAll();
-    if (s.grundkarte) setzeGrundkarte(s.grundkarte);
+    // Grundkarte nur für diese Station umstellen; danach gilt wieder die eigene Wahl
+    if (s.grundkarte && s.grundkarte !== einst.basis) { basisVorEinstieg = basisVorEinstieg || einst.basis; setzeGrundkarte(s.grundkarte); }
     schliesseInfo();
     const el = $('#station');
     const punkte = thema.stationen.map((x, i) => `<button class="sp ${i === stationNr ? 'aktiv' : ''}" data-nr="${i}" title="${esc(x.titel)}" aria-label="Station ${i + 1}"></button>`).join('');
@@ -1086,8 +1087,9 @@
     const liste = def.laender.filter((i) => NACH_CODE.has(i)).sort(() => Math.random() - 0.5).slice(0, def.runden || 10);
     if (quiz) entferneQuizHilfen();
     const stationWarOffen = quiz ? quiz.stationWarOffen : !$('#station').hidden;
+    const stationAusgeblendet = quiz ? quiz.stationAusgeblendet : !$('#station-zeigen').hidden; // mit „–“ oder S ausgeblendet
     const basisVorher = quiz ? quiz.basisVorher : null;
-    quiz = { def, liste, nr: 0, richtig: 0, fehlversuche: 0, warte: false, stationWarOffen, basisVorher };
+    quiz = { def, liste, nr: 0, richtig: 0, fehlversuche: 0, warte: false, stationWarOffen, stationAusgeblendet, basisVorher };
     if (def.gebiete && GEBIETE[def.gebiete]) { // nur die gefragten Gebiete umranden, bei Bezirken dazu die Bundeslandgrenzen
       quiz.hilfen = [new C.ImageryLayer(new LaenderKacheln(() => 'rgba(255,255,255,0.10)', 'rgba(255,255,255,0.95)', GEBIETE[def.gebiete].filter((g) => def.laender.includes(g.iso))))];
       if (def.gebiete === 'bezirke') quiz.hilfen.push(new C.ImageryLayer(new LaenderKacheln(null, 'rgba(15,25,35,0.95)', GEBIETE.bundeslaender, 2.4)));
@@ -1125,7 +1127,7 @@
       if (q.fehlversuche === 0) q.richtig++;
       zeichneUmriss(umrisse.quiz, [ziel], '#69f0ae', 4);
       q.warte = true; zeigeQuizFrage(`Richtig: ${l.name}!`, 'gut');
-      setTimeout(() => naechsteQuizFrage(), 1300);
+      setTimeout(() => naechsteQuizFrage(q), 1300);
     } else {
       q.fehlversuche++;
       if (l) zeichneUmriss(umrisse.quiz, [l.iso], '#ff5252', 3);
@@ -1134,11 +1136,12 @@
     }
   }
   function quizAufloesen(vorher) {
-    const q = quiz; const ziel = NACH_CODE.get(q.liste[q.nr]);
+    const q = quiz; if (!q || q.warte) return; // zweites Tippen darf keine Frage überspringen
+    const ziel = NACH_CODE.get(q.liste[q.nr]);
     q.fehlversuche = Math.max(1, q.fehlversuche);
     zeichneUmriss(umrisse.quiz, [ziel.iso], '#ffd54f', 4);
     q.warte = true; zeigeQuizFrage(`${vorher ? vorher + ' ' : ''}Gesucht war ${ziel.name} – jetzt gelb umrandet.`, 'info');
-    setTimeout(() => naechsteQuizFrage(), 2600);
+    setTimeout(() => naechsteQuizFrage(q), 2600);
   }
   function entferneQuizHilfen() { (quiz.hilfen || []).forEach((h) => viewer.imageryLayers.remove(h, true)); quiz.hilfen = []; }
   /** Beschriftungen aller Themenebenen ein-/ausblenden (für das Quiz). */
@@ -1150,13 +1153,15 @@
     eigeneQuelle.show = an && eigeneAn;
     neu();
   }
-  function naechsteQuizFrage() { if (!quiz) return; quiz.nr++; quiz.fehlversuche = 0; quiz.warte = false; umrisse.quiz.removeAll(); zeigeQuizFrage(); neu(); }
+  /** q: das Quiz, zu dem die Wartezeit gehört. Wurde es inzwischen beendet oder neu gestartet, passiert nichts. */
+  function naechsteQuizFrage(q) { if (!quiz || quiz !== q) return; quiz.nr++; quiz.fehlversuche = 0; quiz.warte = false; umrisse.quiz.removeAll(); zeigeQuizFrage(); neu(); }
   function beendeQuiz() {
-    const warOffen = quiz && quiz.stationWarOffen;
+    const warOffen = quiz && quiz.stationWarOffen, warAusgeblendet = quiz && quiz.stationAusgeblendet;
     if (quiz && quiz.basisVorher) setzeGrundkarte(quiz.basisVorher);
     if (quiz) entferneQuizHilfen();
     quiz = null; $('#quizleiste').hidden = true; umrisse.quiz.removeAll(); setzeNamen(einst.namen); setzeStaedte(einst.staedte); themenBeschriftung(true);
-    if (warOffen) $('#station').hidden = false;
+    if (warOffen) karteSichtbar(true);
+    else if (warAusgeblendet && $('#station').hidden) karteSichtbar(false); // Knopf „Station zeigen“ wiederherstellen
   }
 
   // ---------- 12 Eigene Inhalte & Import ----------
@@ -1305,7 +1310,8 @@
 
   // ---------- 13 Oberfläche ----------
   function lese(k, ersatz) { try { return JSON.parse(localStorage.getItem(k)) || ersatz; } catch (e) { return ersatz; } }
-  function speichereEinst() { try { localStorage.setItem(EINST, JSON.stringify(einst)); } catch (e) { /* egal */ } }
+  /** Gespeichert wird immer die selbst gewählte Grundkarte, nie die vorübergehende eines Einstiegs, einer Station oder des Quiz. */
+  function speichereEinst() { try { localStorage.setItem(EINST, JSON.stringify(Object.assign({}, einst, { basis: basisVorEinstieg || (quiz && quiz.basisVorher) || einst.basis }))); } catch (e) { /* egal */ } }
   function melde(text, art, schluessel) {
     const box = $('#meldungen');
     if (schluessel && box.querySelector(`[data-k="${schluessel}"]`)) return;
@@ -1617,7 +1623,7 @@
     const reiterHtml = [['unterricht', 'Unterricht: Kapitel'], ['alle', 'Alle Themen']].concat(LP ? LP.klassen.map((k) => ['k' + k.nr, 'Lehrplan ' + k.nr + '. Kl.']) : [])
       .map(([id, txt]) => `<button class="reiter ${id === reiter ? 'aktiv' : ''}" data-reiter="${id}">${txt}</button>`).join('');
     el.innerHTML = `<div class="start-inhalt">
-      <h1>Geoatlas <small class="start-zusatz">Version 3.0</small></h1><p class="start-unter">Wähle Klasse und Kapitel – mit Karten am Globus und einer Heftseite zum Abschluss. Oder wähle ein Thema oder erkunde die Erde frei.</p>
+      <h1>Geoatlas <small class="start-zusatz">Version 3.0.1</small></h1><p class="start-unter">Wähle Klasse und Kapitel – mit Karten am Globus und einer Heftseite zum Abschluss. Oder wähle ein Thema oder erkunde die Erde frei.</p>
       <div class="reiterleiste">${reiterHtml}<button class="reiter frei-knopf" data-t="">Frei erkunden</button></div>
       ${inhalt}${probleme}
       <p class="start-tipps">${beruehrung

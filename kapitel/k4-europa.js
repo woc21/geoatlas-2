@@ -53,7 +53,7 @@ Geoatlas.kapitel({
       loesung: 'Die Schweiz und Liechtenstein.',
       ebenen: ['eu-mitglieder'], ansicht: 'europa', markiere: ['CHE', 'NOR', 'GBR'] },
     { titel: 'Wie die EU gewachsen ist',
-      text: 'Die Gemeinschaft begann **1958** mit **sechs** Staaten. Österreich trat **1995** bei. Mit dem Regler unten oder ▶ könnt ihr die Erweiterung abspielen.',
+      text: 'Die Gemeinschaft begann **1958** mit **sechs** Staaten. Österreich trat **1995** bei. Mit dem Regler oben oder ▶ könnt ihr die Erweiterung abspielen.',
       frage: 'Wann kamen besonders viele Staaten auf einmal dazu?',
       loesung: '2004: zehn Staaten, vor allem in Mittel- und Osteuropa.',
       ebenen: ['eu-wachstum'], jahr: 1958, ansicht: 'europa' },

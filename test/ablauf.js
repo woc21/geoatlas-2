@@ -9,7 +9,7 @@
   // Der Speicher liegt in window.name und übersteht so das Neuladen im Rahmen. Der echte Speicher wird nie angefasst.
   const inhalt = window.name.startsWith(TEST) ? JSON.parse(window.name.slice(TEST.length)) : {};
   if (teil === 'einstiegaus') inhalt['atlas2-einstellungen-v1'] = JSON.stringify({ einstiege: false });
-  if (teil === 'uhr') inhalt['atlas2-einstellungen-v1'] = JSON.stringify({ basis: 'karte' });
+  if (teil === 'uhr' || (teil === 'grundkarte' && phase === 1)) inhalt['atlas2-einstellungen-v1'] = JSON.stringify({ basis: 'karte' });
   const sichere = () => { window.name = TEST + JSON.stringify(inhalt); };
   Object.defineProperty(window, 'localStorage', { configurable: true, value: {
     getItem: (k) => (k in inhalt ? inhalt[k] : null), setItem: (k, v) => { inhalt[k] = String(v); sichere(); }, removeItem: (k) => { delete inhalt[k]; sichere(); } } });
@@ -35,6 +35,8 @@
   const tippe = (s) => { const el = q(s); if (!el) throw new Error('Element fehlt: ' + s); el.click(); };
   const taste = (key) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
   const sichtbar = (el) => { if (!el) return false; const r = el.getBoundingClientRect(), k = q('#station').getBoundingClientRect(); return r.height > 0 && r.top >= k.top - 1 && r.bottom <= k.bottom + 1 && r.bottom <= innerHeight && q('#station').contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); };
+  /** [gerade sichtbare, gespeicherte] Grundkarte */
+  const karten = () => [(q('[data-basis].aktiv') || { dataset: {} }).dataset.basis, JSON.parse(inhalt['atlas2-einstellungen-v1']).basis];
   const punkte = () => { const z = G.ebenen.get('erdbeben'); if (!z || !z.quelle) return null; const l = z.quelle.entities.values; return [l.filter((e) => e.show).length, l.length]; };
   const mitEinstieg = () => G.kapitelListe.filter((k) => k.einstieg);
   const LOESEN = '.es-loesen, .es-auf, .es-ganz, #station .st-loesung';
@@ -143,10 +145,36 @@
       pruefe('Im Quiz blättern die Tasten nicht', [titel(), q('#quizleiste').hidden, q('#station').hidden], ['Was seht ihr hier?', false, true]);
       taste('Escape');
       G.oeffneThema('k4-europa'); const k = G.kapitelListe.find((x) => x.id === 'k4-europa');
-      pruefe('Im Rätsel steht der Kapiteltitel nicht in der Kopfleiste', [q('#thema-titel').textContent, JSON.parse(inhalt['atlas2-einstellungen-v1']).basis], ['4. Kl. · Kap. 4', 'satellit']);
+      pruefe('Im Rätsel steht der Kapiteltitel nicht in der Kopfleiste; Satellit sichtbar, eigene Wahl gespeichert', [q('#thema-titel').textContent, ...karten()], ['4. Kl. · Kap. 4', 'satellit', 'karte']);
       while (/^Einstieg/.test(kopf())) tippe('.st-weiter');
       G.zeigeStation(1);
-      pruefe('Danach gelten wieder Titel und eigene Grundkarte', [q('#thema-titel').textContent.includes(k.titel), JSON.parse(inhalt['atlas2-einstellungen-v1']).basis], [true, 'karte']);
+      pruefe('Danach gelten wieder Titel und eigene Grundkarte', [q('#thema-titel').textContent.includes(k.titel), ...karten()], [true, 'karte', 'karte']);
+    },
+    async quiz() {
+      const def = { titel: 'Test', laender: ['AUT', 'DEU', 'ITA', 'FRA'] }, info = () => (q('.qz-info') || {}).textContent || '', frage = () => +(/Frage (\d+)/.exec(info()) || [])[1];
+      const karte = () => [q('#quizleiste').hidden, q('#station').hidden, q('#station-zeigen').hidden];
+      G.oeffneThema('k3-bundeslaender', 1);
+      G.starteQuiz(def); tippe('.qz-weiter'); tippe('.qz-weiter'); await warte(3000);
+      pruefe('Zweimal „Auflösen“ überspringt keine Frage', frage(), 2);
+      tippe('.qz-weiter'); tippe('.qz-ende'); G.starteQuiz(def); await warte(3000);
+      pruefe('Nach Beenden und Neustart bleibt Frage 1 stehen', frage(), 1);
+      tippe('.qz-ende'); pruefe('Offene Karte ist nach dem Quiz wieder da', karte(), [true, false, true]);
+      tippe('.st-zu'); G.starteQuiz(def); pruefe('Im Quiz ist die Karte frei', karte(), [false, true, true]);
+      tippe('.qz-ende'); pruefe('Ausgeblendete Karte: Knopf „Station zeigen“ ist nach dem Quiz wieder da', karte(), [true, true, false]);
+      tippe('#station-zeigen'); pruefe('Der Knopf holt die Station zurück', [karte(), titel()], [[true, false, true], 'Neun Bundesländer']);
+    },
+    async grundkarte() {
+      if (phase === 2) { pruefe('Nach dem Neuladen gilt die eigene Grundkarte', karten(), ['relief', 'relief']); return; }
+      pruefe('Eigene Wahl: Landkarte', karten(), ['karte', 'karte']);
+      G.oeffneThema('k4-staedte'); const nr = G.kapitelListe.find((k) => k.id === 'k4-staedte').stationen.findIndex((s) => s.grundkarte);
+      G.zeigeStation(nr); pruefe('Station zeigt Satellit, gespeichert bleibt die eigene Wahl', karten(), ['satellit', 'karte']);
+      G.zeigeStation(nr + 1); pruefe('Nächste Station: wieder die eigene Wahl', karten(), ['karte', 'karte']);
+      G.zeigeStation(nr); tippe('[data-basis="relief"]'); G.zeigeStation(nr + 1); pruefe('Auf der Station selbst gewählt: bleibt', karten(), ['relief', 'relief']);
+      G.oeffneThema('k3-staat-unternehmen', 2); pruefe('Station zeigt Landkarte', karten(), ['karte', 'relief']);
+      G.starteQuiz({ titel: 'Test', laender: ['AUT', 'DEU'] }); pruefe('Quiz auf dieser Station: Satellit', karten(), ['satellit', 'relief']);
+      tippe('.qz-ende'); pruefe('Nach dem Quiz: Landkarte der Station', karten(), ['karte', 'relief']);
+      G.starteQuiz({ titel: 'Test', laender: ['AUT', 'DEU'] }); G.oeffneThema('k3-vielfalt', 0); pruefe('Anderes Kapitel aus dem Quiz heraus: eigene Wahl', karten(), ['relief', 'relief']);
+      G.oeffneThema('k3-staat-unternehmen', 2); return neuLaden();
     },
     async einstiege() {
       for (const k of mitEinstieg()) {
