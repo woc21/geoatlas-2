@@ -48,6 +48,9 @@ Daraus folgt: **kein Build-Schritt, kein Server, kein npm** für die Hauptfassun
 - **Lückentext:** Fettes in Merktext und Tabelle sowie Begriffe werden zu Lücken (`kern.lueckenPlan`). Kein Lückenwort darf sonst auf dem Blatt stehen, 5 bis 12 Lücken, je höchstens 2 Wörter und 20 Zeichen. `heft.luecken` legt die Wörter bei Bedarf fest. Tests nicht lockern, sondern die Seite anpassen.
 - **Lösungen ausblenden** (`loesung=aus`) gilt überall: Neue Bedienelemente, die etwas auflösen, müssen `modus.loesungAus` beachten.
 - **Heftseite** ist für jedes Kapitel und jedes Thema Pflicht (`heft` bzw. `themen/heftseiten.js`).
+- **Einstieg** ist seit 3.1 für jedes Kapitel Pflicht.
+- **Arbeitsblatt** ist seit 3.1 für jedes Kapitel und jedes Thema Pflicht (`arbeitsblatt` bzw. `themen/arbeitsblaetter.js`, Prüfung `kern.pruefeArbeitsblatt`). Es ist kein zweiter Lückentext: Die Heftseite hält den Stoff fest, das Arbeitsblatt lässt ihn anwenden, wiederholen und vertiefen. 4 bis 7 Aufgaben, mindestens 3 Aufgabenarten, mindestens eine Forschungsaufgabe im Geoatlas (`art: 'atlas'`), eine Sternaufgabe. Echte Zahlen nicht eintippen, sondern im Atlas ablesen lassen; Rechenbeispiele als erfunden kennzeichnen. Aufgaben desselben Blatts sollen einander die Lösung nicht verraten. Regeln: `docs/ERWEITERN.md`.
+- **Länder-Steckbrief** (`kern.FAKTEN`, `kern.landFakten`, `kern.faktEbene`): Neue Angaben brauchen eine Quelle mit Lizenz in `daten/*.js` und einen Eintrag in einem der vier Bereiche. Jede Angabe mit Schlüssel muss eine gültige Karte ergeben (Test). Stichworte aus fremdsprachigen Quelltexten nur über eine feste Wortliste im Werkzeug, nie frei übersetzen.
 - Punkte oder Abzeichen nur lokal speichern, ohne Namen von Schülerinnen und Schülern.
 
 ## Vor jedem Abschluss

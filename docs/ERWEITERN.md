@@ -147,6 +147,40 @@ Qualitätsraster (1 bis 3 und 5 bis 7 prüft `test/tests.html`):
 7. Mindestens eine Skizze oder Aufgabe.
 8. Eine A4-Seite in allen drei Fassungen (Druckvorschau ansehen).
 
+## Arbeitsblatt
+
+Feld `arbeitsblatt: { aufgaben: [ … ] }` im Kapitel, für Themen in `themen/arbeitsblaetter.js`. Die Heftseite hält den Stoff fest; das Arbeitsblatt lässt ihn anwenden, wiederholen und vertiefen. Es darf keinen Absatz der Heftseite wiederholen.
+
+Jede Aufgabe hat `art` und `text` (Arbeitsauftrag), wahlweise `titel` und `stern: true` (zum Weiterdenken).
+
+| `art` | zusätzliche Felder | Lösungsblatt |
+|---|---|---|
+| `zuordnen` | `paare: [[links, rechts], …]` (mind. 3, rechts verschieden) | Paare in richtiger Zuordnung |
+| `richtigfalsch` | `aussagen: [[Text, true/false, Berichtigung], …]` (mind. 3, gemischt) | Kreuze und Berichtigungen |
+| `reihenfolge` | `schritte: […]` in der richtigen Reihenfolge (mind. 3); gedruckt wird gemischt | Nummern |
+| `tabelle` | `kopf`, `zeilen`; Zellen mit `?` am Anfang füllen die Kinder aus (`'?Lösung'`) | ausgefüllte Zellen |
+| `fehlertext` | `satz` mit mindestens 2 Stellen `[falsch|richtig]` | berichtigter Text |
+| `raetsel` | `woerter: [[Wort, Hinweis], …]` (mind. 3); gedruckt als Buchstabensalat | Wörter |
+| `auswahl` | `fragen: [[Frage, [Antworten], Nummer der richtigen ab 0], …]` | richtige Antworten |
+| `atlas` | `linien`, `loesung` (Pflicht) | `loesung` |
+| `offen`, `rechnen` | `linien`, `loesung` (Pflicht) | `loesung` |
+| `zeichnen` | `hoehe` (Zeilen), `loesung` (Pflicht) | `loesung` |
+
+Qualitätsraster (1 bis 5 prüft `test/tests.html`):
+
+1. 4 bis 7 Aufgaben, mindestens 3 verschiedene Arten.
+2. Mindestens eine Forschungsaufgabe im Geoatlas (`atlas`) mit genauem Weg: welche Station oder welcher Bereich im Steckbrief, was antippen, was aufschreiben.
+3. Kein Absatz der Heftseite steht wortgleich in einer Aufgabe.
+4. Eine Sternaufgabe, die eine eigene Meinung, einen Transfer oder eine Zeichnung verlangt.
+5. Schülerfassung verrät keine Lösung; jede Aufgabe hat eine Lösung am Lösungsblatt.
+6. Echte Zahlen werden im Atlas abgelesen, nicht vorgegeben. Rechenbeispiele sind als erfunden gekennzeichnet.
+7. Aufgaben desselben Blatts verraten einander die Lösung nicht (z. B. kein Rätselwort als Hinweis in der nächsten Aufgabe).
+8. Höchstens zwei A4-Seiten (Druckvorschau ansehen).
+
+## Länder-Steckbrief erweitern
+
+Die vier Bereiche stehen in `kern.FAKTEN`. Eine Zeile verweist mit einem Schlüssel auf ihre Daten: `wb:CODE` (Weltbank-Indikator aus `daten/weltbank.js`), `fb:feld` (Zahlenfeld aus `daten/laenderfakten.js`), `st:liste:Wort` (Stichwort), `nb:ISO` (Nachbarn), `hp:exportpartner:ISO` (Handelspartner), `eg` (Einkommensgruppe). `kern.faktEbene(schluessel, D)` macht daraus eine Ebene; der Knopf „Karte“ im Steckbrief zeigt sie. Neue Felder im Werkzeug `werkzeuge/laenderfakten_aufbereiten.py` ergänzen, Datei neu erzeugen, Zeile in `FAKTEN` eintragen, Tests laufen lassen.
+
 ## Ablauftests
 
 `test/ablauf.html` öffnet den Atlas in einem Rahmen mit `?ablauftest=…`; dann lädt `Geoatlas.html` zusätzlich `test/ablauf.js`. Eigene Marker und Einstellungen bleiben unberührt.

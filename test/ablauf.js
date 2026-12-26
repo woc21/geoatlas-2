@@ -228,6 +228,46 @@
       G.oeffneThema('k4-europa'); G.zeigeEinstieg(2); tippe('.es-aussage button'); G.zeigeStation(99);
       const vorher = sichtbar(q('.st-heft')); tippe('.es-auf'); pruefe('„Ins Heft“: Knopf zur Heftseite sichtbar, vor und nach „Auflösen“', [vorher, sichtbar(q('.st-heft'))], [true, true]);
     },
+    async steckbrief() {
+      if (!G._geoeffnet) G.oeffneThema(G.themen[0].id, 0);
+      const gruppe = (g) => q(`.ik-gruppe[data-g="${g}"]`), fakt = () => (G.ebenen.get('fakt') || { def: {} }).def.fakt || null;
+      G.zeigeLandInfo('BRA');
+      pruefe('Steckbrief Brasilien: vier Aufklappbereiche unter den Grunddaten', alle('.ik-gruppe summary b').map((b) => b.textContent), ['Naturraum', 'Bevölkerung und Gesellschaft', 'Wirtschaft', 'Mensch und Umwelt']);
+      pruefe('Die Bereiche sind zuerst zugeklappt', alle('.ik-gruppe[open]').length, 0);
+      gruppe('natur').open = true; await warte(100);
+      pruefe('Aufgeklappt: mindestens 8 Angaben, jede Zahl mit Rang', [alle('.ik-gruppe[data-g="natur"] .fk-zeile').length >= 8, alle('.ik-gruppe[data-g="natur"] .fk-lage').length > 2], [true, true]);
+      tippe('[data-fakt="fb:wald"]'); await warte(200);
+      pruefe('„Karte“ bei Wald: Ebene liegt am Globus, Knopf ist gedrückt, Bereich bleibt offen', [fakt(), q('[data-fakt="fb:wald"]').getAttribute('aria-pressed'), gruppe('natur').open], ['fb:wald', 'true', true]);
+      pruefe('Die Karte nennt Quelle, Stand und Genauigkeit', ['quelle', 'stand', 'genauigkeit'].filter((k) => !G.ebenen.get('fakt').def[k]), []);
+      G.zeigeLandInfo('AUT');
+      pruefe('Anderes Land antippen: Karte bleibt zum Vergleichen, Bereich bleibt offen', [fakt(), gruppe('natur').open, q('#info').dataset.iso], ['fb:wald', true, 'AUT']);
+      tippe('[data-fakt="nb:AUT"]'); await warte(200);
+      pruefe('Eine zweite Karte ersetzt die erste (Nachbarländer)', [fakt(), alle('[data-fakt][aria-pressed="true"]').length], ['nb:AUT', 1]);
+      tippe('.ik-gruppe[data-g="natur"] .fk-land[data-land="CHE"]'); await warte(100);
+      pruefe('Tipp auf ein Nachbarland öffnet dessen Steckbrief', q('#info').dataset.iso, 'CHE');
+      G.zeigeLandInfo('AUT'); tippe('[data-fakt="nb:AUT"]'); await warte(100);
+      pruefe('Zweiter Tipp auf denselben Knopf blendet die Karte wieder aus', [fakt(), G.ebenen.has('fakt')], [null, false]);
+      const stichwort = q('.ik-gruppe[data-g="natur"] .fk-chips [data-fakt^="st:"]'); stichwort.click(); await warte(200);
+      pruefe('Stichwort antippen: Karte aller Länder mit diesem Stichwort', (fakt() || '').startsWith('st:'), true);
+      const alleKnoepfe = [...new Set(alle('[data-fakt]').map((b) => b.dataset.fakt))], ohne = [];
+      for (const k of alleKnoepfe) { G.zeigeFakt(k); if (fakt() !== k) ohne.push(k); }
+      pruefe(`Jeder Karten-Knopf im Steckbrief Österreich zeichnet eine Karte (${alleKnoepfe.length})`, [alleKnoepfe.length > 50, ohne], [true, []]);
+      G.zeigeFakt(fakt()); G.zeigeLandInfo('XXX');
+      pruefe('Unbekanntes Kürzel: kein Fehler, Steckbrief bleibt', q('#info').dataset.iso, 'AUT');
+    },
+    async blatt() {
+      tippe('#btn-start'); if (q('#start').hidden) tippe('#btn-start');
+      for (const [reiter, soll] of [['alle', 12]]) { tippe(`[data-reiter="${reiter}"]`); pruefe(`${soll} Themen-Karten mit „Arbeitsblatt“`, alle('.tk.karte [data-blatt]').length, soll); }
+      tippe('.tk.karte [data-blatt]');
+      pruefe('Ein Tipp auf „Arbeitsblatt“ öffnet das Blatt, nicht die Heftseite', [q('#heft').hidden, alle('.ab-aufgabe').length >= 4, !!q('.luecke')], [false, true, false]);
+      pruefe('Arbeitsblatt hat Kopf mit Name und Datum', /Name/.test(q('#heft').textContent) && /Datum/.test(q('#heft').textContent));
+      tippe('.heft-zu');
+      G.oeffneThema('k3-bundeslaender', 99); tippe('.st-heft'); tippe('[data-art="blatt"]');
+      pruefe('Buchstabensalat: fünf gemischte Wörter, keines lesbar, keine Lösung am Blatt', [alle('.ab-salat').length, alle('.ab-salat').filter((z) => ['BREGENZ', 'INNSBRUCK', 'EISENSTADT', 'LINZ', 'GRAZ'].includes(z.textContent.replace(/\s/g, ''))).length, !!q('.ab-loesung')], [5, 0, false]);
+      tippe('[data-art="loesung"]');
+      pruefe('Lösung zum Arbeitsblatt nennt die Wörter', alle('.ab-raetsel .ab-loesung').map((z) => z.textContent), ['Bregenz', 'Innsbruck', 'Eisenstadt', 'Linz', 'Graz']);
+      tippe('.heft-zu');
+    },
     async alle() {
       const von = +suche.get('von'), liste = [...G.kapitelListe, ...G.themen].slice(von, von + 12); let stationen = 0, schritte = 0;
       pruefe('48 Kapitel und Themen geladen', G.kapitelListe.length + G.themen.length, 48);
@@ -244,8 +284,16 @@
           tippe('[data-art="loesung"]'); if (alle('.luecke.voll').length !== l) mangel.push('Lösungsblatt unvollständig');
           tippe('[data-art="text"]'); if (q('.luecke')) mangel.push('Lücken in der Fassung „Text“'); tippe('.heft-zu');
         }
+        G.zeigeStation(n - 1); tippe('.st-heft');
+        if (!q('[data-art="blatt"]')) mangel.push('Knopf „Arbeitsblatt“ fehlt');
+        else {
+          tippe('[data-art="blatt"]'); const auf = alle('.ab-aufgabe').length; if (auf < 4 || auf > 7) mangel.push(auf + ' Aufgaben am Arbeitsblatt');
+          if (q('.ab-loesung')) mangel.push('Arbeitsblatt zeigt Lösungen');
+          tippe('[data-art="loesung"]'); if (!q('.ab-loesung') || alle('.ab-aufgabe').length !== auf) mangel.push('Lösungsblatt zum Arbeitsblatt unvollständig');
+          tippe('[data-art="text"]'); if (q('.ab-aufgabe')) mangel.push('Heftseite zeigt Aufgaben des Arbeitsblatts'); tippe('.heft-zu');
+        }
         if (t.einstieg) t.einstieg.schritte.forEach((s, i) => { G.zeigeEinstieg(i); schritte++; if (titel() !== s.titel) mangel.push('Einstieg ' + (i + 1)); });
-        pruefe(`„${t.titel}“: ${n} Stationen, Heftseite in drei Fassungen${t.einstieg ? ', ' + t.einstieg.schritte.length + ' Einstiegsschritte' : ''}`, mangel, []);
+        pruefe(`„${t.titel}“: ${n} Stationen, Heftseite in drei Fassungen, Arbeitsblatt mit Lösung${t.einstieg ? ', ' + t.einstieg.schritte.length + ' Einstiegsschritte' : ''}`, mangel, []);
       }
       console.log(`Durchlauf ab ${von}: ${liste.length} Kapitel/Themen, ${stationen} Stationen, ${schritte} Einstiegsschritte`);
     },

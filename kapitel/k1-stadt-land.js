@@ -69,4 +69,18 @@ Geoatlas.kapitel({
     ],
     aufgabe: 'Wo möchtest du lieber leben: in der Stadt oder auf dem Land? Begründe.',
   },
+  arbeitsblatt: {
+    aufgaben: [
+      { art: 'zuordnen', titel: 'Wer wohnt wo am liebsten?', text: 'Vier erfundene Personen erzählen. Verbinde jede Aussage mit dem passenden Grund für Stadt oder Land.',
+        paare: [['„Ich will zu Fuß ins Kino und zur Arbeit.“', 'Stadt: kurze Wege'], ['„Ich brauche einen großen Garten für meine Tiere.“', 'Land: viel Platz'], ['„Ich fahre ohne Auto mit Bus und Straßenbahn.“', 'Stadt: öffentlicher Verkehr'], ['„Ich will es ruhig haben und den Wald vor der Tür.“', 'Land: Natur und Ruhe']] },
+      { art: 'atlas', text: 'Öffne „Frei erkunden“ und tippe Österreich an. Klappe „Bevölkerung und Gesellschaft“ auf und tippe bei „Menschen in Städten“ auf „Karte“. Suche ein Land, in dem fast alle Menschen in Städten leben, und eines, in dem nur wenige in Städten leben.', linien: 3,
+        loesung: 'Eigene Lösung mit zwei Ländern und ihren Werten aus dem Steckbrief. Dunkle Farbe: hoher Anteil in Städten, helle Farbe: niedriger Anteil.' },
+      { art: 'rechnen', titel: 'Wie dicht ist das?', text: 'Ein Beispiel: Im Dorf A leben 200 Menschen auf 4 Quadratkilometern. In der Stadt B leben 20 000 Menschen auf 4 Quadratkilometern. Wie viele Menschen leben jeweils auf einem Quadratkilometer?', linien: 3,
+        loesung: 'Dorf A: 200 : 4 = 50 Menschen je km² · Stadt B: 20 000 : 4 = 5 000 Menschen je km². Die Stadt ist viel dichter besiedelt.' },
+      { art: 'fehlertext', text: 'Lies den Text genau.',
+        satz: 'In einer Megastadt leben mehr als [1 Million|10 Millionen] Menschen. Die meisten Megastädte liegen in [Europa|Asien]. Viele Menschen ziehen vom Land in die Stadt, weil sie dort [Ruhe|Arbeit] suchen. Heute lebt [weniger|mehr] als die Hälfte aller Menschen in Städten.' },
+      { art: 'offen', titel: 'Stadtplanerin, Stadtplaner', stern: true, text: 'Eine Stadt wächst sehr schnell. Nenne zwei Probleme, die entstehen können, und zu jedem eine Idee, was die Stadt dagegen tun kann.', linien: 4,
+        loesung: 'Zum Beispiel: zu wenig Wohnungen → neue Wohnungen bauen; Stau und schlechte Luft → Busse, Bahnen und Radwege ausbauen.' },
+    ],
+  },
 });

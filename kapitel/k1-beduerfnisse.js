@@ -70,4 +70,18 @@ Geoatlas.kapitel({
     ],
     aufgabe: 'Fülle die Tabelle mit je drei Beispielen aus deinem Leben.',
   },
+  arbeitsblatt: {
+    aufgaben: [
+      { art: 'tabelle', titel: 'Brauchen oder wünschen?', text: 'Ordne ein. Schreibe jedes Wort in die richtige Spalte: Trinkwasser · Spielkonsole · warme Jacke · Markenschuhe · Freundschaft · neues Handy.',
+        kopf: ['Grundbedürfnis', 'Wunsch'], zeilen: [['?Trinkwasser', '?Spielkonsole'], ['?warme Jacke', '?Markenschuhe'], ['?Freundschaft', '?neues Handy']] },
+      { art: 'reihenfolge', titel: 'Der Weg eines Pausenbrots', text: 'Viele Menschen arbeiten mit, bis dein Brot fertig ist. Nummeriere die Schritte.',
+        schritte: ['Auf dem Feld wächst Getreide.', 'Die Mühle mahlt das Getreide zu Mehl.', 'Die Bäckerei bäckt aus dem Mehl Brot.', 'Das Brot wird ins Geschäft geliefert.', 'Zu Hause wird das Pausenbrot gestrichen.'] },
+      { art: 'atlas', text: 'Schau zu Hause oder in der Klasse auf drei Etiketten (Kleidung, Federpenal, Obst). Suche die Herkunftsländer im Geoatlas und miss mit „Entfernung messen“, wie weit sie von deiner Schule entfernt sind.', linien: 3,
+        loesung: 'Eigene Lösung: drei Länder mit Entfernung in Kilometern. Viele Waren kommen von weit her, oft mit dem Schiff.' },
+      { art: 'rechnen', titel: 'Sparen', text: 'Ein Beispiel: Mia bekommt 5 Euro Taschengeld in der Woche. Sie möchte ein Spiel um 30 Euro kaufen. a) Wie viele Wochen muss sie sparen, wenn sie nichts ausgibt? b) Wie lange dauert es, wenn sie jede Woche 2 Euro ausgibt?', linien: 3,
+        loesung: 'a) 30 : 5 = 6 Wochen · b) Sie spart 3 Euro pro Woche: 30 : 3 = 10 Wochen.' },
+      { art: 'offen', titel: 'Drei Fragen vor dem Kaufen', stern: true, text: 'Du möchtest etwas kaufen. Welche drei Fragen kannst du dir vorher stellen? Schreibe sie auf und beantworte sie für einen eigenen Wunsch.', linien: 4,
+        loesung: 'Zum Beispiel: Brauche ich das wirklich? Gibt es das billiger oder gebraucht? Gibt es das aus der Nähe? Dazu eine eigene Antwort.' },
+    ],
+  },
 });

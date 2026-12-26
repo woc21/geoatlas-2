@@ -66,4 +66,18 @@ Geoatlas.kapitel({
     skizze: 'Zeichne einen einfachen Umriss Europas und färbe die EU-Staaten ein. Markiere Österreich.',
     aufgabe: 'Nenne zwei Nachbarländer Österreichs, die nicht in der EU sind.',
   },
+  arbeitsblatt: {
+    aufgaben: [
+      { art: 'raetsel', titel: 'Grenzen im Buchstabensalat', text: 'Diese Wörter beschreiben die Grenze zwischen Europa und Asien.',
+        woerter: [['Ural', 'Gebirge in Russland'], ['Kaukasus', 'Gebirge zwischen Schwarzem und Kaspischem Meer'], ['Bosporus', 'Meerenge bei Istanbul'], ['Kaspisches Meer', 'größter See der Erde']] },
+      { art: 'tabelle', titel: 'Großregionen', text: 'Ordne die Länder einer Großregion zu: Schweden · Portugal · Österreich · Bulgarien · Frankreich · Ukraine. (Manche Zuordnungen sind nicht überall gleich.)',
+        kopf: ['Großregion', 'Land'], zeilen: [['Nordeuropa', '?Schweden'], ['Westeuropa', '?Frankreich'], ['Mitteleuropa', '?Österreich'], ['Südeuropa', '?Portugal'], ['Südosteuropa', '?Bulgarien'], ['Osteuropa', '?Ukraine']] },
+      { art: 'atlas', titel: 'Die EU wächst', text: 'Öffne im Kapitel die Station „Wie die EU gewachsen ist“ und spiele die Erweiterung ab. Schreibe auf: a) die sechs Gründerstaaten, b) welche zwei Länder gemeinsam mit Österreich beigetreten sind, c) welches Land als bisher letztes dazugekommen ist.', linien: 4,
+        loesung: 'a) Belgien, Deutschland, Frankreich, Italien, Luxemburg, Niederlande · b) Finnland und Schweden (1995) · c) Kroatien (2013).' },
+      { art: 'richtigfalsch', text: 'Kreuze an.',
+        aussagen: [['Alle Staaten Europas sind Mitglied der EU.', false, 'Zum Beispiel sind die Schweiz, Norwegen und das Vereinigte Königreich nicht in der EU.'], ['Russland und die Türkei liegen auf zwei Kontinenten.', true], ['Die Grenze zwischen Europa und Asien haben Menschen festgelegt.', true], ['Österreich gehört seit 1958 zur EU.', false, 'Österreich ist seit 1995 dabei.']] },
+      { art: 'offen', titel: 'Rundreise', stern: true, text: 'Plane eine Reise von deinem Wohnort durch fünf europäische Hauptstädte und wieder zurück. Schreibe die Städte in der Reihenfolge auf. Miss im Geoatlas die längste Teilstrecke.', linien: 4,
+        loesung: 'Eigene Lösung mit fünf Hauptstädten und einer gemessenen Entfernung in Kilometern.' },
+    ],
+  },
 });

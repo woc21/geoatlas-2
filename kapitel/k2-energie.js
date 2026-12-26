@@ -66,4 +66,18 @@ Geoatlas.kapitel({
     begriffe: [['Energieträger', 'ein Stoff oder eine Quelle, aus der wir Energie gewinnen']],
     aufgabe: 'Schreibe drei Möglichkeiten auf, wie du zu Hause Energie sparen kannst.',
   },
+  arbeitsblatt: {
+    aufgaben: [
+      { art: 'atlas', titel: 'Woraus wird Strom gemacht?', text: 'Öffne „Frei erkunden“. Tippe Österreich an und klappe „Mensch und Umwelt“ auf. Schau dir den Balken „Kraftwerke“ an. Welcher Teil ist am größten? Tippe dann Polen und Norwegen an und vergleiche.', linien: 3,
+        loesung: 'Eigene Lösung mit den Werten aus dem Steckbrief. In Österreich ist die Wasserkraft der größte Teil. Die Balken zeigen die eingebaute Leistung der Kraftwerke, nicht den erzeugten Strom.' },
+      { art: 'zuordnen', titel: 'Vorteil und Nachteil', text: 'Verbinde jeden Energieträger mit dem Satz, der am besten passt.',
+        paare: [['Sonne', 'liefert in der Nacht keinen Strom'], ['Wind', 'liefert nur Strom, wenn es weht'], ['Wasserkraft', 'braucht Flüsse oder Stauseen'], ['Erdgas', 'beim Verbrennen entsteht CO₂'], ['Holz', 'wächst nach, braucht aber Zeit']] },
+      { art: 'tabelle', titel: 'Mein Energie-Tagebuch', text: 'Wofür hast du heute schon Energie gebraucht? Trage vier Beispiele ein und schreibe dazu, wie du dabei sparen könntest.',
+        kopf: ['Dafür habe ich Energie gebraucht', 'So könnte ich sparen'], zeilen: [['?eigene Antwort, z. B. Licht im Bad', '?z. B. beim Hinausgehen ausschalten'], ['?eigene Antwort, z. B. warmes Wasser', '?z. B. kürzer duschen'], ['?eigene Antwort, z. B. Fahrt zur Schule', '?z. B. zu Fuß gehen oder mit dem Rad fahren'], ['?eigene Antwort, z. B. Handy laden', '?z. B. Ladegerät ausstecken']] },
+      { art: 'richtigfalsch', text: 'Kreuze an.',
+        aussagen: [['Kohle, Erdöl und Erdgas sind erneuerbar.', false, 'Sie sind nicht erneuerbar. Was verbraucht ist, ist weg.'], ['In Österreich ist die Wasserkraft besonders wichtig.', true], ['Ein hoher Anteil erneuerbarer Energie bedeutet immer moderne Anlagen.', false, 'In sehr armen Ländern ist der Anteil oft hoch, weil viele Menschen mit Holz kochen und heizen.'], ['Stoßlüften spart mehr Energie als ein gekipptes Fenster.', true]] },
+      { art: 'offen', titel: 'Ein Kraftwerk für unsere Gemeinde', stern: true, text: 'Deine Gemeinde möchte mehr Strom selbst erzeugen. Was würdest du vorschlagen: Sonne, Wind, Wasser oder Holz? Begründe mit der Lage deiner Gemeinde.', linien: 4,
+        loesung: 'Eigene Antwort mit Begründung, z. B. Solaranlagen auf den Dächern der Schule und der Turnhalle, weil dafür keine neue Fläche gebraucht wird.' },
+    ],
+  },
 });

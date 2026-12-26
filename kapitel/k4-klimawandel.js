@@ -17,6 +17,20 @@ Geoatlas.kapitel({
 
   ausThemen: { 'klima-energie': ['co2', 'wald'] },
 
+  // Qualitätsraster (docs/ERWEITERN.md): 1 Überraschung ✓ · 2 alle tun etwas ✓ · 3 Globus nötig ✓ · 4 führt zu Station 1 ✓ (über die Schlussfrage) · 5 Sprache ✓
+  // 6 höchstens 4 Schritte ✓, Dauer nur geschätzt – mit Stoppuhr noch nicht erprobt · 7 Zahl aus der Ebene ✓ · 8 Technik ✓ · 9 Lehrerhinweis ✓ · 10 ohne Tastatur ✓
+  einstieg: {
+    art: 'Schätzfrage', dauer: 'ca. 5 Minuten',
+    lehrer: '**Ablauf:** Zuerst eine Tonne anschaulich machen: etwa das Gewicht eines Kleinwagens. Die Klasse zeigt 1, 2 oder 3 Finger für eine der Zahlen. Mehrheit antippen, dann „Auflösen“. In Schritt 2 tippen Kinder Länder mit sehr hellen und sehr dunklen Farben an.\n\n**Mögliche Antworten:** „Durch Autos“, „durch Heizen“, „durch Fabriken“, „durch Flugzeuge“. Zur Schlussfrage: „Es wird wärmer“, „die Gletscher schmelzen“.\n\n**Bitte beachten:** CO₂ ist ein Gas, das man nicht sieht. Die Zahl ist ein Durchschnitt pro Person und enthält auch Industrie und Verkehr.\n\n**Ohne Internet:** Alle Zahlen sind im Atlas gespeichert.\n\n**Danach:** Station 1 nimmt die Schlussfrage auf: Wie viel hält die Erde aus?',
+    schritte: [
+      { titel: 'Unsichtbar, aber schwer', text: 'Beim Verbrennen von Benzin, Heizöl, Gas und Kohle entsteht das Gas CO₂. Man sieht es nicht. Aber man kann es wiegen.',
+        frage: 'Wie viele Tonnen CO₂ verursacht ein Mensch in Österreich durchschnittlich in einem Jahr: eher 1, eher 6 oder eher 20 Tonnen?',
+        schaetzen: { ausEbene: 'co2', land: 'AUT', auswahl: [1, 6, 20], einheit: 't', text: 'CO₂ pro Person und Jahr in Österreich ({jahr}).' }, ansicht: 'oesterreich', markiere: ['AUT'] },
+      { titel: 'Und anderswo?', text: 'Die Farbe zeigt den CO₂-Ausstoß pro Person. Tippt Länder mit sehr heller und sehr dunkler Farbe an.', ebenen: ['co2'], ansicht: 'welt',
+        frage: 'Wo ist der Wert viel höher, wo viel niedriger als in Österreich? Was macht so viel CO₂ mit der Erde?' },
+    ],
+  },
+
   stationen: [
     { titel: 'Belastungsgrenzen der Erde',
       text: 'Die Erde kann vieles ausgleichen – aber nicht unbegrenzt. Forscherinnen und Forscher beschreiben **Belastungsgrenzen**: Werden sie überschritten, können sich Natursysteme stark und dauerhaft verändern. Zwei besonders wichtige Bereiche sind das **Klima** und die **Artenvielfalt**.',
@@ -46,5 +60,19 @@ Geoatlas.kapitel({
       ['Gletscher', 'großes, langsam fließendes Eisfeld im Gebirge'],
     ],
     aufgabe: 'Welche Veränderung durch die Erwärmung hast du selbst schon bemerkt? Schreibe zwei Sätze.',
+  },
+  arbeitsblatt: {
+    aufgaben: [
+      { art: 'reihenfolge', titel: 'Vom Auspuff zum Gletscher', text: 'Bringe die Sätze in die richtige Reihenfolge.',
+        schritte: ['Menschen verbrennen Kohle, Erdöl und Erdgas.', 'Dabei gelangt viel CO₂ in die Luft.', 'Der Treibhauseffekt wird stärker.', 'Die Erde erwärmt sich.', 'Gletscher schmelzen, Hitze und Starkregen nehmen zu.'] },
+      { art: 'atlas', titel: 'Wer stößt wie viel aus?', text: 'Öffne „Frei erkunden“. Tippe nacheinander Österreich, China, Indien und die USA an und klappe „Mensch und Umwelt“ auf. Schreibe den CO₂-Ausstoß pro Kopf auf. Ordne die vier Länder vom höchsten zum niedrigsten Wert.', linien: 4,
+        loesung: 'Eigene Lösung mit den vier Werten aus dem Steckbrief (mit Jahr), geordnet vom höchsten zum niedrigsten Wert.' },
+      { art: 'rechnen', titel: 'Gesamt oder pro Kopf?', text: 'Ein erfundenes Beispiel: In Land A leben 10 Millionen Menschen. Sie stoßen zusammen 100 Millionen Tonnen CO₂ aus. In Land B leben 100 Millionen Menschen. Sie stoßen zusammen 200 Millionen Tonnen aus. a) Berechne den Ausstoß pro Kopf für beide Länder. b) Welches Land stößt insgesamt mehr aus, welches pro Kopf?', linien: 4,
+        loesung: 'a) Land A: 100 : 10 = 10 Tonnen pro Kopf. Land B: 200 : 100 = 2 Tonnen pro Kopf · b) Insgesamt stößt Land B mehr aus, pro Kopf Land A.' },
+      { art: 'tabelle', titel: 'Folgen in Österreich', text: 'Wen trifft welche Folge des Klimawandels? Trage ein passendes Beispiel ein.',
+        kopf: ['Folge', 'Wen oder was trifft das? Wie?'], zeilen: [['weniger Schnee in tiefen Lagen', '?Skigebiete: kürzere Saison, mehr Kunstschnee'], ['Trockenheit', '?Landwirtschaft: geringere Ernten'], ['Starkregen', '?Orte in Tälern: Muren und Hochwasser'], ['mehr Hitzetage', '?ältere und kranke Menschen, Städte']] },
+      { art: 'offen', titel: 'Brief aus der Zukunft', stern: true, text: 'Es ist das Jahr 2060. Schreibe einem Kind von heute einen kurzen Brief: Was hat sich in deinem Ort durch den Klimawandel verändert? Was haben die Menschen dagegen getan?', linien: 6,
+        loesung: 'Eigene Antwort. Sie soll mindestens eine Veränderung (z. B. Hitze, weniger Schnee, Starkregen) und eine Maßnahme (z. B. Bäume in der Stadt, öffentlicher Verkehr, erneuerbare Energie) nennen.' },
+    ],
   },
 });

@@ -62,4 +62,18 @@ Geoatlas.kapitel({
     ],
     skizze: 'Zeichne eine einfache Karte deines Schulwegs: Zuhause, Schule, wichtige Straßen und zwei Orte, an denen du vorbeikommst. Erkläre deine Zeichen in einem Kästchen daneben.',
   },
+  arbeitsblatt: {
+    aufgaben: [
+      { art: 'zuordnen', titel: 'Von oben gesehen', text: 'So sehen Dinge auf einem Satellitenbild aus. Verbinde.',
+        paare: [['dunkelgrün und „flauschig“', 'Wald'], ['gleichmäßige Rechtecke', 'Felder'], ['schmales, dunkles Band', 'Fluss'], ['viele kleine Dächer und Straßen', 'Wohngebiet']] },
+      { art: 'atlas', text: 'Suche im Geoatlas deine Schule. Miss mit „Werkzeuge → Entfernung messen“ die Luftlinie von deinem Zuhause (oder von deiner Haltestelle) bis zur Schule. Schreibe das Ergebnis auf.', linien: 2,
+        loesung: 'Eigene Lösung. Die Luftlinie ist kürzer als der echte Weg, weil Wege nicht gerade verlaufen.' },
+      { art: 'tabelle', titel: 'Wofür wird die Fläche genutzt?', text: 'Schreibe zu jeder Nutzung ein Beispiel aus der Umgebung deiner Schule.',
+        kopf: ['Nutzung', 'Beispiel aus meiner Umgebung'], zeilen: [['Wohnen', '?eigene Antwort, z. B. eine Siedlung'], ['Arbeiten', '?eigene Antwort, z. B. ein Betrieb'], ['Einkaufen', '?eigene Antwort, z. B. ein Geschäft'], ['Freizeit', '?eigene Antwort, z. B. ein Sportplatz'], ['Verkehr', '?eigene Antwort, z. B. eine Haltestelle']] },
+      { art: 'zeichnen', titel: 'Erfinde eine Legende', text: 'Zeichne vier eigene Kartenzeichen: für eine Schule, einen Spielplatz, eine Bushaltestelle und einen Bach. Schreibe daneben, was sie bedeuten.', hoehe: 6,
+        loesung: 'Eigene Zeichen. Gut sind einfache Zeichen, die man sofort erkennt, und eine Erklärung daneben (Legende).' },
+      { art: 'offen', titel: 'Schulweg-Detektiv', stern: true, text: 'Welche Stelle auf deinem Schulweg ist gefährlich oder unangenehm? Beschreibe sie und mache einen Vorschlag, was man verbessern könnte.', linien: 3,
+        loesung: 'Eigene Antwort, z. B. eine Kreuzung ohne Zebrastreifen; Vorschlag: Schutzweg, Ampel oder Schülerlotsen.' },
+    ],
+  },
 });

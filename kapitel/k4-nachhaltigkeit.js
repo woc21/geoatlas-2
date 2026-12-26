@@ -17,6 +17,19 @@ Geoatlas.kapitel({
 
   ausThemen: { 'klima-energie': ['erneuerbar'] },
 
+  // Qualitätsraster (docs/ERWEITERN.md): 1 Rätsel ✓ · 2 alle tun etwas ✓ · 3 Globus nötig: nur teilweise, der Globus trägt erst Schritt 2 · 4 führt zu Station 1 ✓ · 5 Sprache ✓
+  // 6 höchstens 4 Schritte ✓, Dauer nur geschätzt – mit Stoppuhr noch nicht erprobt · 7 Geschichte als erfundenes Beispiel gekennzeichnet, Zahlen gehören zum Beispiel ✓ · 8 Technik ✓ · 9 Lehrerhinweis ✓ · 10 ohne Tastatur ✓
+  einstieg: {
+    art: 'Geschichte', dauer: 'ca. 6 Minuten',
+    lehrer: '**Ablauf:** Die Geschichte vorlesen. Die Uhr läuft eine Minute: Zu zweit rechnen und eine Zahl auf einen Zettel schreiben. Zettel hochhalten. Dann gemeinsam durchdenken: Wer mehr fängt, als nachwächst, hat jedes Jahr weniger Fische.\n\n**Lösung:** Höchstens 20 Fische im Jahr, also 5 je Familie. Dann bleibt der Teich gleich voll.\n\n**Mögliche Antworten:** „So viele wie möglich“, „25 pro Familie“, „nur so viele, wie dazukommen“. Schritt 2: Wald, Wasser, Boden, Erdöl, Fische im Meer, saubere Luft.\n\n**Ohne Internet:** Beide Schritte gehen ohne Globus.\n\n**Danach:** Station 1 gibt der Regel aus der Geschichte einen Namen: nachhaltig.',
+    schritte: [
+      { titel: 'Der Fischteich', text: 'Ein erfundenes Beispiel: In einem Teich leben 100 Fische. Jedes Jahr kommen 20 junge Fische dazu. Vier Familien leben vom Fischfang.', uhr: 60, ansicht: 'welt',
+        frage: 'Wie viele Fische darf jede Familie im Jahr höchstens fangen? In 20 Jahren soll es noch gleich viele Fische geben.' },
+      { titel: 'Die Erde als Teich', text: 'Auch die Erde ist so ein Teich: Manches wächst nach, aber nur in einem bestimmten Tempo.', ansicht: 'welt',
+        frage: 'Was verbrauchen wir Menschen, das nachwachsen muss oder gar nicht nachwächst?' },
+    ],
+  },
+
   stationen: [
     { titel: 'Was heißt nachhaltig?',
       text: '**Nachhaltig** handeln heißt: so leben und wirtschaften, dass auch **künftige Generationen** gut leben können. Dabei geht es um drei Bereiche: **Umwelt**, **Gesellschaft** und **Wirtschaft**.',
@@ -46,5 +59,19 @@ Geoatlas.kapitel({
     },
     begriffe: [['SDGs', 'Abkürzung für die weltweiten Ziele für nachhaltige Entwicklung (Agenda 2030)']],
     aufgabe: 'Ergänze die Tabelle mit eigenen Beispielen.',
+  },
+  arbeitsblatt: {
+    aufgaben: [
+      { art: 'tabelle', titel: 'Das Drei-Bereiche-Prüfglas', text: 'Prüfe ein Produkt, das du oft kaufst (z. B. ein Getränk, ein T-Shirt, eine Jause). Schreibe zu jedem Bereich eine Frage, die du stellen musst.',
+        kopf: ['Bereich', 'Meine Prüffrage'], zeilen: [['Umwelt', '?z. B. Wie viel Verpackung, Wasser und Transport steckt darin?'], ['Gesellschaft', '?z. B. Bekommen die Arbeiterinnen und Arbeiter faire Löhne?'], ['Wirtschaft', '?z. B. Wie lange hält es? Können Betriebe davon leben?']] },
+      { art: 'atlas', titel: 'Woher kommt der Strom?', text: 'Öffne „Frei erkunden“ und tippe nacheinander Österreich, Norwegen und Polen an. Klappe „Mensch und Umwelt“ auf. Schau dir den Balken „Kraftwerke“ an: Welcher Teil ist jeweils der größte? Tippe dann bei „Erneuerbare Energie am Verbrauch“ auf „Karte“.', linien: 4,
+        loesung: 'Eigene Lösung mit den Angaben aus dem Steckbrief. In Österreich und Norwegen ist die Wasserkraft der größte Teil. Bei Polen sind es laut Steckbrief die fossilen Energieträger.' },
+      { art: 'zuordnen', titel: 'Wer kann was tun?', text: 'Verbinde jede Ebene mit einer passenden Maßnahme.',
+        paare: [['Welt', 'Pariser Klimaabkommen'], ['Staat', 'Gesetze und Förderungen für erneuerbare Energie'], ['Gemeinde', 'Radwege und Busverbindungen ausbauen'], ['Schule', 'Müll trennen und eine Tauschbörse einrichten'], ['ich', 'kurze Wege zu Fuß oder mit dem Rad zurücklegen']] },
+      { art: 'richtigfalsch', text: 'Kreuze an.',
+        aussagen: [['Nachhaltig heißt, dass auch künftige Generationen gut leben können.', true], ['Die Vereinten Nationen haben 17 Ziele für nachhaltige Entwicklung beschlossen.', true], ['Bei der Nachhaltigkeit geht es nur um die Umwelt.', false, 'Es geht um drei Bereiche: Umwelt, Gesellschaft und Wirtschaft.'], ['In Österreich darf man erst ab 18 Jahren wählen.', false, 'In Österreich darf man ab 16 Jahren wählen.']] },
+      { art: 'offen', titel: 'Unser Antrag', stern: true, text: 'Schreibe einen kurzen Antrag an die Schulleitung oder an die Gemeinde: Was soll sich ändern, damit eure Schule oder euer Ort nachhaltiger wird? Begründe mit zwei Argumenten.', linien: 6,
+        loesung: 'Eigene Antwort mit einem klaren Vorschlag und zwei Begründungen, z. B. Trinkbrunnen statt Getränkeautomat: weniger Müll und geringere Kosten.' },
+    ],
   },
 });
