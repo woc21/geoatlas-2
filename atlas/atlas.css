@@ -469,3 +469,71 @@ body.dunkel #globus { filter: brightness(0.1); transition: filter 0.8s; }
   /* Am Beamer wächst die Karte mit der Schrift mit */
   body.praesentation .station.einstieg, body.praesentation .station.einstieg.mit-aussagen { width: min(calc(560px * var(--st-groesse, 1)), 62vw); max-height: calc(100dvh - var(--oben) - 28px); }
 }
+
+/* Länder-Steckbrief: vier Aufklappbereiche mit Fakten, die sich als Karte zeigen lassen (Version 3.1) */
+.ik-fakten { margin-top: 16px; }
+.ik-gruppe { border: 1px solid var(--linie); border-radius: 10px; margin: 6px 0; background: rgba(255, 255, 255, 0.03); }
+.ik-gruppe > summary { display: flex; align-items: baseline; gap: 8px; padding: 10px 12px; cursor: pointer; min-height: 44px; list-style-position: inside; }
+.ik-gruppe > summary b { font-size: 1rem; }
+.ik-gruppe > summary small { color: var(--text-2); font-size: 0.78rem; margin-left: auto; text-align: right; }
+.ik-gruppe[open] > summary { border-bottom: 1px solid var(--linie); }
+.fk-frage { margin: 8px 12px 2px; font-size: 0.86rem; color: var(--text-2); font-style: italic; }
+.fk-erklaerung { margin: 2px 12px 0; font-size: 0.76rem; color: var(--text-2); display: flex; align-items: center; gap: 5px; }
+.fk-erklaerung i { display: inline-block; width: 4px; height: 12px; border-radius: 2px; background: #ffd54f; }
+.fk-erklaerung i.at { background: #ff6e6e; margin-left: 10px; }
+.fk-zeile { padding: 8px 12px; border-bottom: 1px solid var(--linie); }
+.fk-zeile:last-child { border-bottom: 0; }
+.fk-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 0.93rem; }
+.fk-kopf span { color: var(--text-2); }
+.fk-kopf span small, .fk-land small { opacity: 0.8; font-size: 0.8em; }
+.fk-kopf b { text-align: right; font-weight: 650; }
+.fk-fuss { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+.fk-fuss > span { flex: 1; }
+.fk-fuss small { color: var(--text-2); font-size: 0.76rem; white-space: nowrap; }
+.fk-lage { position: relative; flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #eef4c9, #6cc0c0, #252f73); opacity: 0.9; }
+.fk-lage i { position: absolute; top: -4px; width: 4px; height: 14px; margin-left: -2px; border-radius: 2px; background: #ffd54f; box-shadow: 0 0 0 1px #0b1622; }
+.fk-lage i.at { background: #ff6e6e; }
+.fk-karte, .fk-land { border: 1px solid var(--linie); background: rgba(78, 161, 255, 0.12); color: inherit; border-radius: 999px; padding: 4px 11px; font-size: 0.82rem; min-height: 30px; cursor: pointer; }
+.fk-land { background: none; }
+.fk-karte.aktiv { background: #4ea1ff; color: #06121f; border-color: #4ea1ff; font-weight: 700; }
+.fk-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.fk-teil i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+@media (pointer: coarse) { .fk-karte, .fk-land { min-height: 38px; padding: 6px 13px; } }
+
+/* Arbeitsblatt (Version 3.1): Aufgaben zum Üben und Vertiefen, druckt auf A4 */
+.heft-blatt.ist-arbeitsblatt { font-size: calc(1.08rem * var(--heft-groesse)); line-height: 1.45; }
+.ab-aufgabe { margin: 1em 0 0; padding: 0.6em 0.8em 0.7em; border: 2px solid #c9d2dc; border-radius: 10px; break-inside: avoid; background: #fffef8; }
+.ab-aufgabe h2 { display: flex; align-items: center; gap: 0.5em; margin: 0 0 0.3em; font-size: 1.02em; color: #1d4f91; }
+.ab-zahl { display: inline-grid; place-content: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: #1d4f91; color: #fff; font-size: 0.9em; flex: none; }
+.ab-marke { margin-left: auto; font-size: 0.72em; font-weight: 600; padding: 0.1em 0.6em; border-radius: 999px; border: 1.5px solid #2e7d32; color: #2e7d32; white-space: nowrap; }
+.ab-marke + .ab-marke { margin-left: 0; }
+.ab-stern { border-color: #b26a00; color: #b26a00; }
+.ab-text { margin: 0 0 0.5em; }
+.ab-linie { border-bottom: 1.5px solid #6b7785; height: 1.9em; }
+.ab-zusatz { margin: 0.4em 0 0; font-size: 0.86em; color: #5b6673; }
+.ab-loesung { color: #b3261e; font-weight: 600; }
+.ab-zuordnen, .ab-rf, .ab-raetsel { border-collapse: collapse; width: 100%; }
+.ab-zuordnen td { padding: 0.28em 0.3em; vertical-align: middle; }
+.ab-zuordnen td:nth-child(2) { width: 36%; } .ab-zuordnen .ab-luft { width: 14%; }
+.ab-nr { width: 1.5em; font-weight: 700; color: #1d4f91; }
+.ab-punkt { width: 1em; text-align: center; color: #4a5563; }
+.ab-rf th { font-size: 0.8em; font-weight: 600; color: #5b6673; padding: 0 0.4em; }
+.ab-rf td { padding: 0.3em 0.3em; border-top: 1px solid #d5dce4; }
+.ab-kreuz { width: 3.2em; text-align: center; font-size: 1.25em; }
+.ab-reihe { list-style: none; margin: 0; padding: 0; }
+.ab-reihe li { display: flex; align-items: center; gap: 0.6em; padding: 0.22em 0; }
+.ab-feld { display: inline-grid; place-content: center; width: 1.7em; height: 1.7em; border: 2px solid #4a5563; border-radius: 5px; flex: none; font-weight: 700; color: #b3261e; }
+.ab-tabelle { width: 100%; margin: 0.2em 0 0; font-size: 0.95em; }
+.ab-tabelle .ab-leer { height: 2.1em; }
+.ab-raetsel td { padding: 0.3em 0.4em; border-top: 1px solid #d5dce4; vertical-align: middle; }
+.ab-salat { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; letter-spacing: 0.05em; white-space: nowrap; }
+.ab-raetsel .ab-leer, .ab-raetsel .ab-loesung { width: 30%; border-bottom: 1.5px solid #6b7785; }
+.ab-fehlertext { margin: 0; padding: 0.4em 0.7em; background: #f4f6f9; border-radius: 8px; line-height: 2.1; }
+.ab-auswahl { margin: 0; padding-left: 1.3em; }
+.ab-auswahl li { margin: 0.25em 0; }
+.ab-auswahl div { display: flex; flex-wrap: wrap; gap: 0.1em 1.4em; }
+.ab-zeichnen { border: 2px dashed #8a96a3; border-radius: 8px; background: #fff; }
+@media print {
+  body.heft-offen .heft-blatt.ist-arbeitsblatt { font-size: 11pt; }
+  .ab-aufgabe { background: #fff !important; }
+}

@@ -85,4 +85,18 @@ Geoatlas.kapitel({
     ],
     skizze: 'Zeichne eine einfache Weltkarte (nur Umrisse). Male jeden Kontinent in einer anderen Farbe an und beschrifte Kontinente und Ozeane.',
   },
+  arbeitsblatt: {
+    aufgaben: [
+      { art: 'raetsel', text: 'Hier sind die Buchstaben durcheinandergeraten. Welche Kontinente und Ozeane sind das? Die Hinweise helfen dir.',
+        woerter: [['Afrika', 'Kontinent südlich von Europa'], ['Pazifik', 'der größte Ozean'], ['Antarktis', 'Kontinent am Südpol, fast ganz mit Eis bedeckt'], ['Atlantik', 'Ozean zwischen Europa und Amerika'], ['Asien', 'der größte Kontinent']] },
+      { art: 'richtigfalsch', text: 'Stimmt das? Kreuze an.',
+        aussagen: [['Auf der Erde gibt es mehr Wasser als Land.', true], ['Österreich liegt am Meer.', false, 'Österreich ist ein Binnenland. Es hat keinen Zugang zum Meer.'], ['Europa ist der größte Kontinent.', false, 'Asien ist der größte Kontinent. Europa ist einer der kleineren.'], ['Der Atlantik liegt zwischen Europa und Amerika.', true], ['Es gibt fünf Ozeane.', true]] },
+      { art: 'atlas', text: 'Öffne im Geoatlas „Frei erkunden“. Tippe diese fünf Länder an und lies im Steckbrief, auf welchem Kontinent sie liegen: Brasilien, Ägypten, Japan, Kanada, Australien.', linien: 3,
+        loesung: 'Brasilien: Südamerika · Ägypten: Afrika · Japan: Asien · Kanada: Nordamerika · Australien: Ozeanien (Australien und Ozeanien).' },
+      { art: 'offen', titel: 'Eine Reise mit dem Schiff', text: 'Ein Schiff fährt von Europa nach Nordamerika und von dort weiter nach Asien. Über welche zwei Ozeane fährt es? Schreibe in ganzen Sätzen.', linien: 3,
+        loesung: 'Von Europa nach Nordamerika fährt es über den Atlantischen Ozean. Von Nordamerika nach Asien fährt es über den Pazifischen Ozean.' },
+      { art: 'zeichnen', titel: 'Meine Welt-Torte', stern: true, text: 'Zeichne einen Kreis und teile ihn in drei gleich große Stücke. Male die Stücke für Wasser blau und das Stück für Land grün an. Schreibe einen Satz dazu.', hoehe: 7,
+        loesung: 'Zwei Stücke blau (Wasser), ein Stück grün (Land). Satz zum Beispiel: Etwa zwei Drittel der Erde sind mit Wasser bedeckt.' },
+    ],
+  },
 });

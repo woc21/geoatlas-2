@@ -668,24 +668,31 @@
     // Fehlt das Element (z. B. kurz nach einem Update noch altes Geoatlas.html im Zwischenspeicher), wird es angelegt.
     if (!el) { el = document.createElement('div'); el.id = 'heft'; el.className = 'heft'; el.hidden = true; document.body.appendChild(el); }
     const groesse = einst.heftGroesse || 1;
+    const blatt = blattVon(t);
+    if ((art === 'blatt' || art === 'blattloesung') && !blatt) art = 'text';
+    if (art === 'blattloesung' && (modus.schueler || modus.loesungAus)) art = 'blatt';
+    const istBlatt = art === 'blatt' || art === 'blattloesung';
     el.style.setProperty('--heft-groesse', groesse);
     el.innerHTML = `<div class="heft-leiste">
-        <span>Heftseite</span>
-        <div class="heft-art">${[['text', 'Text'], ['luecken', 'Lückentext']].concat(modus.schueler || modus.loesungAus ? [] : [['loesung', 'Lösung']]).map(([w, n]) => `<button data-art="${w}" class="${w === (art || 'text') ? 'aktiv' : ''}">${n}</button>`).join('')}</div>
+        <span>Ins Heft</span>
+        <div class="heft-art">${[['text', 'Heftseite'], ['luecken', 'Lückentext']].concat(blatt ? [['blatt', 'Arbeitsblatt']] : [], modus.schueler || modus.loesungAus ? [] : [['loesung', 'Lösung']]).map(([w, n]) => `<button data-art="${w}" class="${w === (art || 'text') || (w === 'loesung' && art === 'blattloesung') || (w === 'blatt' && art === 'blattloesung') ? 'aktiv' : ''}">${n}</button>`).join('')}</div>
         <button class="knopf klein heft-kleiner" title="Schrift kleiner" aria-label="Schrift kleiner">A−</button>
         <button class="knopf klein heft-groesser" title="Schrift größer" aria-label="Schrift größer">A+</button>
         <button class="knopf klein heft-drucken nur-lehrer" title="Drucken oder als PDF speichern">Drucken</button>
         <button class="knopf klein heft-zu" title="Schließen (Esc)" aria-label="Schließen">✕</button></div>
-      <article class="heft-blatt">${K.heftHtml(t, art)}</article>`;
+      <article class="heft-blatt${istBlatt ? ' ist-arbeitsblatt' : ''}">${istBlatt ? K.arbeitsblattHtml(Object.assign({}, t, { arbeitsblatt: blatt }), art === 'blattloesung') : K.heftHtml(t, art)}</article>`;
     el.hidden = false; document.body.classList.add('heft-offen');
     const stelle = (f) => { einst.heftGroesse = Math.max(0.7, Math.min(1.8, Math.round((einst.heftGroesse || 1) * f * 100) / 100)); speichereEinst(); el.style.setProperty('--heft-groesse', einst.heftGroesse); };
     el.querySelector('.heft-kleiner').onclick = () => stelle(1 / 1.12);
     el.querySelector('.heft-groesser').onclick = () => stelle(1.12);
     el.querySelector('.heft-drucken').onclick = () => window.print();
-    el.querySelectorAll('[data-art]').forEach((b) => (b.onclick = () => zeigeHeft(t, b.dataset.art)));
+    // „Lösung“ zeigt die Lösung dessen, was gerade offen ist: Lückentext oder Arbeitsblatt
+    el.querySelectorAll('[data-art]').forEach((b) => (b.onclick = () => zeigeHeft(t, b.dataset.art === 'loesung' && istBlatt ? 'blattloesung' : b.dataset.art)));
     el.querySelector('.heft-zu').onclick = schliesseHeft;
     el.scrollTop = 0;
   }
+  /** Arbeitsblatt eines Kapitels (Feld „arbeitsblatt“) oder eines Themas (themen/arbeitsblaetter.js). */
+  function blattVon(t) { const b = t && (t.arbeitsblatt || (G.themenBlaetter || {})[t.id]); return b && Array.isArray(b.aufgaben) && b.aufgaben.length ? b : null; }
   const heftOffen = () => { const el = $('#heft'); return !!el && !el.hidden; };
   function schliesseHeft() { const el = $('#heft'); if (el && !el.hidden) { el.hidden = true; el.innerHTML = ''; document.body.classList.remove('heft-offen'); } }
   /** ansicht: 'europa' | {lon,lat,hoehe,kurs,neigung} | {land:'AUT'} | {laender:[…]} */
@@ -798,6 +805,9 @@
     const quellen = new Map([[D.laender.quelle.name, D.laender]]);
     werte.forEach((w) => w.def.quelle && quellen.set(w.def.quelle.name, w.def));
     if (WB) quellen.set(D.weltbank.quelle.name, D.weltbank);
+    let fakten = []; try { fakten = K.landFakten(iso, D); } catch (e) { fakten = []; }
+    if (fakten.length && D.laenderfakten) quellen.set(D.laenderfakten.quelle.name, D.laenderfakten);
+    const alt = $('#info'), rollen = alt && !alt.hidden && alt.dataset.iso === iso ? alt.scrollTop : 0;
     const typHinweis = l.typ && !/Sovereign/.test(l.typ) ? `<p class="hinweis">Laut Natural Earth: ${esc(l.typ === 'Dependency' ? 'abhängiges Gebiet' : l.typ === 'Disputed' ? 'umstrittenes Gebiet' : l.typ === 'Indeterminate' ? 'Status unbestimmt' : 'Land')}${l.souveraen && l.souveraen !== l.name_en ? ', zugeordnet zu ' + esc(l.souveraen) : ''}.</p>` : '';
     zeigeInfo(`
       <div class="ik-kopf"><h2>${esc(l.name)}</h2><button class="ik-zu" aria-label="schließen">×</button></div>
@@ -808,10 +818,58 @@
       ${bip ? `<div class="ik-zeile"><span>BIP pro Kopf, KKP (${bip.jahr})</span><b>${K.formatZahl(bip.wert, 0)} int. $</b></div>` : ''}
       ${typHinweis}
       ${sektorBalken(iso)}
+      ${faktenHtml(fakten, iso)}
       <details class="ik-quellen"><summary>Quellen</summary>${[...quellen.values()].map((q) => `<p>${quelleHtml(q)}</p>`).join('')}
         <p class="klein">Länderwerte gelten für das ganze Land, nicht für einzelne Regionen.</p></details>
-      <div class="ik-knoepfe"><button class="knopf klein ik-flieg">Hinfliegen</button></div>`);
-    $('#info .ik-flieg').onclick = () => fliegeZu({ land: iso });
+      <div class="ik-knoepfe"><button class="knopf klein ik-flieg">Hinfliegen</button>${EBENEN.has('fakt') ? '<button class="knopf klein ik-welt">Ganze Welt zeigen</button><button class="knopf klein ik-karteweg">Karte ausblenden</button>' : ''}</div>`);
+    const el = $('#info'); el.dataset.iso = iso; el.scrollTop = rollen;
+    el.querySelector('.ik-flieg').onclick = () => fliegeZu({ land: iso });
+    const welt = el.querySelector('.ik-welt'); if (welt) welt.onclick = () => fliegeZu('welt');
+    const weg = el.querySelector('.ik-karteweg'); if (weg) weg.onclick = () => zeigeFakt(EBENEN.get('fakt').def.fakt);
+    el.querySelectorAll('.ik-gruppe').forEach((d) => (d.ontoggle = () => { einst.faktenOffen = Object.assign({}, einst.faktenOffen, { [d.dataset.g]: d.open }); speichereEinst(); }));
+    el.querySelectorAll('[data-fakt]').forEach((b) => (b.onclick = () => zeigeFakt(b.dataset.fakt)));
+    el.querySelectorAll('[data-land]').forEach((b) => (b.onclick = () => { zeigeLandInfo(b.dataset.land); fliegeZu({ land: b.dataset.land }); }));
+  }
+  /** Vier Aufklappbereiche im Länder-Steckbrief. Jeder Wert mit „Karte“ lässt sich sofort auf dem Globus zeigen. */
+  function faktenHtml(gruppen, iso) {
+    if (!gruppen.length) return '';
+    const an = EBENEN.has('fakt') ? EBENEN.get('fakt').def.fakt : null, offen = einst.faktenOffen || {};
+    const at = iso !== 'AUT' && NACH_ISO.has('AUT');
+    const karte = (schl, text) => (schl ? `<button class="fk-karte${an === schl ? ' aktiv' : ''}" data-fakt="${esc(schl)}" aria-pressed="${an === schl}" title="Auf dem Globus zeigen">${text || 'Karte'}</button>` : '');
+    const zeile = (z) => {
+      if (z.art === 'zahl') {
+        let marke = '';
+        if (at) { const q = z.schluessel.split(':'), w = q[0] === 'wb' ? WB && WB[q[1]] && WB[q[1]].werte : D.laenderfakten.felder[q[1]].werte, r = w && K.faktRang(w, 'AUT'); if (r) marke = `<i class="at" style="left:${Math.round(r.lage * 100)}%"></i>`; }
+        return `<div class="fk-zeile"><div class="fk-kopf"><span>${esc(z.titel)}${z.jahr ? ` <small>(${z.jahr})</small>` : ''}</span><b>${esc(z.text)}</b></div>
+          <div class="fk-fuss"><div class="fk-lage" title="Lage zwischen dem kleinsten und dem größten Wert aller Länder">${marke}<i style="left:${Math.round(z.lage * 100)}%"></i></div><small>Rang ${z.rang} von ${z.von}</small>${karte(z.schluessel)}</div></div>`;
+      }
+      if (z.art === 'text') return `<div class="fk-zeile"><div class="fk-kopf"><span>${esc(z.titel)}</span><b>${esc(z.text)}</b></div>${z.schluessel ? `<div class="fk-fuss"><span></span>${karte(z.schluessel)}</div>` : ''}</div>`;
+      if (z.art === 'chips') return `<div class="fk-zeile"><div class="fk-kopf"><span>${esc(z.titel)} <small>(Stichworte laut Quelle)</small></span></div><div class="fk-chips">${z.chips.map((c) => karte(c.schluessel, esc(c.text))).join('')}</div></div>`;
+      if (z.art === 'laender') return `<div class="fk-zeile"><div class="fk-kopf"><span>${esc(z.titel)}</span>${karte(z.schluessel)}</div><div class="fk-chips">${z.laender.map((l) => `<button class="fk-land" data-land="${esc(l.iso)}" title="Steckbrief öffnen">${esc(l.name)} <small>${esc(l.zusatz)}</small></button>`).join('')}</div></div>`;
+      if (z.art === 'balken') {
+        const summe = z.teile.reduce((a, t) => a + t.wert, 0) || 1;
+        return `<div class="fk-zeile"><div class="ik-titel">${esc(z.titel)}${z.jahr ? ` (${z.jahr})` : ''}</div>
+          <div class="sbalken">${z.teile.map((t) => `<div class="sb" style="flex:${t.wert / summe};background:${esc(t.farbe)}" title="${esc(t.titel)}: ${K.formatZahl(t.wert)} %">${t.wert / summe >= 0.12 ? K.formatZahl(t.wert, 0) + ' %' : ''}</div>`).join('')}</div>
+          <div class="fk-chips">${z.teile.map((t) => `<button class="fk-karte fk-teil${an === t.schluessel ? ' aktiv' : ''}" data-fakt="${esc(t.schluessel)}" aria-pressed="${an === t.schluessel}" title="Auf dem Globus zeigen"><i style="background:${esc(t.farbe)}"></i>${esc(t.titel)} ${K.formatZahl(t.wert)} %</button>`).join('')}</div>
+          ${z.hinweis ? `<div class="quelle-klein">${esc(z.hinweis)}</div>` : ''}</div>`;
+      }
+      return '';
+    };
+    return `<div class="ik-fakten"><div class="ik-titel">Mehr über dieses Land – aufklappen und mit „Karte“ auf dem Globus zeigen</div>
+      ${gruppen.map((g) => `<details class="ik-gruppe" data-g="${esc(g.id)}" ${offen[g.id] ? 'open' : ''}><summary><b>${esc(g.titel)}</b><small>${esc(g.fach)}</small></summary>
+        <p class="fk-frage">${esc(g.frage)}</p>${at && g.zeilen.some((z) => z.art === 'zahl') ? '<p class="fk-erklaerung"><i class="hier"></i>dieses Land <i class="at"></i>Österreich</p>' : ''}${g.zeilen.map(zeile).join('')}</details>`).join('')}</div>`;
+  }
+  /** Fakt aus dem Steckbrief als Karte: ein- und wieder ausschalten. Es gibt immer nur eine solche Karte. */
+  function zeigeFakt(schl) {
+    const alt = EBENEN.get('fakt'), war = alt && alt.def.fakt;
+    if (alt) { entferneDarstellung(alt); EBENEN.delete('fakt'); }
+    if (war !== schl) {
+      let def = null; try { def = K.faktEbene(schl, D); } catch (e) { def = null; }
+      if (!def) melde('Dazu gibt es keine Karte.');
+      else { const z = baueEbene(Object.assign({}, def, { zusatz: true })); z.an = true; zeichneEbene(z); melde(`Karte: ${def.titel}. Tippe weitere Länder an, um zu vergleichen.`, '', 'fakt'); }
+    }
+    zeichneSeite(); zeichneZeitleiste();
+    if (auswahlIso) zeigeLandInfo(auswahlIso); else neu();
   }
   function quelleHtml(q) {
     const s = q.quelle || q;
@@ -1593,7 +1651,7 @@
     return `${n} ${n === 1 ? 'Station' : 'Stationen'}${t.heft ? ' mit Heftseite' : ''}${e ? ` · <span class="kk-einstieg">Einstieg: ${esc(e.art)}${e.dauer ? ', ' + esc(e.dauer) : ''}</span>` : ''}`;
   }
   function kartenKnoepfe(t, e) {
-    return `<div class="kk-knoepfe"><button class="knopf haupt" data-t="${esc(t.id)}">Starten</button>${e ? `<button class="knopf" data-t="${esc(t.id)}" data-st="0">Ohne Einstieg</button>` : ''}${t.heft ? `<button class="knopf" data-heft="${esc(t.id)}">Heftseite</button>` : ''}</div>`;
+    return `<div class="kk-knoepfe"><button class="knopf haupt" data-t="${esc(t.id)}">Starten</button>${e ? `<button class="knopf" data-t="${esc(t.id)}" data-st="0">Ohne Einstieg</button>` : ''}${t.heft ? `<button class="knopf" data-heft="${esc(t.id)}">Heftseite</button>` : ''}${t.heft && blattVon(t) ? `<button class="knopf" data-blatt="${esc(t.id)}">Arbeitsblatt</button>` : ''}</div>`;
   }
   function zeichneStart() {
     const el = $('#start');
@@ -1623,7 +1681,7 @@
     const reiterHtml = [['unterricht', 'Unterricht: Kapitel'], ['alle', 'Alle Themen']].concat(LP ? LP.klassen.map((k) => ['k' + k.nr, 'Lehrplan ' + k.nr + '. Kl.']) : [])
       .map(([id, txt]) => `<button class="reiter ${id === reiter ? 'aktiv' : ''}" data-reiter="${id}">${txt}</button>`).join('');
     el.innerHTML = `<div class="start-inhalt">
-      <h1>Geoatlas <small class="start-zusatz">Version 3.0.1</small></h1><p class="start-unter">Wähle Klasse und Kapitel – mit Karten am Globus und einer Heftseite zum Abschluss. Oder wähle ein Thema oder erkunde die Erde frei.</p>
+      <h1>Geoatlas <small class="start-zusatz">Version 3.1.0</small></h1><p class="start-unter">Wähle Klasse und Kapitel – mit Karten am Globus und einer Heftseite zum Abschluss. Oder wähle ein Thema oder erkunde die Erde frei.</p>
       <div class="reiterleiste">${reiterHtml}<button class="reiter frei-knopf" data-t="">Frei erkunden</button></div>
       ${inhalt}${probleme}
       <p class="start-tipps">${beruehrung
@@ -1651,6 +1709,7 @@
   function bindeKarten(el) {
     el.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => oeffneThema(b.dataset.t || null, b.dataset.st != null ? +b.dataset.st : null)));
     el.querySelectorAll('[data-heft]').forEach((b) => (b.onclick = () => { const t = findeThema(b.dataset.heft); if (t) { oeffneThema(t.id, t.stationen.length - 1); zeigeHeft(thema); } }));
+    el.querySelectorAll('[data-blatt]').forEach((b) => (b.onclick = () => { const t = findeThema(b.dataset.blatt); if (t) { oeffneThema(t.id, t.stationen.length - 1); zeigeHeft(thema, 'blatt'); } }));
   }
   function kapitelKarte(k) {
     const buch = K.buchText(k.buch), t = findeThema(k.id), e = einstiegeAn() && k.einstieg;
@@ -1719,7 +1778,7 @@
   });
 
   // Öffentliche Helfer (für Themendateien und die Konsole)
-  Object.assign(G, { fliegeZu, oeffneThema, zeigeStation, zeigeEinstieg, starteQuiz, ansichtKopieren, zeigeHeft, themen: THEMEN, kapitelListe: KAPITEL, ebenen: EBENEN });
+  Object.assign(G, { fliegeZu, oeffneThema, zeigeStation, zeigeEinstieg, starteQuiz, ansichtKopieren, zeigeHeft, zeigeLandInfo, zeigeFakt, themen: THEMEN, kapitelListe: KAPITEL, ebenen: EBENEN });
 
   // Start: Grundkarte, Grenzen, Namen, eigene Inhalte, dann Themendateien laden
   setzeGrundkarte(einst.basis);

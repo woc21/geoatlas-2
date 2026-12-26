@@ -66,4 +66,18 @@ Geoatlas.kapitel({
     ],
     aufgabe: 'Schreibe drei Dinge auf, die für dich zu einem guten Leben gehören.',
   },
+  arbeitsblatt: {
+    aufgaben: [
+      { art: 'atlas', titel: 'Zwei Länder im Vergleich', text: 'Öffne „Frei erkunden“. Tippe Österreich an und klappe „Bevölkerung und Gesellschaft“ auf. Schreibe die Lebenserwartung auf. Suche dann ein Land in Afrika und schreibe auch dort die Lebenserwartung auf. Wie groß ist der Unterschied?', linien: 3,
+        loesung: 'Eigene Lösung. Die Werte stehen im Steckbrief (mit Jahr). In vielen Ländern Afrikas südlich der Sahara ist die Lebenserwartung deutlich niedriger als in Österreich.' },
+      { art: 'richtigfalsch', text: 'Was sagt eine Landkarte mit Durchschnittswerten wirklich? Kreuze an.',
+        aussagen: [['In einem reichen Land sind alle Menschen reich.', false, 'Auch in reichen Ländern gibt es arme Menschen. Die Karte zeigt nur den Durchschnitt.'], ['Lebensqualität bedeutet mehr als Geld.', true], ['Besonders viele Länder mit niedrigem Einkommen liegen in Afrika südlich der Sahara.', true], ['In Österreich gibt es keine Armut.', false, 'Armut gibt es auch in Österreich, zum Beispiel wenn sich eine Familie keine warme Wohnung leisten kann.']] },
+      { art: 'rechnen', titel: 'Was ist ein Durchschnitt?', text: 'Ein Beispiel: Vier Kinder haben Taschengeld: 2 Euro, 2 Euro, 2 Euro und 14 Euro. a) Wie viel haben sie zusammen? b) Wie viel ist das im Durchschnitt pro Kind? c) Passt der Durchschnitt gut zu den meisten Kindern?', linien: 3,
+        loesung: 'a) 20 Euro · b) 20 : 4 = 5 Euro · c) Nein. Drei Kinder haben viel weniger. Der Durchschnitt sagt nicht, wie es jedem Einzelnen geht.' },
+      { art: 'zuordnen', text: 'Was gehört zusammen? Verbinde.',
+        paare: [['Lebenserwartung', 'wie viele Jahre Menschen durchschnittlich leben'], ['Lebensqualität', 'wie gut Menschen leben können'], ['Einkommen', 'Geld, das jemand verdient'], ['Durchschnitt', 'ein mittlerer Wert für eine ganze Gruppe']] },
+      { art: 'offen', titel: 'Ein Tag ohne Strom', stern: true, text: 'Stell dir einen Schultag ohne Strom vor. Beschreibe drei Dinge, die anders wären – vom Aufstehen bis zum Schlafengehen.', linien: 4,
+        loesung: 'Eigene Antwort, z. B. kein Licht am Morgen, kein warmes Wasser, kein Kühlschrank, kein Handy, kein Beamer in der Schule.' },
+    ],
+  },
 });

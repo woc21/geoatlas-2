@@ -69,4 +69,18 @@ Geoatlas.kapitel({
     skizze: 'Zeichne zwei Platten, die aneinander reiben. Zeichne Pfeile für die Bewegung ein und schreibe „Erdbeben“ an die Stelle, wo sie zusammentreffen.',
     aufgabe: 'Schreibe zwei Gefahren aus der Natur auf, die es in Österreich gibt.',
   },
+  arbeitsblatt: {
+    aufgaben: [
+      { art: 'reihenfolge', titel: 'Wie ein Erdbeben entsteht', text: 'Bringe die Sätze in die richtige Reihenfolge.',
+        schritte: ['Zwei Platten bewegen sich langsam aneinander vorbei.', 'Die Platten bleiben aneinander hängen.', 'Es baut sich immer mehr Spannung auf.', 'Die Spannung löst sich mit einem Ruck.', 'Die Erde bebt.'] },
+      { art: 'atlas', text: 'Öffne im Kapitel die Station „Erdbeben – live“. Tippe drei Punkte an. Schreibe auf, in welchem Land oder an welcher Küste es gebebt hat und wie stark. Liegen die Punkte nahe an einer Plattengrenze?', linien: 4,
+        loesung: 'Eigene Lösung mit drei aktuellen Erdbeben. Die meisten liegen an oder nahe den Plattengrenzen. Ohne Internet: gemeinsam die Plattengrenzen ansehen.' },
+      { art: 'zuordnen', titel: 'Gut vorbereitet', text: 'Was hilft wogegen? Verbinde.',
+        paare: [['stabile Häuser', 'stürzen bei einem Beben nicht so leicht ein'], ['Warnsysteme und Übungen', 'Menschen wissen, was zu tun ist'], ['Rettungsdienste und Krankenhäuser', 'Verletzte bekommen schnell Hilfe'], ['Geld für den Wiederaufbau', 'zerstörte Häuser werden neu gebaut']] },
+      { art: 'fehlertext', text: 'Lies den Text genau.',
+        satz: 'Die Platten der Erde bewegen sich sehr [schnell|langsam], nur wenige [Meter|Zentimeter] im Jahr. Besonders viele Erdbeben gibt es rund um den [Atlantik|Pazifik]. Dieses Gebiet heißt Pazifischer [Wasserring|Feuerring].' },
+      { art: 'offen', titel: 'Naturgefahren bei uns', stern: true, text: 'Welche Naturgefahr kann es in deiner Gemeinde geben? Beschreibe sie und nenne eine Schutzmaßnahme, die du kennst oder gesehen hast.', linien: 4,
+        loesung: 'Eigene Antwort, z. B. Hochwasser → Schutzdamm oder Rückhaltebecken; Lawinen → Lawinenverbauung und Schutzwald; Muren → Sperren im Bach.' },
+    ],
+  },
 });

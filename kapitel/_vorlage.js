@@ -49,4 +49,15 @@ Geoatlas.kapitel({
     aufgabe: 'Kurze Aufgabe zum Kapitel (optional).',
     // luecken: ['Wort', 'Wort'],                                         // optional: genau diese Wörter werden zu Lücken
   },
+
+  // Arbeitsblatt (Pflicht): wiederholt und vertieft, ist aber kein zweiter Lückentext. Regeln und alle Aufgabenarten: docs/ERWEITERN.md.
+  // 4 bis 7 Aufgaben, mindestens 3 Arten, mindestens eine Forschungsaufgabe im Geoatlas (art: 'atlas'), eine Sternaufgabe.
+  arbeitsblatt: {
+    aufgaben: [
+      { art: 'zuordnen', titel: 'Was gehört zusammen?', text: 'Verbinde.', paare: [['links 1', 'rechts 1'], ['links 2', 'rechts 2'], ['links 3', 'rechts 3']] },
+      { art: 'atlas', text: 'Öffne im Kapitel die Station „…“. Tippe … an und schreibe auf, was du siehst.', linien: 3, loesung: 'Erwartete Antwort oder Weg zur Lösung.' },
+      { art: 'richtigfalsch', text: 'Kreuze an.', aussagen: [['Eine richtige Aussage.', true], ['Eine falsche Aussage.', false, 'So ist es richtig.'], ['Noch eine richtige Aussage.', true]] },
+      { art: 'offen', titel: 'Zum Weiterdenken', stern: true, text: 'Eine Frage, die eine eigene Meinung oder einen Transfer verlangt.', linien: 4, loesung: 'Eigene Antwort; worauf es ankommt.' },
+    ],
+  },
 });

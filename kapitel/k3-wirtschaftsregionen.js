@@ -17,6 +17,21 @@ Geoatlas.kapitel({
 
   ausThemen: { oesterreich: ['bundeslaender', 'bl-bip'] },
 
+  // Qualitätsraster (docs/ERWEITERN.md): 1 Rätsel ✓ · 2 alle tun etwas ✓ · 3 Globus nötig ✓ · 4 führt zu Station 1 ✓ · 5 Sprache ✓
+  // 6 höchstens 4 Schritte ✓, Dauer nur geschätzt – mit Stoppuhr noch nicht erprobt · 7 keine Zahlen ✓ · 8 Technik ✓ · 9 Lehrerhinweis ✓ · 10 ohne Tastatur ✓
+  // Noch offen: Der Satellitenausschnitt (Erzberg) wurde am echten Gerät noch nicht angesehen.
+  einstieg: {
+    art: 'Rätselbild', dauer: 'ca. 5 Minuten',
+    lehrer: '**Ablauf:** Bild zeigen, 30 Sekunden still schauen lassen. Dann schreibt jedes Kind einen Tipp auf und hält ihn hoch. Nach „Lösung zeigen“ in Schritt 2 Antworten zurufen lassen.\n\n**Mögliche Antworten:** „Eine Pyramide“, „Reisterrassen“, „ein Steinbruch“, „ein Bergwerk“. Schritt 2: „von den Feldern“, „von Gemüse und Getreide“, „von Bauernhöfen“.\n\n**Zum Bild:** Der Erzberg bei Eisenerz in der Steiermark. Das Erz wird in Stufen abgebaut, deshalb sieht der Berg wie eine Treppe aus.\n\n**Ohne Internet:** Das Satellitenbild fehlt. Dann mit der Frage aus Schritt 2 beginnen.\n\n**Danach:** Station 1 fliegt in eine flache, fruchtbare Gegend und beantwortet die Frage.',
+    schritte: [
+      { titel: 'Ein Berg mit Stufen', text: 'Dieser Berg liegt in Österreich. Menschen haben ihn so geformt.', raetsel: true, grundkarte: 'satellit',
+        frage: 'Was ist hier passiert? Wovon leben die Menschen in diesem Ort?', loesung: 'Das ist der **Erzberg** in der Steiermark. Hier wird **Eisenerz** abgebaut. Daraus wird Eisen und Stahl gemacht.',
+        ansicht: { lon: 14.912, lat: 47.525, hoehe: 9000 }, flugdauer: 3 },
+      { titel: 'Und anderswo?', text: 'Nicht überall liegt Erz im Berg. Jede Gegend hat andere Voraussetzungen.', aufloesung: true, grundkarte: 'satellit', ansicht: 'oesterreich',
+        frage: 'Wovon leben Menschen dort, wo das Land flach und der Boden fruchtbar ist?' },
+    ],
+  },
+
   stationen: [
     { titel: 'Agrarregion: Marchfeld',
       text: 'Östlich von Wien liegt das **Marchfeld**: flach, fruchtbar und mit warmem, eher trockenem Klima. Hier wird viel **Gemüse** und **Getreide** angebaut, oft mit Bewässerung.',
@@ -51,5 +66,19 @@ Geoatlas.kapitel({
     },
     begriffe: [['Zentralraum', 'dicht besiedeltes Gebiet um eine große Stadt mit vielen Betrieben']],
     skizze: 'Zeichne einen Umriss von Österreich. Markiere aus jeder Zeile der Tabelle ein Beispiel. Nimm drei Farben.',
+  },
+  arbeitsblatt: {
+    aufgaben: [
+      { art: 'zuordnen', titel: 'Voraussetzung und Wirtschaft', text: 'Verbinde jede natürliche Voraussetzung mit der passenden Wirtschaftsform.',
+        paare: [['flaches Land, fruchtbarer Boden, warm', 'Ackerbau und Gemüse'], ['hohe Berge, Schnee im Winter', 'Wintertourismus'], ['Fluss, Bahn und Autobahn', 'Industrie'], ['Seen und schöne Landschaft', 'Sommertourismus']] },
+      { art: 'atlas', titel: 'Drei Regionen von oben', text: 'Suche im Geoatlas (Grundkarte „Satellit“) nacheinander: das Marchfeld, Sölden und Linz. Beschreibe zu jedem Ort in einem Satz, woran du die Wirtschaftsform erkennst.', linien: 4,
+        loesung: 'Marchfeld: große, ebene Felder. Sölden: Skipisten, Lifte und viele Hotels im engen Tal. Linz: großes Werksgelände mit Hafen und Gleisen an der Donau.' },
+      { art: 'tabelle', titel: 'Tourismus hat zwei Seiten', text: 'Ein Bergdorf lebt vom Wintertourismus. Trage je zwei Vorteile und zwei Nachteile ein.',
+        kopf: ['Vorteile für das Dorf', 'Nachteile für das Dorf'], zeilen: [['?Arbeitsplätze in Hotels und bei Liften', '?viel Verkehr in der Saison'], ['?Einnahmen für Betriebe und Gemeinde', '?hoher Verbrauch von Wasser, Energie und Boden']] },
+      { art: 'fehlertext', text: 'Lies den Text genau.',
+        satz: 'Das Marchfeld liegt [westlich|östlich] von Wien. Dort ist das Land [steil|flach] und fruchtbar. Industrie gibt es vor allem in den Zentralräumen, zum Beispiel im Raum Linz–Wels–[Lienz|Steyr]. Das BIP pro Kopf zeigt die [Einwohnerzahl|Wirtschaftsleistung] je Einwohnerin und Einwohner.' },
+      { art: 'offen', titel: 'Wovon lebt meine Region?', stern: true, text: 'Welche Wirtschaftsform ist in deiner Region besonders wichtig: Landwirtschaft, Tourismus oder Industrie? Nenne zwei Beispiele für Betriebe und erkläre, warum sie gerade hier sind.', linien: 4,
+        loesung: 'Eigene Antwort mit zwei Betrieben und einer Begründung über natürliche Voraussetzungen oder Verkehrswege.' },
+    ],
   },
 });

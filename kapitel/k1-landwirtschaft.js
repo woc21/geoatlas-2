@@ -65,4 +65,18 @@ Geoatlas.kapitel({
     ],
     skizze: 'Zeichne einen einfachen Umriss von Österreich. Male das Gebiet mit den großen Feldern gelb an und das Gebiet mit den vielen Wiesen grün.',
   },
+  arbeitsblatt: {
+    aufgaben: [
+      { art: 'tabelle', titel: 'Vom Acker oder vom Tier?', text: 'Ordne die Lebensmittel ein: Brot · Milch · Erdäpfel · Eier · Zucker · Käse · Haferflocken · Schinken.',
+        kopf: ['Ackerbau', 'Viehhaltung'], zeilen: [['?Brot', '?Milch'], ['?Erdäpfel', '?Eier'], ['?Zucker', '?Käse'], ['?Haferflocken', '?Schinken']] },
+      { art: 'atlas', titel: 'Flug über Österreich', text: 'Suche im Geoatlas das Marchfeld östlich von Wien (Grundkarte „Satellit“). Fliege dann nach Westen in die Alpen, zum Beispiel nach Tirol. Beschreibe in zwei Sätzen, wie sich die Flächen verändern.', linien: 3,
+        loesung: 'Im Osten sieht man große, bunte Rechtecke: Felder für den Ackerbau. In den Alpen sieht man Wald, grüne Wiesen und Almen, Felsen und Schnee.' },
+      { art: 'zuordnen', titel: 'Wovon hängt die Ernte ab?', text: 'Verbinde jede Ursache mit ihrer Folge.',
+        paare: [['Es regnet wochenlang nicht.', 'Die Pflanzen vertrocknen.'], ['Ein Hagelsturm zieht über das Feld.', 'Die Pflanzen werden zerschlagen.'], ['Der Boden ist tief und fruchtbar.', 'Das Getreide wächst gut.'], ['Der Hang ist steil und es ist kühl.', 'Hier gibt es Wiesen und Almen statt Äckern.']] },
+      { art: 'richtigfalsch', text: 'Kreuze an.',
+        aussagen: [['In Österreich arbeiten die meisten Menschen in der Landwirtschaft.', false, 'In Österreich arbeiten nur wenige Menschen in der Landwirtschaft. Maschinen erledigen viel Arbeit.'], ['Auf Almen in den Alpen weiden im Sommer Kühe.', true], ['In Wüsten gibt es kaum Landwirtschaft, weil es zu trocken ist.', true], ['Wein und Obst wachsen auf Almen besonders gut.', false, 'Wein und Obst brauchen Wärme. Sie wachsen in tieferen, warmen Gebieten.']] },
+      { art: 'offen', titel: 'Mein Frühstück auf der Landkarte', stern: true, text: 'Schreibe auf, was du heute gefrühstückt hast. Überlege zu zwei Lebensmitteln: Könnte das aus Österreich kommen? Woran könntest du es erkennen?', linien: 4,
+        loesung: 'Eigene Antwort. Die Herkunft steht oft auf der Verpackung (z. B. „Hergestellt in …“, Herkunftszeichen).' },
+    ],
+  },
 });

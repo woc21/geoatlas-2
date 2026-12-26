@@ -19,6 +19,7 @@
   <script src="../atlas/kern.js"></script>
   <script src="../daten/laender.js"></script>
   <script src="../daten/weltbank.js"></script>
+  <script src="../daten/laenderfakten.js"></script>
   <script src="../daten/haefen.js"></script>
   <script src="../daten/eu.js"></script>
   <script src="../daten/orte.js"></script>
@@ -33,6 +34,7 @@
   </script>
   <script src="../themen/liste.js"></script>
   <script src="../themen/heftseiten.js"></script>
+  <script src="../themen/arbeitsblaetter.js"></script>
   <script src="../kapitel/liste.js"></script>
   <script>
     const dateien = Geoatlas.themenDateien.concat(['_vorlage.js']).map((f) => '../themen/' + f)
@@ -290,6 +292,43 @@
         test(`Kapitel „${k.titel}“: keine Warnungen (Ebenen, Lehrplan, Ziele vollständig)`, () => gleich(p.warnungen, []));
         test(`Kapitel „${k.titel}“: als Thema gültig, Quelle jeder Ebene vollständig`, () => { const t = K.kapitelAlsThema(k, themen); const q = K.pruefeThema(t); return gleich([q.fehler, q.warnungen], [[], []]); });
       }
+
+      // Version 3.1: Einstiege in allen Klassen, Arbeitsblätter, Länder-Steckbrief
+      const D = Geoatlas.daten, TB = Geoatlas.themenBlaetter || {};
+      test('Jedes Kapitel aller vier Klassen hat einen Einstieg (36)', () => gleich([kapitel.filter((k) => k.id !== 'k1-beispiel' && !k.einstieg).map((k) => k.id), mitEinstieg.length], [[], 36]));
+      test('Jeder Einstieg hat sein abgehaktes Qualitätsraster im Lehrerhinweis-Format (Ablauf, Ohne Internet, Danach)', () => gleich(mitEinstieg.filter((k) => !/\*\*Ablauf:\*\*/.test(k.einstieg.lehrer) || !/\*\*Danach:\*\*/.test(k.einstieg.lehrer)).map((k) => k.id), []));
+      const mitBlatt = kapitel.filter((k) => k.id !== 'k1-beispiel').map((k) => [k, k.arbeitsblatt]).concat(alleThemen.map((t) => [t, TB[t.id]]));
+      test(`Jedes Kapitel und jedes Thema hat ein Arbeitsblatt (${mitBlatt.length})`, () => gleich([mitBlatt.filter(([, b]) => !b).map(([t]) => t.id), mitBlatt.length], [[], 48]));
+      test('Kein Arbeitsblatt ohne Thema', () => gleich(Object.keys(TB).filter((id) => !themen.some((t) => t.id === id)), []));
+      test('Alle Arbeitsblätter bestehen die Prüfung (4–7 Aufgaben, 3 Arten, eine Atlas-Aufgabe)', () => gleich(mitBlatt.filter(([, b]) => b).map(([t, b]) => [t.id, K.pruefeArbeitsblatt(b)]).filter((x) => x[1].length), []));
+      test('Arbeitsblatt ist kein zweiter Lückentext: keine Aufgabe wiederholt einen Absatz der Heftseite', () => gleich(mitBlatt.filter(([t, b]) => { const h = t.heft || D && Geoatlas.themenHefte[t.id] || {}, abs = String(h.merktext || '').replace(/\*\*/g, '').split(/\n+/).filter((a) => a.length > 40); return b && b.aufgaben.some((a) => abs.some((x) => String(a.text + ' ' + (a.satz || '')).replace(/\[[^\]|]+\|([^\]]+)\]/g, '$1').includes(x))); }).map(([t]) => t.id), []));
+      test('Arbeitsblatt: jedes hat eine Sternaufgabe zum Weiterdenken', () => gleich(mitBlatt.filter(([, b]) => b && !b.aufgaben.some((a) => a.stern)).map(([t]) => t.id), []));
+      const AB = { arbeitsblatt: { aufgaben: [
+        { art: 'tabelle', text: 'Trage ein, was fehlt.', kopf: ['A', 'B'], zeilen: [['Wien', '?GEHEIM1'], ['Graz', '?Mur']] },
+        { art: 'fehlertext', text: 'Lies genau.', satz: 'Wien liegt an der [FALSCH1|GEHEIM2]. Graz liegt an der [Enns|Mur].' },
+        { art: 'atlas', text: 'Suche <b>Wien</b> im Geoatlas.', loesung: 'GEHEIM3' },
+        { art: 'richtigfalsch', text: 'Kreuze an.', aussagen: [['Die Erde ist rund.', true], ['Wien liegt am Meer.', false, 'GEHEIM4'], ['Graz liegt an der Mur.', true]] },
+        { art: 'raetsel', text: 'Welches Wort ist das?', woerter: [['Donau', 'Fluss'], ['Wien', 'Stadt'], ['Alpen', 'Gebirge']] }] }, titel: 'T <i>x</i>' };
+      test('Arbeitsblatt-Probe ist gültig', () => gleich(K.pruefeArbeitsblatt(AB.arbeitsblatt), []));
+      test('Arbeitsblatt: Schülerfassung verrät keine Lösung, Lösungsblatt zeigt alle', () => { const a = K.arbeitsblattHtml(AB, false), l = K.arbeitsblattHtml(AB, true); return gleich([[1, 2, 3, 4].map((n) => a.includes('GEHEIM' + n)), [1, 2, 3, 4].map((n) => l.includes('GEHEIM' + n)), a.includes('FALSCH1'), />Donau</.test(a)], [[false, false, false, false], [true, true, true, true], true, false]); });
+      test('Arbeitsblatt: HTML aus Texten wird nicht ausgeführt', () => { const a = K.arbeitsblattHtml(AB, false); return gleich([a.includes('<b>Wien</b>'), a.includes('<i>x</i>')], [false, false]); });
+      test('Arbeitsblatt-Prüfung meldet: zu wenige Aufgaben, zu wenige Arten, keine Atlas-Aufgabe', () => gleich(K.pruefeArbeitsblatt({ aufgaben: [{ art: 'offen', text: 'Schreibe etwas auf.', loesung: 'x' }] }).length >= 3, true));
+      test('Arbeitsblatt-Prüfung meldet eine Atlas-Aufgabe ohne Lösung', () => gleich(K.pruefeArbeitsblatt({ aufgaben: AB.arbeitsblatt.aufgaben.map((a) => (a.art === 'atlas' ? { art: 'atlas', text: a.text } : a)) }).length, 1));
+      test('Mischen: gleiche Saat gleiche Folge, nie die Ausgangsreihenfolge, nichts geht verloren', () => { const a = K.mischFolge(5, 'x'), b = K.mischFolge(5, 'x'); return gleich([a, a.slice().sort(), [2, 3, 4, 5, 6].some((n) => K.mischFolge(n, 'saat' + n).every((v, i) => v === i))], [b, [0, 1, 2, 3, 4], false]); });
+      test('Buchstabensalat: alle Buchstaben bleiben, das Wort steht nicht lesbar da', () => { const w = K.mischWort('Eisenstadt').split(' '); return gleich([w.slice().sort().join(''), w.join('') === 'EISENSTADT'], [[...'EISENSTADT'].sort().join(''), false]); });
+      const fAut = K.landFakten('AUT', D), zeilenAut = fAut.flatMap((g) => g.zeilen);
+      test('Steckbrief Österreich: vier Bereiche (Naturraum, Bevölkerung, Wirtschaft, Mensch und Umwelt), je mindestens 8 Zeilen', () => gleich([fAut.map((g) => g.id), fAut.every((g) => g.zeilen.length >= 8)], [['natur', 'mensch', 'wirtschaft', 'umwelt'], true]));
+      test('Steckbrief: Bereiche nennen ihr Teilgebiet der Geographie, das vierte ist die integrative Geographie', () => gleich(K.FAKTEN.map((g) => g.fach), ['Physische Geographie', 'Humangeographie', 'Wirtschaftsgeographie', 'Integrative Geographie']));
+      test('Steckbrief Österreich: Binnenstaat mit 8 Nachbarn, längste Grenze mit Deutschland', () => { const n = zeilenAut.find((z) => z.schluessel === 'nb:AUT'); return gleich([zeilenAut.some((z) => /Binnenstaat/.test(z.text || '')), n.laender.length, n.laender[0].iso], [true, 8, 'DEU']); });
+      test('Steckbrief: Zahl stimmt mit den Weltbank-Daten überein (Lebenserwartung Österreich)', () => gleich(zeilenAut.find((z) => z.schluessel === 'wb:SP.DYN.LE00.IN').wert, K.wertVon(D.weltbank.indikatoren['SP.DYN.LE00.IN'].werte.AUT).wert));
+      test('Steckbrief: unbekanntes Land ergibt leere Bereiche statt eines Fehlers', () => gleich(K.landFakten('XXX', D).flatMap((g) => g.zeilen).length, 0));
+      const schluessel = [...new Set(['AUT', 'BRA', 'NER', 'JPN', 'AUS'].flatMap((i) => K.landFakten(i, D).flatMap((g) => g.zeilen.flatMap((z) => [z.schluessel].concat((z.teile || []).map((t) => t.schluessel), (z.chips || []).map((c) => c.schluessel))))))].filter(Boolean);
+      test(`Steckbrief: jede anklickbare Angabe ergibt eine gültige Karte mit Quelle, Stand und Genauigkeit (${schluessel.length})`, () => gleich([schluessel.length > 60, schluessel.map((s) => { const e = K.faktEbene(s, D); if (!e) return s + ': keine Ebene'; const p = K.pruefeThema({ id: 'x', titel: 'x', ebenen: [e], stationen: [{ titel: 's', text: 't', ebenen: [e.id] }] }); return p.fehler.length ? s + ': ' + p.fehler[0] : !(e.quelle && e.stand && e.genauigkeit) ? s + ': Angaben fehlen' : null; }).filter(Boolean)], [true, []]));
+      test('Steckbrief-Karte: Platz in der Rangfolge passt zu den Werten (größte Fläche: Russland)', () => gleich([K.faktRang(D.laenderfakten.felder.flaeche.werte, 'RUS').rang, K.faktRang(D.laenderfakten.felder.flaeche.werte, 'XXX')], [1, null]));
+      test('Länderfakten: Quelle mit Lizenz, Stand und Genauigkeit vorhanden', () => gleich([D.laenderfakten.quelle.lizenz, !!D.laenderfakten.stand, !!D.laenderfakten.genauigkeit, /^https:/.test(D.laenderfakten.quelle.url)], ['Public Domain', true, true, true]));
+      test('Länderfakten: Prozentangaben liegen zwischen 0 und 100 (Staatsschulden dürfen über 100 % des BIP liegen)', () => gleich(Object.entries(D.laenderfakten.felder).filter(([k, f]) => /^%/.test(f.einheit || '') && k !== 'schulden').flatMap(([k, f]) => Object.entries(f.werte).filter(([, v]) => { const w = K.wertVon(v).wert; return w < 0 || w > 100; }).map(([i]) => k + ':' + i)), []));
+      test('Länderfakten: Länderkürzel gibt es im Atlas, auch bei Nachbarn und Handelspartnern', () => { const iso = new Set(L.map((l) => l.iso)), t = D.laenderfakten.texte; return gleich(Object.entries(t).flatMap(([i, x]) => [i].concat((x.nachbarn || []).map((n) => n[0]), (x.exportpartner || []).filter(Array.isArray).map((n) => n[0]), (x.importpartner || []).filter(Array.isArray).map((n) => n[0]))).filter((i) => !iso.has(i)).slice(0, 5), []); });
+      test('Länderfakten: Nachbarschaft gilt in beide Richtungen (Stichprobe Österreich)', () => gleich(D.laenderfakten.texte.AUT.nachbarn.filter(([i]) => !(D.laenderfakten.texte[i].nachbarn || []).some((n) => n[0] === 'AUT')).map((n) => n[0]), []));
 
       const fehler = erg.filter((e) => e[1]);
       document.getElementById('summe').innerHTML = fehler.length ? `<span class="fehler">${fehler.length} von ${erg.length} Tests fehlgeschlagen</span>` : `<span class="ok">Alle ${erg.length} Tests bestanden</span>`;

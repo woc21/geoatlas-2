@@ -68,4 +68,18 @@ Geoatlas.kapitel({
     ],
     skizze: 'Zeichne einen Kreis als Erde. Zeichne die wichtigsten Linien des Gradnetzes ein und beschrifte sie.',
   },
+  arbeitsblatt: {
+    aufgaben: [
+      { art: 'zuordnen', text: 'Was gehört zusammen? Verbinde mit Linien.',
+        paare: [['Äquator', 'teilt die Erde in Nord- und Südhalbkugel'], ['Nullmeridian', 'läuft durch Greenwich in London'], ['Breitenkreise', 'laufen rund um die Erde'], ['Längenkreise', 'laufen vom Nordpol zum Südpol'], ['Maßstab', 'sagt, wie stark eine Karte verkleinert ist']] },
+      { art: 'rechnen', titel: 'Rechne mit dem Maßstab', text: 'Eine Wanderkarte hat den Maßstab 1 : 100 000. Dort ist 1 cm auf der Karte in Wirklichkeit 1 km. a) Zwei Orte sind auf der Karte 4 cm voneinander entfernt. Wie weit ist das wirklich? b) Ein See ist in Wirklichkeit 2 km lang. Wie lang ist er auf der Karte?', linien: 3,
+        loesung: 'a) 4 km · b) 2 cm' },
+      { art: 'atlas', text: 'Schalte im Kapitel die Linien des Gradnetzes ein. Suche diese drei Städte im Suchfeld und kreuze im Heft an: Liegt die Stadt auf der Nord- oder auf der Südhalbkugel? Sydney, Kairo, Buenos Aires.', linien: 2,
+        loesung: 'Sydney: Südhalbkugel · Kairo: Nordhalbkugel · Buenos Aires: Südhalbkugel.' },
+      { art: 'reihenfolge', titel: 'Immer näher heran', text: 'Du zoomst vom Weltall bis zu deiner Schule. Nummeriere von 1 (ganz weit weg) bis 6 (ganz nah).',
+        schritte: ['Welt', 'Europa', 'Österreich', 'Bundesland', 'Gemeinde', 'Schule'] },
+      { art: 'offen', titel: 'Schatzsuche', stern: true, text: 'Erfinde eine Schatzkarte für deine Sitznachbarin oder deinen Sitznachbarn: Nenne einen Ort nur mit Halbkugel und einem Hinweis, zum Beispiel „Nordhalbkugel, nahe am Polarkreis, Hauptstadt eines Landes“. Die andere Person sucht am Globus.', linien: 3,
+        loesung: 'Eigene Lösung. Wichtig: Die Angabe nennt Nord oder Süd, Ost oder West und einen Hinweis, der sich am Globus prüfen lässt.' },
+    ],
+  },
 });

@@ -68,4 +68,18 @@ Geoatlas.kapitel({
     skizze: 'Zeichne die Erde mit einer Lufthülle. Zeichne Sonnenstrahlen, die hineinkommen, und Wärmestrahlen, die zum Teil zurückgehalten werden.',
     aufgabe: 'Schreibe zwei Dinge auf, die du selbst für das Klima tun kannst.',
   },
+  arbeitsblatt: {
+    aufgaben: [
+      { art: 'tabelle', titel: 'Wetter oder Klima?', text: 'Entscheide bei jedem Satz und schreibe „Wetter“ oder „Klima“ dazu.',
+        kopf: ['Satz', 'Wetter oder Klima?'], zeilen: [['Heute Nachmittag gibt es ein Gewitter.', '?Wetter'], ['In der Sahara ist es das ganze Jahr sehr trocken.', '?Klima'], ['Morgen wird es kälter als heute.', '?Wetter'], ['In den Alpen sind die Winter meist schneereich.', '?Klima']] },
+      { art: 'reihenfolge', titel: 'So entsteht der Klimawandel', text: 'Bringe die Sätze in die richtige Reihenfolge.',
+        schritte: ['Menschen verbrennen Kohle, Erdöl und Erdgas.', 'Dabei kommt mehr CO₂ in die Luft.', 'Die Luft hält mehr Wärme auf der Erde fest.', 'Es wird auf der Erde wärmer.', 'Hitze, Trockenheit und Starkregen werden häufiger.'] },
+      { art: 'atlas', text: 'Öffne „Frei erkunden“, tippe Österreich an und klappe „Mensch und Umwelt“ auf. Tippe bei „CO₂-Ausstoß pro Kopf“ auf „Karte“. Tippe danach zwei andere Länder an und vergleiche: Wer stößt pro Person mehr aus, wer weniger als Österreich?', linien: 3,
+        loesung: 'Eigene Lösung mit zwei Ländern und Werten aus dem Steckbrief. Meist gilt: Reiche Länder stoßen pro Person mehr aus als arme Länder.' },
+      { art: 'auswahl', titel: 'Klima-Check im Alltag', text: 'Was ist besser für das Klima? Kreuze an.',
+        fragen: [['Zwei Kilometer zur Schule:', ['mit dem Auto gebracht werden', 'mit dem Rad fahren', 'ist egal'], 1], ['Im Jänner im Geschäft:', ['Erdbeeren aus Übersee', 'Äpfel aus Österreich', 'ist egal'], 1], ['Wenn du aus dem Zimmer gehst:', ['Licht brennen lassen', 'Licht ausschalten', 'Fenster kippen und heizen'], 1]] },
+      { art: 'offen', titel: 'Unser Klassen-Versprechen', stern: true, text: 'Schlage eine Sache vor, die deine Klasse eine Woche lang für das Klima ausprobieren könnte. Erkläre, warum sie hilft.', linien: 3,
+        loesung: 'Eigene Antwort, z. B. eine Woche zu Fuß oder mit dem Rad kommen: Dann wird kein Benzin oder Diesel verbrannt, es entsteht weniger CO₂.' },
+    ],
+  },
 });

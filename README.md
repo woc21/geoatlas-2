@@ -1,7 +1,7 @@
 # Geoatlas 2
 
 Interaktiver 3D-Globus für den Geographie- und Wirtschaftsbildungsunterricht (GW) – zum Zeigen, Erkunden und Besprechen.
-Stand: 26.12.2026 · Version 3.0.1
+Stand: 26.12.2026 · Version 3.1.0
 
 **Verhältnis zu Version 1:** Die Unterrichtsversion [woc21/geoatlas](https://github.com/woc21/geoatlas) (0.5.0) bleibt unverändert bestehen. Dieses Repository ist eine eigene Kopie.
 Beide liegen unter derselben Domain, deshalb hat Version 2 eigene Speichernamen (`atlas2-…`). Marker und Einstellungen aus Version 1 erscheinen hier nicht von selbst; Übernahme: in Version 1 „Sicherung speichern“, hier „Datei öffnen …“.
@@ -10,10 +10,18 @@ Beide liegen unter derselben Domain, deshalb hat Version 2 eigene Speichernamen 
 
 | Version | Datum | Was ist neu |
 |---|---|---|
+| 3.1.0 | 26.12.2026 | Länder-Steckbrief mit vier Aufklappbereichen und Karten zu jeder Angabe; Einstiege für alle 36 Kapitel; eigenes Arbeitsblatt zu jedem Kapitel und Thema |
 | 3.0.1 | 26.12.2026 | Sieben Fehler behoben: Quiz (Auflösen, Neustart, ausgeblendete Karte), eigene Grundkarte bleibt erhalten, drei Texte berichtigt |
 | 3.0.0 | 26.12.2026 | Prüfbericht umgesetzt: Erdbeben-Einstieg repariert, Lückentext neu, Heftseiten überarbeitet, Einstiege für die ganze 1. Klasse, Abstimmung bleibt gespeichert, Themen-Karten mit Heftseite, größere Schrift am Beamer, automatische Ablauftests |
 | 2.0.0 | 25.12.2026 | Einstiege vor Station 1 (drei Probekapitel: Erdbeben, Energie, Europa); Heftseite auch für alle 12 Themen; Heftseite als Text, Lückentext und Lösungsblatt, Druck auf A4; Kapitelsuche, „Weiter, wo du warst“, Schriftgröße der Karte, größere Tippflächen |
 | 0.5.0 | 06.12.2026 | Ausgangsstand aus Version 1: Menü „Unterricht“ mit 36 Kapiteln und Heftseiten |
+
+## Neu in 3.1
+
+- **Länder-Steckbrief:** Unter Hauptstadt, Einwohnerzahl und BIP stehen vier Aufklappbereiche: **Naturraum** (physische Geographie), **Bevölkerung und Gesellschaft** (Humangeographie), **Wirtschaft** (Wirtschaftsgeographie) und **Mensch und Umwelt** (integrative Geographie). Je Land sind das rund 50 Angaben, zum Beispiel Nachbarländer mit Grenzlänge, höchster Punkt, Klima, Naturgefahren, Bodennutzung, Medianalter, Geburten, Wanderung, Handelspartner, Ungleichheit, Kraftwerke, Feinstaub, Umweltprobleme.
+- **Jede Angabe als Karte:** Der Knopf „Karte“ färbt den Globus nach dieser Angabe. Bei Zahlen zeigt ein Balken, wo das Land zwischen dem kleinsten und dem größten Wert liegt, mit Österreich als Vergleich und dem Rang. Stichworte wie „Erdbeben“ oder „Entwaldung“ zeigen alle Länder, bei denen die Quelle dasselbe nennt. Die Karte bleibt beim Antippen weiterer Länder stehen. Welche Bereiche offen sind, merkt sich das Gerät.
+- **Einstiege für alle 36 Kapitel:** Neu sind 26 Einstiege in der 2. bis 4. Klasse (Rätselbild, Schätzfrage, Behauptung, Geschichte). Jeder hat einen Hinweis für die Lehrperson.
+- **Arbeitsblatt:** Die Leiste über der Heftseite heißt jetzt „Heftseite · Lückentext · Arbeitsblatt · Lösung“. Die Heftseite hält den Stoff fest. Das Arbeitsblatt wiederholt und vertieft ihn mit vier bis sieben Aufgaben: zuordnen, richtig oder falsch, Reihenfolge, Tabelle, Fehlertext, Buchstabensalat, Rechnen, Zeichnen, Auswahl, offene Fragen und mindestens eine Forschungsaufgabe im Geoatlas. Die letzte Aufgabe (★) ist zum Weiterdenken. „Lösung“ zeigt das Lösungsblatt zur gerade offenen Fassung. Es gibt 48 Arbeitsblätter (36 Kapitel, 12 Themen); Kapitel- und Themenkarten haben einen Knopf „Arbeitsblatt“.
 
 ## Behoben in 3.0.1
 
@@ -36,9 +44,9 @@ Beide liegen unter derselben Domain, deshalb hat Version 2 eigene Speichernamen 
 
 ## Geplant
 
-Nicht in 3.0 enthalten; Beschreibung und Abnahmekriterien stehen im [Prüfbericht](docs/PRUEFBERICHT_v2.0.md) unter „Auftrag für Version 3.0“:
+Noch nicht enthalten; Beschreibung und Abnahmekriterien stehen im [Prüfbericht](docs/PRUEFBERICHT_v2.0.md) unter „Auftrag für Version 3.0“:
 
-- **S1** Einstiege für die 2. bis 4. Klasse (Ideen je Kapitel im Bericht) und für die Themen
+- **S1** Einstiege für die Themen (für alle Kapitel seit 3.1 erledigt)
 - **S6** Punkte und Abzeichen, nur auf dem Gerät und ohne Namen · **S7** Lückentext am Gerät lösen
 - **K1** Befehlsfeld · **K2** Klimazonen-Ebene · **K4** Barrierefreiheit · **K5** Fußzeile und zwei Lückentexte je A4-Blatt
 
@@ -60,6 +68,7 @@ Der Startbildschirm öffnet mit dem Reiter **„Unterricht: Kapitel“**:
 4. **Ins Heft:** Die letzte Station ist immer die **Heftseite**: Merktext, Tabelle, wichtige Begriffe, Skizzen-Auftrag – groß, hell,
    zum Abschreiben. Taste **H** zeigt sie jederzeit, **A−/A+** ändern die Schriftgröße, **Drucken** macht ein Blatt oder PDF. Der Knopf
    „Heftseite“ auf der Kapitelkarte springt direkt dorthin.
+5. **Arbeitsblatt:** Über der Heftseite lässt sich auf „Lückentext“ und „Arbeitsblatt“ umschalten; „Lösung“ zeigt das passende Lösungsblatt. Der Knopf „Arbeitsblatt“ auf der Kapitelkarte öffnet es direkt.
 
 Links und QR-Codes funktionieren wie bei Themen: `#thema=k1-erdbeben&station=3&schueler`.
 
@@ -104,7 +113,7 @@ mit „Lösungen ausblenden“ die Lösungen. Der Einstieg ist für die gemeinsa
 | Stationen durchgehen | „Weiter ›“ bzw. Pfeiltasten, Leertaste, Bild↓/Bild↑ (funktioniert mit Präsentations-Klicker) |
 | Station aus-/einblenden | Taste **S** oder „–“ an der Karte |
 | Präsentationsmodus | Taste **P**: weniger Knöpfe, größere Schrift · **F** = Vollbild |
-| Land anklicken | Steckbrief: Hauptstadt, Einwohner, BIP/Kopf, Beschäftigte nach Sektoren, Werte des Themas, Quellen |
+| Land anklicken | Steckbrief: Hauptstadt, Einwohner, BIP/Kopf, Beschäftigte nach Sektoren, Werte des Themas, Quellen; darunter vier Aufklappbereiche (Naturraum, Bevölkerung und Gesellschaft, Wirtschaft, Mensch und Umwelt) mit „Karte“-Knöpfen |
 | Ebenen | Taste **E**: Themenebenen ein/aus, Deckkraft, Legende, „i“ = Quelle und Datenstand; Grundkarte (Satellit, Landkarte, Relief, Schlicht), Globus/flache Karte |
 | Zeitleiste | erscheint automatisch bei Zeit-Ebenen (z. B. EU-Erweiterung) – Regler oder ▶ |
 | Suchen | Feld oben (Taste **/**): Länder und Städte sofort, alles andere „online suchen“ |
@@ -166,6 +175,7 @@ Was dauerhaft und für alle Klassen gelten soll, gehört als Themendatei in `the
 |---|---|---|---|
 | Ländergrenzen, Ländernamen (deutsch), Hauptstädte, Städte, Häfen | [Natural Earth](https://www.naturalearthdata.com/) 1:50 Mio. (Häfen 1:10 Mio.) | Version 5.2.0-pre, abgerufen 28.11.2026 | Public Domain |
 | 27 Länderkennzahlen (Sektoren, BIP, Bevölkerung, Lebenserwartung, Strom, Wasser, Landwirtschaft, CO₂, Energie, Wald, Internet, Demografie, Inflation, Arbeitslosigkeit, Export) und Einkommensgruppen | [Weltbank, World Development Indicators](https://data.worldbank.org/) | abgerufen 28.11.2026, je Land jüngster Wert (meist 2024/2025); Werte, die über 10 Jahre älter als der neueste sind, weggelassen | CC BY 4.0 |
+| Zusätzliche Länderfakten im Steckbrief (Fläche, Grenzen, Nachbarn, Höhen, Klima, Naturgefahren, Bodennutzung, Medianalter, Geburten, Sterbefälle, Wanderung, Handelspartner, Gini, Kraftwerke, Feinstaub, Umweltprobleme u. a.) | [CIA: The World Factbook](https://github.com/factbook/factbook.json), Archiv als JSON; aufbereitet mit `werkzeuge/laenderfakten_aufbereiten.py` | letzter Archivstand vor der Einstellung des Factbook im Februar 2026, abgerufen 26.12.2026; Bezugsjahr je Wert | Public Domain |
 | Bezirke: Einwohner 2017 und 2024, Fläche, Anzahl der Gemeinden | [Eurostat/GISCO, Local Administrative Units](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/local-administrative-units) (Gemeindedaten, Ursprung Statistik Austria), zu 94 politischen Bezirken summiert; Wien als ein Bezirk | Gemeindestand 2024 bzw. 2017 | Wiederverwendung mit Quellenangabe |
 | Bundesländer- und Bezirksgrenzen | [Statistik Austria](https://data.statistik.gv.at) (Stand 01.01.2021), vereinfacht von [F. Perlot](https://github.com/ginseng666/GeoJSON-TopoJSON-Austria) | 2021 | CC BY 4.0 |
 | Bundesländer: Einwohner, Fläche, BIP pro Kopf (KKS), Arbeitslosenquote | [Eurostat](https://ec.europa.eu/eurostat) (NUTS 2 = Bundesländer) | Einwohner 1.1.2025, BIP 2024, Arbeitslosigkeit 2025 | Wiederverwendung mit Quellenangabe |
@@ -186,8 +196,17 @@ Was dauerhaft und für alle Klassen gelten soll, gehört als Themendatei in `the
 | 3D-Gelände (optional) | Cesium ion, eigener kostenloser Schlüssel | – | kostenloses Kontingent; Schlüssel bleibt nur im Browser |
 
 Daten neu laden: `python3 werkzeuge/daten_aufbereiten.py` (Natural Earth und Weltbank; schreibt `daten/*.js`). `daten/eu.js` wird von Hand gepflegt.
+Länderfakten neu erzeugen: `python3 werkzeuge/laenderfakten_aufbereiten.py` (lädt das Factbook-Archiv von GitHub; schreibt `daten/laenderfakten.js`). Das Factbook wird nicht mehr aktualisiert; die Werte altern also.
 
 ## Geprüft und nicht geprüft
+
+### Version 3.1.0 (26.12.2026)
+
+- `test/tests.html`: 609 Tests bestanden (41 neu: Einstieg in jedem Kapitel, Arbeitsblatt für jedes Kapitel und Thema samt Prüfregeln, keine Lösung auf der Schülerfassung, Steckbrief-Bereiche, jede anklickbare Angabe ergibt eine gültige Karte mit Quelle, Stand und Genauigkeit).
+- `test/ablauf.html`: 366 Prüfungen bestanden, darin neu die Teile „Länder-Steckbrief“ und „Arbeitsblatt“; das Durchschalten öffnet jetzt bei allen 48 Kapiteln und Themen auch Arbeitsblatt und Lösungsblatt.
+- Ausgeführt in Chromium per `file://`, ohne Zugriff auf Kartenbilder. Steckbrief (Brasilien, Karte „Wald“) und ein Arbeitsblatt samt Lösung als A4-PDF angesehen.
+- Länderfakten: Stichproben für Österreich, Brasilien, Niger, Japan, Australien, Ägypten gelesen. Prozentwerte außerhalb 0 bis 100 werden beim Aufbereiten verworfen.
+- **Nicht geprüft:** die neuen Satellitenausschnitte der Rätselbilder am echten Gerät (Rotterdam, Naschmarkt, Erzberg, AKH Wien, Wien-Zentrum, Lesachtal, Aralsee, Tokio, UNO-City); die Dauer der neuen Einstiege mit Stoppuhr; die neuen Einstiege und Arbeitsblätter im Unterricht; Ausdruck aller 48 Arbeitsblätter auf Papier (nur eines als PDF angesehen); echtes iPad, Smartboard, Safari, Firefox. Die Factbook-Werte wurden nicht einzeln gegen eine zweite Quelle geprüft.
 
 ### Version 3.0.1 (26.12.2026)
 
@@ -253,6 +272,9 @@ Geprüft am 28.11.2026:
 - Kameraansichten auf Beispielorte (z. B. Marchfeld, Stahlwerk Linz, Pasterze, Rondônia) sind von Hand gesetzt und gerundet.
 - Der Lückentext entsteht automatisch aus dem Fettgedruckten und den Begriffen. Vor dem Ausdrucken ansehen.
 - Das Rätselbild stellt eine beschriftete Grundkarte vorübergehend auf Satellit; danach gilt wieder die eigene Wahl.
+- **Länderfakten:** Sie stammen aus dem Archiv des World Factbook, das seit Februar 2026 nicht mehr aktualisiert wird. Viele Werte sind Schätzungen; das Bezugsjahr steht beim Wert. Klima, Naturgefahren, Bodenschätze und Umweltprobleme sind **Stichworte**, die aus den englischen Texten der Quelle herausgesucht wurden: Fehlt ein Stichwort, heißt das nur, dass die Quelle es nicht nennt. Namen von Bergen und Tiefpunkten stehen in der Schreibweise der Quelle. „Kraftwerke“ zeigt Anteile an der installierten Leistung, nicht am erzeugten Strom. Für einige Länder und Gebiete fehlen Angaben.
+- **Steckbrief-Karte:** Es ist immer nur eine solche Karte aktiv. Sie ist nicht Teil eines Themas und wird nicht mit Links geteilt.
+- **Arbeitsblätter:** Rechenaufgaben verwenden erfundene, als Beispiel gekennzeichnete Zahlen. Bei Forschungsaufgaben mit Live- oder Steckbriefdaten nennt das Lösungsblatt den Weg, nicht jeden Wert, weil sich die Werte mit dem Datenstand ändern. Länge auf Papier vor dem Kopieren ansehen (meist zwei A4-Seiten).
 
 - Ohne Internet startet der Globus per Doppelklick nicht. Die Online-Fassung startet nach einmaligem Laden auch offline, aber ohne Kartenbilder (nur „Schlicht“, wenn vorher geladen).
 - Viele gleichzeitige Geräte belasten die kostenlosen Kartendienste. Satellit (EOX) ist voreingestellt; „Landkarte“ (OpenStreetMap) und „Relief“ sind nur für geringe Nutzung gedacht.
@@ -278,12 +300,12 @@ zwischenspeicher.js    Offline-Zwischenspeicher (Service Worker, nur online)
 atlas/online.js        bindet die beiden nur online ein (beim Doppelklick passiert nichts)
 atlas/symbol*.png/svg  App-Symbol
 atlas/atlas.js         Globus (CesiumJS), Ebenen, Stationen, Zeitleiste, Suche, Werkzeuge, Quiz, Oberfläche
-atlas/kern.js          reine Logik (getestet): Themenprüfung, Klassen, Zeit, Punkt-in-Land, CSV, Export
+atlas/kern.js          reine Logik (getestet): Themenprüfung, Klassen, Zeit, Punkt-in-Land, CSV, Export, Länderfakten, Arbeitsblatt
 atlas/atlas.css        Aussehen
 atlas/dateimodus.js    macht den Doppelklick-Start möglich (Worker-Umgehung für file://)
 daten/                 mitgelieferte Daten als .js (Doppelklick-tauglich), erzeugt von werkzeuge/ (eu.js von Hand)
-kapitel/               Menü „Unterricht“: ein Kapitel je Datei (Klasse, Nr., Stationen, Heftseite); liste.js; _vorlage.js
-themen/                Unterrichtsthemen; heftseiten.js = Heftseiten der Themen; liste.js = welche geladen werden; lehrplan.js = Lehrplan-Gliederung; _vorlage.js
+kapitel/               Menü „Unterricht“: ein Kapitel je Datei (Klasse, Nr., Einstieg, Stationen, Heftseite, Arbeitsblatt); liste.js; _vorlage.js
+themen/                Unterrichtsthemen; heftseiten.js = Heftseiten der Themen; arbeitsblaetter.js = Arbeitsblätter der Themen; liste.js = welche geladen werden; lehrplan.js = Lehrplan-Gliederung; _vorlage.js
 test/tests.html        Tests der Kernlogik, Kapitel, Themen und Heftseiten
 test/ablauf.html       spielt den Atlas von selbst durch (einige Minuten, Fenster offen lassen); test/ablauf.js = die Abläufe
 werkzeuge/             Datenaufbereitung (Python 3)

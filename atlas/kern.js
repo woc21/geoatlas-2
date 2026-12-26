@@ -108,6 +108,7 @@
       for (const [t, id] of geliehene(k)) { const e = ((themen || []).find((x) => x.id === t) || { ebenen: [] }).ebenen.find((x) => x.id === id); if (e) arten[id] = e.art; }
       const pe = pruefeEinstieg(k.einstieg, [...ids], arten); fehler.push(...pe.fehler); warnungen.push(...pe.warnungen);
     }
+    if (k.arbeitsblatt) for (const mangel of pruefeArbeitsblatt(k.arbeitsblatt)) warnungen.push('Arbeitsblatt: ' + mangel);
     (k.stationen || []).forEach((s, i) => {
       if (!s.titel) warnungen.push(`Station ${i + 1}: titel fehlt`);
       (s.ebenen || []).forEach((id) => { if (!ids.has(id)) warnungen.push(`Station ${i + 1}: Ebene „${id}“ gibt es weder im Kapitel noch bei ausThemen`); });
@@ -558,6 +559,91 @@
     return st.sort((a, b) => a - b);
   }
 
+  // ---------- Arbeitsblatt: Aufgaben zum Üben und Vertiefen (etwas anderes als die Heftseite) ----------
+  // Die Heftseite hält den Stoff fest. Das Arbeitsblatt lässt die Kinder damit arbeiten: zuordnen, ordnen, prüfen, rechnen, am Atlas nachschauen, zeichnen.
+  const BLATTARTEN = {
+    zuordnen: 'Verbinde', richtigfalsch: 'Richtig oder falsch?', reihenfolge: 'Bringe in die richtige Reihenfolge', tabelle: 'Ergänze die Tabelle', atlas: 'Forsche im Geoatlas',
+    offen: 'Denke nach und schreibe', rechnen: 'Rechne', raetsel: 'Buchstabensalat', fehlertext: 'Fehlersuche', zeichnen: 'Zeichne', auswahl: 'Kreuze an',
+  };
+  /** Feste „Zufalls“-Reihenfolge aus einem Text: Jeder Ausdruck sieht gleich aus, die Lösung passt immer dazu. */
+  function mischFolge(n, saat) {
+    let h = 2166136261; for (const c of String(saat)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    const zufall = () => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
+    const f = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(zufall() * (i + 1)); [f[i], f[j]] = [f[j], f[i]]; }
+    if (n > 1 && f.every((v, i) => v === i)) f.push(f.shift()); // nie die Ausgangsreihenfolge
+    return f;
+  }
+  /** Buchstaben eines Wortes mischen (Großbuchstaben, ohne Leerzeichen). */
+  function mischWort(wort) {
+    const b = [...String(wort).toUpperCase().replace(/[^\p{L}]/gu, '')];
+    return mischFolge(b.length, wort).map((i) => b[i]).join(' ');
+  }
+  /** Fehlertext: „Wien liegt an der [Mur|Donau].“ → falsche und richtige Fassung. */
+  function fehlerTeile(satz) { return [...String(satz || '').matchAll(/\[([^\]|]+)\|([^\]]+)\]/g)].map((m) => ({ falsch: m[1], richtig: m[2] })); }
+  /** Prüft ein Arbeitsblatt. Ergebnis: Liste der Mängel, leer = in Ordnung. */
+  function pruefeArbeitsblatt(ab) {
+    const m = [], a = (ab && ab.aufgaben) || [];
+    if (a.length < 4 || a.length > 7) m.push(`${a.length} Aufgaben (erlaubt: 4 bis 7)`);
+    if (new Set(a.map((x) => x && x.art)).size < 3) m.push('mindestens 3 verschiedene Aufgabenarten');
+    if (!a.some((x) => x && x.art === 'atlas')) m.push('mindestens eine Aufgabe mit dem Geoatlas (art: atlas)');
+    a.forEach((x, i) => {
+      const nr = `Aufgabe ${i + 1}`, liste = (l, min) => Array.isArray(l) && l.length >= min;
+      if (!x || !BLATTARTEN[x.art]) { m.push(`${nr}: unbekannte art „${x && x.art}“`); return; }
+      if (!x.text || String(x.text).length < 8) m.push(`${nr}: text (Arbeitsauftrag) fehlt`);
+      if (x.art === 'zuordnen' && !(liste(x.paare, 3) && x.paare.every((p) => liste(p, 2) && p[0] && p[1]) && new Set(x.paare.map((p) => p[1])).size === x.paare.length)) m.push(`${nr}: paare braucht mindestens 3 Einträge [links, rechts], rechts jeweils verschieden`);
+      if (x.art === 'richtigfalsch') {
+        if (!(liste(x.aussagen, 3) && x.aussagen.every((s) => liste(s, 2) && typeof s[1] === 'boolean'))) m.push(`${nr}: aussagen braucht mindestens 3 Einträge [Text, true/false, Berichtigung]`);
+        else { if (x.aussagen.some((s) => !s[1] && !s[2])) m.push(`${nr}: jede falsche Aussage braucht eine Berichtigung`); if (x.aussagen.every((s) => s[1]) || x.aussagen.every((s) => !s[1])) m.push(`${nr}: richtige und falsche Aussagen mischen`); }
+      }
+      if (x.art === 'reihenfolge' && !liste(x.schritte, 3)) m.push(`${nr}: schritte braucht mindestens 3 Einträge (in der richtigen Reihenfolge)`);
+      if (x.art === 'tabelle' && !(liste(x.kopf, 2) && liste(x.zeilen, 2) && x.zeilen.every((z) => z.length === x.kopf.length) && x.zeilen.flat().some((z) => /^\?/.test(z)))) m.push(`${nr}: tabelle braucht kopf, gleich lange zeilen und Felder zum Ausfüllen („?Lösung“)`);
+      if (x.art === 'raetsel' && !(liste(x.woerter, 3) && x.woerter.every((w) => liste(w, 2) && String(w[0]).length >= 4))) m.push(`${nr}: woerter braucht mindestens 3 Einträge [Wort, Hinweis]`);
+      if (x.art === 'fehlertext' && fehlerTeile(x.satz).length < 2) m.push(`${nr}: satz braucht mindestens 2 Fehler in der Form [falsch|richtig]`);
+      if (x.art === 'auswahl' && !(liste(x.fragen, 2) && x.fragen.every((f) => liste(f, 3) && liste(f[1], 3) && f[1][f[2]] !== undefined))) m.push(`${nr}: fragen braucht mindestens 2 Einträge [Frage, [3 Antworten], Nummer der richtigen ab 0]`);
+      if (['atlas', 'offen', 'rechnen', 'zeichnen'].includes(x.art) && !x.loesung) m.push(`${nr}: loesung fehlt (bei eigenen Antworten einen Erwartungshorizont angeben)`);
+    });
+    return m;
+  }
+  /** Arbeitsblatt als HTML. loesung = true: Lösungsblatt für die Lehrperson. Alle Texte über esc/inlineText. */
+  function arbeitsblattHtml(k, loesung) {
+    const ab = k.arbeitsblatt || {}, titel = (k.heft && k.heft.ueberschrift) || k.titel;
+    const linien = (n) => Array.from({ length: n || 2 }, () => '<div class="ab-linie"></div>').join('');
+    const antwort = (x, n) => (loesung ? `<div class="ab-loesung">${inlineText(x.loesung)}</div>` : linien(n));
+    const aufgaben = (ab.aufgaben || []).map((x, nr) => {
+      const saat = `${k.id || titel}/${nr}`;
+      let inhalt = '';
+      if (x.art === 'zuordnen') {
+        const f = mischFolge(x.paare.length, saat), buchstabe = (i) => String.fromCharCode(65 + i);
+        const zeilen = x.paare.map((p, i) => `<tr><td class="ab-nr">${i + 1}</td><td>${inlineText(p[0])}</td><td class="ab-punkt">${loesung ? '' : '●'}</td><td class="ab-luft"></td><td class="ab-punkt">${loesung ? '' : '●'}</td><td class="ab-nr">${buchstabe(i)}</td><td>${inlineText(x.paare[f[i]][1])}</td></tr>`).join('');
+        inhalt = `<table class="ab-zuordnen"><tbody>${zeilen}</tbody></table>` + (loesung ? `<div class="ab-loesung">${x.paare.map((_, i) => `${i + 1} – ${buchstabe(f.indexOf(i))}`).join(' · ')}</div>` : '');
+      } else if (x.art === 'richtigfalsch') {
+        inhalt = `<table class="ab-rf"><thead><tr><th></th><th>richtig</th><th>falsch</th></tr></thead><tbody>${x.aussagen.map((s) => `<tr><td>${inlineText(s[0])}${loesung && !s[1] ? `<div class="ab-loesung">${inlineText(s[2])}</div>` : ''}</td><td class="ab-kreuz">${loesung && s[1] ? '✗' : '☐'}</td><td class="ab-kreuz">${loesung && !s[1] ? '✗' : '☐'}</td></tr>`).join('')}</tbody></table>`
+          + (loesung ? '' : '<p class="ab-zusatz">Stelle die falschen Aussagen auf der Rückseite oder im Heft richtig.</p>');
+      } else if (x.art === 'reihenfolge') {
+        const f = mischFolge(x.schritte.length, saat);
+        inhalt = `<ul class="ab-reihe">${f.map((i) => `<li><span class="ab-feld">${loesung ? i + 1 : ''}</span>${inlineText(x.schritte[i])}</li>`).join('')}</ul>`;
+      } else if (x.art === 'tabelle') {
+        const zelle = (z) => (/^\?/.test(z) ? (loesung ? `<td class="ab-loesung">${inlineText(z.slice(1))}</td>` : '<td class="ab-leer"></td>') : `<td>${inlineText(z)}</td>`);
+        inhalt = `<table class="heft-tabelle ab-tabelle"><thead><tr>${x.kopf.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${x.zeilen.map((z) => `<tr>${z.map(zelle).join('')}</tr>`).join('')}</tbody></table>`;
+      } else if (x.art === 'raetsel') {
+        inhalt = `<table class="ab-raetsel"><tbody>${x.woerter.map((w) => `<tr><td class="ab-salat">${esc(mischWort(w[0]))}</td><td>${inlineText(w[1])}</td><td class="${loesung ? 'ab-loesung' : 'ab-leer'}">${loesung ? esc(w[0]) : ''}</td></tr>`).join('')}</tbody></table>`;
+      } else if (x.art === 'fehlertext') {
+        const text = esc(x.satz).replace(/\[([^\]|]+)\|([^\]]+)\]/g, (_, falsch, richtig) => (loesung ? `<s>${falsch}</s> <span class="ab-loesung">${richtig}</span>` : falsch));
+        inhalt = `<p class="ab-fehlertext">${text.replace(/\n/g, '<br>')}</p>` + (loesung ? '' : `<p class="ab-zusatz">Im Text stecken ${fehlerTeile(x.satz).length} Fehler. Streiche sie durch und schreibe das richtige Wort darüber.</p>`);
+      } else if (x.art === 'auswahl') {
+        inhalt = `<ol class="ab-auswahl">${x.fragen.map((f) => `<li>${inlineText(f[0])}<div>${f[1].map((a, i) => `<span class="${loesung && i === f[2] ? 'ab-loesung' : ''}">${loesung && i === f[2] ? '✗' : '☐'} ${inlineText(a)}</span>`).join('')}</div></li>`).join('')}</ol>`;
+      } else if (x.art === 'zeichnen') {
+        inhalt = loesung ? `<div class="ab-loesung">${inlineText(x.loesung)}</div>` : `<div class="ab-zeichnen" style="height:${Math.max(3, Math.min(12, x.hoehe || 6))}em"></div>`;
+      } else inhalt = antwort(x, x.linien || (x.art === 'rechnen' ? 3 : 2));
+      return `<section class="ab-aufgabe ab-${esc(x.art)}"><h2><span class="ab-zahl">${nr + 1}</span>${esc(x.titel || BLATTARTEN[x.art] || 'Aufgabe')}${x.art === 'atlas' ? '<span class="ab-marke">Geoatlas</span>' : ''}${x.stern ? '<span class="ab-marke ab-stern">★ für Schnelle</span>' : ''}</h2>
+        <p class="ab-text">${inlineText(x.text)}</p>${inhalt}</section>`;
+    }).join('');
+    return `<div class="heft-kopf"><span>${k.klasse ? `${esc(k.klasse)}. Klasse · Kapitel ${esc(k.nr)}` : 'Geographie und wirtschaftliche Bildung'}</span>${loesung ? '' : '<span>Name: ______________________</span>'}<span class="heft-datum">Datum: ____________</span></div>
+      <h1 class="heft-titel">Arbeitsblatt: ${esc(titel)}${loesung ? ' – Lösung' : ''}</h1>
+      ${aufgaben || '<p>Für diese Seite gibt es noch kein Arbeitsblatt.</p>'}`;
+  }
+
   // ---------- Bausteine für Themendateien ----------
   /**
    * Werte-Ebene aus den mitgelieferten Weltbank-Daten. Quelle, Stand, Einheit kommen aus daten/weltbank.js.
@@ -595,6 +681,143 @@
   }
   /** Meridian von Pol zu Pol. */
   function meridian(lon) { const p = []; for (let lat = -89; lat <= 89; lat += 4) p.push([lon, lat]); p.push([lon, 89]); return p; }
+
+  // ---------- Länderfakten für den Steckbrief: vier Blickwinkel der Geographie ----------
+  // Zeilen: { wb: Weltbank-Code } · { fb: Schlüssel aus daten/laenderfakten.js } · { st: Stichwortliste } · { balken: [Schlüssel …] } · { art: 'lage' | 'nachbarn' | 'punkt' | 'einkommen' | 'partner' }
+  const FAKTENFARBEN = ['#eef4c9', '#b5dcb9', '#6cc0c0', '#3b93b8', '#2c5f9e', '#252f73'];
+  const FAKTEN = [
+    { id: 'natur', titel: 'Naturraum', fach: 'Physische Geographie', frage: 'Wie groß ist das Land, wo liegt es, wie hoch ist es, welches Klima hat es?', zeilen: [
+      { fb: 'flaeche' }, { art: 'lage' }, { fb: 'landgrenze' }, { art: 'nachbarn' },
+      { art: 'punkt', schl: 'hoechster', titel: 'Höchster Punkt' }, { art: 'punkt', schl: 'tiefster', titel: 'Tiefster Punkt' }, { fb: 'mittlereHoehe' },
+      { st: 'klima', titel: 'Klima' }, { st: 'gefahren', titel: 'Naturgefahren' }, { st: 'rohstoffe', titel: 'Bodenschätze und Naturgüter' },
+      { balken: ['acker', 'dauerkultur', 'weide', 'wald', 'sonstig'], farben: ['#e9c46a', '#e76f51', '#a7c957', '#2d6a4f', '#9aa5b1'], titel: 'So wird die Landfläche genutzt' },
+    ] },
+    { id: 'mensch', titel: 'Bevölkerung und Gesellschaft', fach: 'Humangeographie', frage: 'Wie viele Menschen leben hier, wie alt sind sie, wo und wie leben sie?', zeilen: [
+      { wb: 'EN.POP.DNST' }, { wb: 'SP.POP.GROW' }, { fb: 'medianalter' }, { wb: 'SP.DYN.TFRT.IN', titel: 'Kinder je Frau' }, { fb: 'geburten' }, { fb: 'sterbefaelle' }, { fb: 'wanderung' },
+      { wb: 'SP.POP.0014.TO.ZS', titel: 'Kinder und Jugendliche (0–14 Jahre)' }, { wb: 'SP.POP.65UP.TO.ZS', titel: 'Menschen ab 65 Jahren' }, { wb: 'SP.URB.TOTL.IN.ZS', titel: 'Menschen in Städten' },
+      { wb: 'SP.DYN.LE00.IN', titel: 'Lebenserwartung' }, { wb: 'SP.DYN.IMRT.IN' }, { fb: 'aerzte' }, { fb: 'schuljahre' }, { wb: 'IT.NET.USER.ZS' },
+    ] },
+    { id: 'wirtschaft', titel: 'Wirtschaft', fach: 'Wirtschaftsgeographie', frage: 'Wovon leben die Menschen, wie reich ist das Land, mit wem handelt es?', zeilen: [
+      { art: 'einkommen' }, { wb: 'NY.GDP.MKTP.KD.ZG', titel: 'Wirtschaftswachstum' }, { wb: 'FP.CPI.TOTL.ZG', titel: 'Inflation (Preisanstieg)' }, { wb: 'SL.UEM.TOTL.ZS', titel: 'Arbeitslosigkeit' }, { fb: 'jugendarbeitslos' },
+      { balken: ['bipLandw', 'bipIndustrie', 'bipDienst'], farben: ['#a6e3a1', '#f9c74f', '#74a8e8'], titel: 'So entsteht die Wirtschaftsleistung (BIP)' },
+      { wb: 'NE.EXP.GNFS.ZS', titel: 'Exporte' }, { art: 'partner', schl: 'exportpartner', titel: 'Wichtigste Abnehmer der Exporte' }, { art: 'partner', schl: 'importpartner', titel: 'Wichtigste Lieferländer' },
+      { fb: 'gini' }, { fb: 'armut' }, { fb: 'schulden' },
+    ] },
+    { id: 'umwelt', titel: 'Mensch und Umwelt', fach: 'Integrative Geographie', frage: 'Wie nutzen und verändern die Menschen die Natur? Wie prägt die Natur ihr Leben?', zeilen: [
+      { wb: 'EN.GHG.CO2.PC.CE.AR5', titel: 'CO₂-Ausstoß pro Kopf' }, { fb: 'energie' }, { wb: 'EG.FEC.RNEW.ZS', titel: 'Erneuerbare Energie am Verbrauch' },
+      { balken: ['stromFossil', 'stromKern', 'stromWasser', 'stromWind', 'stromSonne', 'stromBio', 'stromErde'], farben: ['#6b7280', '#c77dff', '#4ea1ff', '#8ecae6', '#ffd166', '#80b918', '#e76f51'], titel: 'Kraftwerke: Anteile an der Leistung',
+        hinweis: 'Anteile an der eingebauten Kraftwerksleistung, nicht am erzeugten Strom.' },
+      { wb: 'EG.ELC.ACCS.ZS', titel: 'Menschen mit Strom' }, { wb: 'SH.H2O.BASW.ZS', titel: 'Menschen mit Trinkwasser in der Nähe' }, { wb: 'SN.ITK.DEFC.ZS', titel: 'Unterernährte Menschen' }, { wb: 'AG.YLD.CREL.KG' },
+      { fb: 'feinstaub' }, { fb: 'recycling' }, { st: 'umwelt', titel: 'Umweltprobleme' }, { fb: 'welterbe' },
+    ] },
+  ];
+  /** Farbstufen für beliebige Zahlen: höchstens 5 Klassen mit „schönen“ Grenzen. */
+  function faktStufen(werte) {
+    const z = Object.values(werte).map((e) => wertVon(e)).filter((v) => v && v.wert != null).map((v) => v.wert).sort((a, b) => a - b);
+    const stufen = quantile(z, 5).map((s) => +s.toPrecision(6)).filter((s) => s > z[0] && s <= z[z.length - 1]);
+    const st = stufen.length ? stufen : [z[z.length - 1] || 1];
+    const n = st.length + 1;
+    return { stufen: st, farben: Array.from({ length: n }, (_, i) => FAKTENFARBEN[n === 1 ? 0 : Math.round((i * (FAKTENFARBEN.length - 1)) / (n - 1))]) };
+  }
+  /** Rang eines Landes (1 = höchster Wert) und Lage zwischen 0 (kleinster) und 1 (größter Wert). */
+  function faktRang(werte, iso) {
+    const v = wertVon(werte[iso]); if (!v || v.wert == null) return null;
+    const alle = Object.values(werte).map((e) => wertVon(e)).filter((x) => x && x.wert != null).map((x) => x.wert);
+    const groesser = alle.filter((x) => x > v.wert).length, kleiner = alle.filter((x) => x < v.wert).length;
+    const gleich = alle.length - groesser - kleiner; // Länder mit demselben Wert teilen sich die Mitte ihres Bereichs
+    return { rang: groesser + 1, von: alle.length, lage: alle.length > 1 ? (kleiner + (gleich - 1) / 2) / (alle.length - 1) : 0.5 };
+  }
+  function faktQuelle(schluessel, D) {
+    const [art, a] = String(schluessel).split(':'), wb = D.weltbank, fb = D.laenderfakten;
+    if (art === 'wb' && wb && wb.indikatoren[a]) return { titel: wb.indikatoren[a].titel, einheit: wb.indikatoren[a].einheit, werte: wb.indikatoren[a].werte, dezimalen: undefined, von: 'wb' };
+    if (art === 'fb' && fb && fb.felder[a]) return Object.assign({ von: 'fb' }, fb.felder[a]);
+    return null;
+  }
+  /**
+   * Steckbrief-Fakten eines Landes in vier Gruppen. D = Geoatlas.daten. Fehlt ein Wert, fehlt die Zeile – nichts wird geschätzt.
+   * Ergebnis: [{ id, titel, fach, frage, zeilen: [{ art: 'zahl' | 'text' | 'chips' | 'laender' | 'balken', … }] }]
+   */
+  function landFakten(iso, D) {
+    const fb = D.laenderfakten, t = (fb && fb.texte[iso]) || {}, namen = new Map(((D.laender && D.laender.laender) || []).map((l) => [l.iso, l.name]));
+    const zahlZeile = (schluessel, titel) => {
+      const q = faktQuelle(schluessel, D); if (!q) return null;
+      const v = wertVon(q.werte[iso]); if (!v || v.wert == null) return null;
+      return Object.assign({ art: 'zahl', schluessel, titel: titel || q.titel, wert: v.wert, jahr: v.jahr || null, einheit: q.einheit,
+        text: `${formatZahl(v.wert, q.dezimalen)} ${kurzEinheit(q.einheit)}`.trim() }, faktRang(q.werte, iso));
+    };
+    return FAKTEN.map((g) => ({ id: g.id, titel: g.titel, fach: g.fach, frage: g.frage, zeilen: g.zeilen.map((z) => {
+      if (z.wb) return zahlZeile('wb:' + z.wb, z.titel);
+      if (z.fb) return zahlZeile('fb:' + z.fb, z.titel);
+      if (z.st) return t[z.st] && t[z.st].length ? { art: 'chips', titel: z.titel, stichworte: true, chips: t[z.st].map((w) => ({ text: w, schluessel: `st:${z.st}:${w}` })) } : null;
+      if (z.balken) {
+        const teile = z.balken.map((k, i) => { const r = zahlZeile('fb:' + k); return r && { schluessel: r.schluessel, titel: r.titel, wert: r.wert, jahr: r.jahr, farbe: z.farben[i] }; }).filter(Boolean);
+        return teile.length >= 2 ? { art: 'balken', titel: z.titel, teile, jahr: teile[0].jahr, hinweis: z.hinweis || '' } : null;
+      }
+      if (z.art === 'lage') {
+        const k = zahlZeile('fb:kueste'); if (!k) return null;
+        return t.binnenstaat || k.wert === 0 ? { art: 'text', titel: 'Lage am Meer', text: 'Binnenstaat (keine Küste)', schluessel: 'fb:kueste' } : Object.assign(k, { titel: 'Küstenlänge' });
+      }
+      if (z.art === 'nachbarn') return t.nachbarn ? { art: 'laender', titel: `Nachbarländer (${t.nachbarn.length})`, schluessel: 'nb:' + iso, laender: t.nachbarn.map(([i, km]) => ({ iso: i, name: namen.get(i) || i, zusatz: formatZahl(km, 0) + ' km' })) } : null;
+      if (z.art === 'punkt') return t[z.schl] ? { art: 'text', titel: z.titel, text: `${t[z.schl][0]}, ${formatZahl(t[z.schl][1], 0)} m`, schluessel: z.schl === 'hoechster' ? 'fb:hoechster' : null } : null;
+      if (z.art === 'einkommen') {
+        const eg = D.weltbank && D.weltbank.einkommensgruppen, c = eg && eg.laender[iso];
+        return c ? { art: 'text', titel: 'Einkommensgruppe (Weltbank)', text: eg.namen[c], schluessel: 'eg' } : null;
+      }
+      if (z.art === 'partner') {
+        const p = t[z.schl]; if (!p) return null;
+        const jahr = typeof p[p.length - 1] === 'number' ? p[p.length - 1] : null;
+        return { art: 'laender', titel: z.titel + (jahr ? ` (${jahr})` : ''), schluessel: `hp:${z.schl}:${iso}`, laender: p.filter(Array.isArray).map(([i, pr]) => ({ iso: i, name: namen.get(i) || i, zusatz: pr + ' %' })) };
+      }
+      return null;
+    }).filter(Boolean) })).filter((g) => g.zeilen.length);
+  }
+  /** Kurze Einheit für die Wertspalte: „% der Bevölkerung“ → „%“. Die volle Einheit steht in der Kartenlegende. */
+  function kurzEinheit(e) {
+    const s = String(e || '');
+    return /^%/.test(s) ? '%' : s.replace(/^internationale \$.*/, 'int. $').replace(/^Punkte.*/, 'Punkte').replace(/ je Person und Jahr$/, ' je Person');
+  }
+  /**
+   * Kartenebene zu einem Fakt aus dem Steckbrief (immer mit Quelle, Stand, Genauigkeit).
+   * schluessel: 'wb:CODE' · 'fb:feld' · 'st:liste:Stichwort' · 'eg' (Einkommensgruppen) · 'hp:exportpartner:AUT' · 'nb:AUT' (Nachbarländer)
+   */
+  function faktEbene(schluessel, D) {
+    const teile = String(schluessel).split(':'), art = teile[0], fb = D.laenderfakten, wb = D.weltbank;
+    const namen = new Map(((D.laender && D.laender.laender) || []).map((l) => [l.iso, l.name]));
+    const fbKopf = fb && { quelle: fb.quelle, stand: fb.stand, genauigkeit: fb.genauigkeit };
+    if (art === 'wb') {
+      const ind = wb && wb.indikatoren[teile[1]]; if (!ind) return null;
+      return weltbankEbene(teile[1], Object.assign({ id: 'fakt', fakt: schluessel }, faktStufen(ind.werte)));
+    }
+    if (art === 'fb') {
+      const f = fb && fb.felder[teile[1]]; if (!f) return null;
+      return Object.assign({ id: 'fakt', fakt: schluessel, art: 'werte', titel: f.titel, einheit: f.einheit, dezimalen: f.dezimalen, werte: f.werte, inhaltstyp: 'Datenwert',
+        zeit: 'je Land der Wert der Quelle (Jahr beim Wert, wenn angegeben)', hinweis: fb.hinweis }, fbKopf, faktStufen(f.werte));
+    }
+    if (art === 'st' && fb) {
+      const liste = teile[1], wort = teile.slice(2).join(':'), titel = { klima: 'Klima', gefahren: 'Naturgefahr', rohstoffe: 'Bodenschatz oder Naturgut', umwelt: 'Umweltproblem' }[liste];
+      const laender = Object.keys(fb.texte).filter((i) => (fb.texte[i][liste] || []).includes(wort));
+      if (!titel || !laender.length) return null;
+      return Object.assign({ id: 'fakt', fakt: schluessel, art: 'gruppen', titel: `${titel}: ${wort}`, kurz: titel, gruppen: [{ text: `„${wort}“ wird für dieses Land genannt (${laender.length} Länder)`, farbe: '#3b93b8', laender }],
+        inhaltstyp: 'Quellenbehauptung', zeit: 'Archivstand der Quelle', hinweis: 'Stichwort aus dem englischen Text der Quelle. Ein Land ohne Farbe kann trotzdem betroffen sein: Dort nennt die Quelle das Stichwort nur nicht. ' + fb.hinweis }, fbKopf);
+    }
+    if (art === 'eg' && wb && wb.einkommensgruppen) {
+      const eg = wb.einkommensgruppen, farben = { LIC: '#c73b2b', LMC: '#f9a64a', UMC: '#b5dcb9', HIC: '#2c5f9e' };
+      return { id: 'fakt', fakt: schluessel, art: 'gruppen', titel: eg.titel, kurz: 'Einkommensgruppe', gruppen: Object.keys(eg.namen).map((c) => ({ text: eg.namen[c], farbe: farben[c], laender: Object.keys(eg.laender).filter((i) => eg.laender[i] === c) })),
+        quelle: { name: 'Weltbank: Einkommensgruppen (Bruttonationaleinkommen pro Kopf)', url: eg.url, lizenz: 'CC BY 4.0' }, stand: wb.stand, genauigkeit: 'Einteilung ganzer Länder', inhaltstyp: 'Datenwert', zeit: 'laufendes Geschäftsjahr der Weltbank' };
+    }
+    if ((art === 'hp' || art === 'nb') && fb) {
+      const iso = art === 'hp' ? teile[2] : teile[1], t = fb.texte[iso] || {}, liste = (art === 'hp' ? t[teile[1]] : t.nachbarn) || [];
+      const eintraege = liste.filter(Array.isArray); if (!eintraege.length) return null;
+      const jahr = art === 'hp' && typeof liste[liste.length - 1] === 'number' ? liste[liste.length - 1] : null, name = namen.get(iso) || iso;
+      const was = art === 'nb' ? 'Nachbarländer' : teile[1] === 'exportpartner' ? 'Wichtigste Abnehmer der Exporte' : 'Wichtigste Lieferländer';
+      const zusatz = new Map(eintraege.map(([i, v]) => [i, art === 'nb' ? `gemeinsame Grenze ${formatZahl(v, 0)} km` : `${v} % der ${teile[1] === 'exportpartner' ? 'Exporte' : 'Importe'}`]));
+      return Object.assign({ id: 'fakt', fakt: schluessel, art: 'gruppen', titel: `${was}: ${name}${jahr ? ` (${jahr})` : ''}`, kurz: was,
+        gruppen: [{ text: name, farbe: '#ffd54f', laender: [iso] }, { text: was, farbe: '#3b93b8', laender: eintraege.map(([i]) => i) }],
+        info: (i) => zusatz.get(i) || (i === iso ? name : null), inhaltstyp: 'Datenwert', zeit: jahr ? 'Jahr ' + jahr : 'Archivstand der Quelle',
+        hinweis: art === 'hp' ? 'Die Quelle nennt nur die fünf wichtigsten Länder. Die Karte zeigt keine Warenmengen und keine Wege.' : 'Nur Landgrenzen. Gebiete, die im Atlas kein eigenes Land sind, fehlen.' }, fbKopf);
+    }
+    return null;
+  }
 
   // ---------- Export als Themendatei ----------
   /** Baut aus eigenen Einträgen eine Themendatei (JS), die in themen/ gelegt werden kann. */
@@ -649,6 +872,6 @@
     return g ? g + adressTeil(o) : null;
   }
 
-  G.kern = { INHALTSTYPEN, EBENENARTEN, ANSICHTEN, FARBREIHE, KATEGORIEFARBEN, pruefeThema, pruefeKapitel, pruefeEinstieg, EINSTIEGSARTEN, ebenenArten, quellenListe, besteTipps, schaetzWert, schaetzZahl, rueckblickZaehlung, einstiegAufraeumen, kapitelAlsThema, themaMitHeft, heftHtml, lueckenPlan, lueckenWoerter, wortKasten, wortStamm, verraet, sichtbarerText, pruefeLuecken, buchText, klasse, wertVon, legendeWerte, giltImJahr, zeitMeldung,
-    imRing, imLand, landAn, hauptBox, distanzKm, weltbankEbene, bundeslandEbene, bezirkEbene, breitenkreis, meridian, esc, textZuHtml, formatZahl, normName, leseCSV, zahl, findeSpalte, findeLand, csvZuEbene, quantile, themaAusEigenen, leseAdresse, adressTeil, grundAdresse, teilLink };
+  G.kern = { INHALTSTYPEN, EBENENARTEN, ANSICHTEN, FARBREIHE, KATEGORIEFARBEN, pruefeThema, pruefeKapitel, pruefeEinstieg, EINSTIEGSARTEN, ebenenArten, quellenListe, besteTipps, schaetzWert, schaetzZahl, rueckblickZaehlung, einstiegAufraeumen, kapitelAlsThema, themaMitHeft, heftHtml, BLATTARTEN, arbeitsblattHtml, pruefeArbeitsblatt, mischFolge, mischWort, lueckenPlan, lueckenWoerter, wortKasten, wortStamm, verraet, sichtbarerText, pruefeLuecken, buchText, klasse, wertVon, legendeWerte, giltImJahr, zeitMeldung,
+    imRing, imLand, landAn, hauptBox, distanzKm, weltbankEbene, bundeslandEbene, bezirkEbene, FAKTEN, landFakten, faktEbene, faktRang, faktStufen, breitenkreis, meridian, esc, textZuHtml, formatZahl, normName, leseCSV, zahl, findeSpalte, findeLand, csvZuEbene, quantile, themaAusEigenen, leseAdresse, adressTeil, grundAdresse, teilLink };
 })();
